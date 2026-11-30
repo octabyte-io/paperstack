@@ -155,6 +155,7 @@
 // Each browser run comes from its own made-up IP, so the sign-ins of the script and of the earlier
 // runs never use up the sign-in brake (30 per IP in 15 minutes) of a later one.
 // `pnpm smoke --no-build` uses images already loaded (the release workflow builds them first).
+// `--part core` or `--part browser` runs half of it (scripts/smoke-part.ts).
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
@@ -188,7 +189,6 @@ import {
   allProfiles,
   cleanUp,
   compose,
-  composeResult,
   envSettings,
   inApi,
   rootDir,
@@ -197,11 +197,7 @@ import {
   waitSeconds,
 } from './smoke-compose.ts';
 import { s3Pass } from './smoke-s3.ts';
-import { rescueCommand } from './smoke-rescue.ts';
-import { commandLinePass } from './smoke-command-line.ts';
-import { backupPassOnItsOwn as backupPass } from './smoke-backup.ts';
-import { exportPassOnItsOwn as exportPass } from './smoke-export.ts';
-import { hardeningHolds } from './smoke-hardening.ts';
+import { otherInstallPasses, smokePart } from './smoke-part.ts';
 import { metricsAreServedPrivately } from './smoke-metrics.ts';
 import { errorReportsReachTheTracker } from './smoke-error-reports.ts';
 import { imageNoticesAreServed, licensesAreServed } from './smoke-notices.ts';
@@ -227,7 +223,6 @@ import { tokenListsDocuments, tokenOutlivesRestartUntilRevoked } from './smoke-a
 import { clientExampleRuns } from './smoke-api-client.ts';
 import * as pluginSmoke from './smoke-plugins.ts';
 import { autoTagAfterRestart, autoTagBeforeRestart } from './smoke-auto-tag.ts';
-import * as settingsSmoke from './smoke-plugin-settings.ts';
 import { publicOpenApiFile, thisReleaseVersion } from './repo.ts';
 
 const rootVersion = thisReleaseVersion().text;
@@ -303,6 +298,9 @@ async function runBrowserTests(
 
 async function smoke(): Promise<void> {
   const noBuild = process.argv.includes('--no-build');
+  const part = smokePart(process.argv);
+  const core = part !== 'browser';
+  const browser = part !== 'core';
   await compose(
     'up',
     noBuild ? '--no-build' : '--build',
@@ -439,20 +437,18 @@ async function smoke(): Promise<void> {
     ownerIsUnverified(cookie),
   );
 
-  const composeCaptured = (args: string[]) =>
-    composeResult(args, { stdout: 'pipe', stderr: 'pipe' });
-  await rescueCommand(composeCaptured, finishSetup.email);
-  await hardeningHolds(finishSetup);
-  await commandLinePass();
-  await backupPass();
-  await exportPass();
-  await settingsSmoke.secretsKeyIsRequired(composeCaptured);
+  if (core) await otherInstallPasses(finishSetup);
 
   const viewer = await makeViewer(cookie);
 
   // The browser tests start from an organization with no documents, so they run before the upload below.
   // The `@email`-tagged flows among them are skipped: they only run in the email pass.
-  await runBrowserTests(finishSetup, viewer);
+  if (browser) await runBrowserTests(finishSetup, viewer);
+  if (!core) {
+    await emailPass(finishSetup, viewer);
+    await runBrowserTests(finishSetup, viewer, { tag: '@deactivate' });
+    return;
+  }
   // The change-password flow among them ends the owner's other sessions, this one too.
   cookie = await signIn(finishSetup.email, finishSetup.password);
 
@@ -595,6 +591,7 @@ async function smoke(): Promise<void> {
   );
 
   await s3Pass(finishSetup);
+  if (!browser) return;
   await emailPass(finishSetup, viewer);
   // Last, so no earlier step or browser test meets the Viewer deactivated.
   await runBrowserTests(finishSetup, viewer, { tag: '@deactivate' });

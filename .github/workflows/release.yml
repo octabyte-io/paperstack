@@ -164,11 +164,17 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.image }}-arm64
           cache-to: type=gha,scope=${{ matrix.image }}-arm64,mode=max
 
+  # Two halves on two machines, each on a fresh stack of its own (scripts/smoke-part.ts): core runs the API,
+  # restart, other-install and S3 passes, browser the Playwright browser tests and the email pass.
   smoke:
-    name: Smoke test
+    name: Smoke test (${{ matrix.part }})
     needs: [version, images]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [core, browser]
     steps:
       - uses: actions/checkout@v7
 
@@ -181,12 +187,13 @@ jobs:
 
       # The smoke test runs the Playwright browser tests, which need Chromium and its system libraries.
       - name: Install Chromium for the browser tests
+        if: matrix.part == 'browser'
         run: pnpm --filter @paperstack/web exec playwright install --with-deps chromium
 
       # Local disk first, then an S3 pass on a Garage it pulls (compose.smoke.yaml). On the way it packs
       # the api client and runs its example from the tarball on Node, Bun and Deno (pinned images it pulls).
       - name: Smoke test
-        run: pnpm smoke --no-build
+        run: pnpm smoke --no-build --part ${{ matrix.part }}
 
   # An outside developer's start with only Node and npm (ADR 0095): packs the api client, the SDK, the dev
   # package and the scaffold, fails if any names a private @paperstack package, publishes them to a private
@@ -209,6 +216,7 @@ jobs:
           version: ${{ needs.version.outputs.version }}
 
       - name: Install Chromium for the browser tests
+        if: matrix.part == 'browser'
         run: pnpm --filter @paperstack/web exec playwright install --with-deps chromium
 
       - name: Scaffold check
