@@ -239,7 +239,6 @@ jobs:
           version: ${{ needs.version.outputs.version }}
 
       - name: Install Chromium for the browser tests
-        if: matrix.part == 'browser'
         run: pnpm --filter @paperstack/web exec playwright install --with-deps chromium
 
       - name: Scaffold check
