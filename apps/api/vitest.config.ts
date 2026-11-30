@@ -12,6 +12,10 @@ export default mergeConfig(
     // its rows in its own database on the one Postgres container the run shares, and its queue keys
     // under a prefix of its own on the one Valkey container.
     test: {
+      // Each worker loads the api's modules once for all its test files, not again for each file: about
+      // a third of the run's time. The files share nothing else (each has its own database, folders and
+      // queue prefix), and none mocks a module.
+      isolate: false,
       hookTimeout: 60_000,
       testTimeout: 30_000,
       globalSetup: [

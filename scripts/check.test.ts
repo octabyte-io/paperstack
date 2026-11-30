@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   checkParts,
   checkTasks,
+  containerConcurrency,
   containerScript,
   copyCommand,
   dockerRunArgs,
@@ -24,18 +25,24 @@ describe('pnpm check', () => {
     expect(runsInContainer('linux', ['--in-container'])).toBe(true);
   });
 
-  it('runs every check as one turbo run, one task at a time only in the container', () => {
-    expect(turboArgs(false)).toEqual(['turbo', 'run', ...checkTasks, '--continue']);
-    expect(turboArgs(true)).toEqual([
-      'turbo',
-      'run',
-      ...checkTasks,
-      '--continue',
-      '--concurrency=1',
-    ]);
+  it('runs every check as one turbo run, as many tasks at once as asked only in the container', () => {
+    expect(turboArgs()).toEqual(['turbo', 'run', ...checkTasks, '--continue']);
+    expect(turboArgs(3)).toEqual(['turbo', 'run', ...checkTasks, '--continue', '--concurrency=3']);
     expect(checkTasks).toEqual(
       expect.arrayContaining(['format:check', 'lint', 'typecheck', 'test']),
     );
+  });
+
+  it('runs one task in the container per 4 GiB of Docker memory, at most one per 2 CPUs and at least one', () => {
+    const gib = 1024 ** 3;
+
+    expect(containerConcurrency(8 * gib, 10)).toBe(2);
+    expect(containerConcurrency(7.7 * gib, 10)).toBe(1);
+    expect(containerConcurrency(24 * gib, 10)).toBe(5);
+    expect(containerConcurrency(64 * gib, 4)).toBe(2);
+    expect(containerConcurrency(2 * gib, 1)).toBe(1);
+    // `docker info` failed: nothing known, so one at a time.
+    expect(containerConcurrency(0, 0)).toBe(1);
   });
 
   describe('its parts, run side by side by the release workflow', () => {
@@ -98,6 +105,7 @@ describe('pnpm check', () => {
     const args = dockerRunArgs(
       '/Users/jane/paperstack',
       '/private/var/folders/T/paperstack-check-1',
+      2,
     );
 
     expect(args).toEqual(expect.arrayContaining(['/Users/jane/paperstack:/src:ro']));
@@ -110,9 +118,9 @@ describe('pnpm check', () => {
         'TMPDIR=/private/var/folders/T/paperstack-check-1',
       ]),
     );
-    expect(args.at(-1)).toBe(containerScript());
-    expect(containerScript()).toContain('pnpm install --frozen-lockfile');
-    expect(containerScript()).toMatch(/\npnpm turbo run .* --concurrency=1$/);
+    expect(args.at(-1)).toBe(containerScript(2));
+    expect(containerScript(2)).toContain('pnpm install --frozen-lockfile');
+    expect(containerScript(2)).toMatch(/\npnpm turbo run .* --concurrency=2$/);
   });
 
   describe('the copy of the working tree the container checks', () => {

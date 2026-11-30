@@ -6,8 +6,9 @@
 //
 // The container (scripts/check.Dockerfile) gets a clean copy of the working tree: tracked and new files, never
 // ignored ones such as node_modules, which holds macOS builds of native packages. It installs from the
-// lockfile and runs the checks one task at a time with at most 2 Vitest workers each, as Docker Desktop's
-// default 8 GB runs out with turbo's 10 tasks at once and a Vitest worker per CPU. The tests start their
+// lockfile and runs as many tasks at once as Docker's memory allows (one per 4 GiB, at most one per 2 of its
+// CPUs: `containerConcurrency`) with at most 2 Vitest workers each, as Docker Desktop's default 8 GB runs out
+// with turbo's 10 tasks at once and a Vitest worker per CPU. The tests start their
 // Postgres, Valkey and the rest on this computer's Docker, through its socket; their temporary folders are a
 // folder of this computer's, mounted at the same path, so a test that mounts one into a container of its own
 // (oasdiff in the breaking-changes check) names a folder that Docker finds. The pnpm store and turbo's cache
@@ -98,9 +99,26 @@ export function runsInContainer(platform: NodeJS.Platform, args: readonly string
   return platform === 'darwin' || args.includes('--in-container');
 }
 
-/** The turbo command line of the checks; in the container one task at a time. */
-export function turboArgs(inContainer: boolean): string[] {
-  return ['turbo', 'run', ...checkTasks, '--continue', ...(inContainer ? ['--concurrency=1'] : [])];
+/** Memory each task the container runs at once may take: a test run's 2 Vitest workers, or a build. */
+const memoryPerTask = 4 * 1024 ** 3;
+
+/**
+ * How many turbo tasks the container runs at once, for a Docker with `memoryBytes` of memory and `cpus` CPUs:
+ * one per 4 GiB, at most one per 2 CPUs (each task runs 2 Vitest workers), and at least one.
+ */
+export function containerConcurrency(memoryBytes: number, cpus: number): number {
+  return Math.max(1, Math.min(Math.floor(memoryBytes / memoryPerTask), Math.floor(cpus / 2)));
+}
+
+/** The turbo command line of the checks; in the container `concurrency` tasks at a time. */
+export function turboArgs(concurrency?: number): string[] {
+  return [
+    'turbo',
+    'run',
+    ...checkTasks,
+    '--continue',
+    ...(concurrency === undefined ? [] : [`--concurrency=${String(concurrency)}`]),
+  ];
 }
 
 /**
@@ -119,22 +137,22 @@ export function copyCommand(from: string, to: string): string {
  * What the container runs: the working tree, mounted read-only at /src, copied to /work, then the install and
  * the checks. It empties its temporary folder at the end, as its files belong to the container's root user.
  */
-export function containerScript(): string {
+export function containerScript(concurrency: number): string {
   return [
     'set -e',
     copyCommand('/src', '/work'),
     'cd /work',
     'pnpm install --frozen-lockfile --reporter=append-only',
     'trap \'rm -rf "$TMPDIR"/*\' EXIT',
-    `pnpm ${turboArgs(true).join(' ')}`,
+    `pnpm ${turboArgs(concurrency).join(' ')}`,
   ].join('\n');
 }
 
 /**
  * The `docker run` arguments of the container path for the repo at `repo`, with `temporary` (a folder of this
- * computer's) as the container's temporary folder at the same path.
+ * computer's) as the container's temporary folder at the same path, running `concurrency` tasks at once.
  */
-export function dockerRunArgs(repo: string, temporary: string): string[] {
+export function dockerRunArgs(repo: string, temporary: string, concurrency: number): string[] {
   return [
     'run',
     '--rm',
@@ -156,7 +174,7 @@ export function dockerRunArgs(repo: string, temporary: string): string[] {
     checkImage,
     'sh',
     '-c',
-    containerScript(),
+    containerScript(concurrency),
   ];
 }
 
@@ -171,7 +189,7 @@ function check(): number {
   const args = process.argv.slice(2);
   const part = optionValue(args, '--part');
   if (part !== undefined) return run('pnpm', partTurboArgs(part, optionValue(args, '--shard')));
-  if (!runsInContainer(process.platform, args)) return run('pnpm', turboArgs(false));
+  if (!runsInContainer(process.platform, args)) return run('pnpm', turboArgs());
   console.log('Running the checks in a Linux container (scripts/check.Dockerfile)');
   const built = run('docker', [
     'build',
@@ -182,10 +200,18 @@ function check(): number {
     'scripts',
   ]);
   if (built !== 0) return built;
+  const docker = spawnSync('docker', ['info', '--format', '{{.MemTotal}} {{.NCPU}}'], {
+    encoding: 'utf8',
+  });
+  const [memory = 0, cpus = 0] = docker.stdout.trim().split(' ').map(Number);
+  const concurrency = containerConcurrency(memory, cpus);
+  console.log(
+    `Running ${String(concurrency)} checks at once (Docker has ${String(cpus)} CPUs and ${(memory / 1024 ** 3).toFixed(1)} GiB)`,
+  );
   // The real path: on macOS the temporary folder is reached through a link (/var to /private/var).
   const temporary = realpathSync(mkdtempSync(join(tmpdir(), 'paperstack-check-')));
   try {
-    return run('docker', dockerRunArgs(rootDir, temporary));
+    return run('docker', dockerRunArgs(rootDir, temporary, concurrency));
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }
