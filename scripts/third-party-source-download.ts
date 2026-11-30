@@ -18,8 +18,10 @@ function curl(url: string, file: string): Promise<boolean> {
         '--silent',
         '--show-error',
         '--location',
+        // Six tries over about a minute (or as long as a 429's Retry-After asks): Alpine's git server
+        // limits how fast one address may download.
         '--retry',
-        '3',
+        '6',
         '--output',
         file,
         '--write-out',
