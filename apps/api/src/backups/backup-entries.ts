@@ -74,10 +74,24 @@ export function* folderEntries(folder: string, items: FolderItem[], under: strin
   }
 }
 
+/**
+ * What `error` says went wrong: its message or, when that is empty (Node's AggregateError when no address of
+ * a name such as `localhost` answers), its errors' messages, or else its code.
+ */
+function failureText(error: unknown): string {
+  if (!(error instanceof Error)) return String(error);
+  if (error.message !== '') return error.message;
+  const inner =
+    error instanceof AggregateError ? error.errors.map(failureText).filter(Boolean) : [];
+  if (inner.length > 0) return inner.join('; ');
+  const { code } = error as { code?: unknown };
+  return typeof code === 'string' ? code : error.name;
+}
+
 /** Thrown when storage fails, other than a file not being there, while the backup reads it. */
 export class StorageUnreachableError extends Error {
   constructor(cause: unknown) {
-    super(cause instanceof Error ? cause.message : String(cause), { cause });
+    super(failureText(cause), { cause });
     this.name = 'StorageUnreachableError';
   }
 }
