@@ -9,7 +9,7 @@ const manifest = {
   name: pluginName,
   version: '1.0.0',
   displayName: 'Packed notes',
-  paperstack: '>=0.1.0 <1.0.0',
+  paperstack: '^1.0.0',
   scopes: ['documents:read'],
   events: ['document.created'],
 };
