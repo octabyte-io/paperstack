@@ -23,6 +23,7 @@ const notEnvSettings = new Map([
   ['PLUGINS_PATH', "already set in the api's image"],
   ['GARAGE_RPC_SECRET', "Garage's own setting, in its own .env"],
   ['OLLAMA_CONTEXT_LENGTH', "Ollama's own setting"],
+  ['COMPOSE_PROJECT_NAME', "Docker Compose's own setting, read from .env"],
 ]);
 
 /** A name as it sits on a page: the name and its 1-based line. */
