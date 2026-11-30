@@ -24,7 +24,9 @@ env:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: the OCR tests expect this Ubuntu's libvips and Tesseract, the same as
+    # scripts/check.Dockerfile, and a newer one reads some broken scans differently.
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
@@ -67,7 +69,11 @@ jobs:
       - name: Clean install
         run: pnpm install --frozen-lockfile
 
+      # Two Vitest workers per task, as in the container path of `pnpm check`: with one per CPU and turbo's tasks
+      # side by side, the runner's 4 CPUs are so busy that timed steps and hooks run out of time.
       - name: Check
+        env:
+          VITEST_MAX_WORKERS: 2
         run: pnpm check
 
       # Compares the public API file (oasdiff, pinned) and the event catalogue file (our own checker) with the
