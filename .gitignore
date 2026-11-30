@@ -16,6 +16,8 @@ apps/web/AGENTS.md
 dist-worker/
 metafiles/
 THIRD-PARTY-NOTICES.txt
+# The web app's notices route: on a case-insensitive disk (macOS) git matches it to the line above.
+!/apps/web/src/app/third-party-notices.txt/
 paperstack-*-third-party-source.tar.gz
 ocr-languages/
 /backups/

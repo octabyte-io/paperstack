@@ -33,6 +33,17 @@ describe('the public license pages, signed out', () => {
     expect(await response.text()).toBe(await readFile(rootLicense, 'utf8'));
   });
 
+  // The image build writes the notices; a checkout has none, so here the address says there are none.
+  it('answers /third-party-notices.txt as plain text, saying a checkout has no notices', async () => {
+    const response = await fetch(`${web.url}/third-party-notices.txt`, { redirect: 'manual' });
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get('content-type')).toMatch(/^text\/plain/);
+    expect(await response.text()).toBe(
+      'This install has no third-party notices: only an image build writes them.\n',
+    );
+  });
+
   describe('the Licenses page', () => {
     let html: string;
 

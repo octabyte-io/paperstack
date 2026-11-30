@@ -53,6 +53,7 @@ describe('the page gate: skipped paths', () => {
     '/status',
     '/licenses',
     '/license.txt',
+    '/third-party-notices.txt',
     '/server-unreachable',
     '/api',
     '/api/health',
