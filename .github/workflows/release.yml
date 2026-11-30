@@ -1,6 +1,9 @@
 # Release workflow. Runs only when a GitHub Release is published (made by `pnpm release`) or by hand; never on
 # push, to keep the Actions budget. A manual run is a dry run: every check and build, but nothing is pushed.
-# Steps run in order and any failure stops the job, so the images are pushed only after everything passed.
+# The checks run side by side as separate jobs, each on a runner of its own (the repo is public, so GitHub-hosted
+# runners cost nothing). The push job needs every check job, so the images are pushed, and the release files and
+# npm packages published after them, only after everything passed; `fail-fast: false` lets every check finish
+# and report even when another fails.
 # The security checks that `pnpm check` and `pnpm smoke` prove here are listed in docs/security-checks.md.
 name: Release
 
@@ -22,24 +25,26 @@ env:
   IMAGE_PREFIX: ghcr.io/octabyte-io/paperstack
   PUBLISH: ${{ github.event_name == 'release' }}
 
+# Every runner is pinned, not ubuntu-latest: the OCR tests expect this Ubuntu's libvips and Tesseract, the same as
+# scripts/check.Dockerfile, and a newer one reads some broken scans differently.
 jobs:
-  release:
-    # Pinned, not ubuntu-latest: the OCR tests expect this Ubuntu's libvips and Tesseract, the same as
-    # scripts/check.Dockerfile, and a newer one reads some broken scans differently.
+  version:
+    name: Version and image tags
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      api-tags: ${{ steps.version.outputs.api-tags }}
+      web-tags: ${{ steps.version.outputs.web-tags }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # the image tag logic compares against every release tag
           fetch-tags: true
 
-      - uses: pnpm/action-setup@v6
-
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: pnpm
 
       - name: Version and image tags
         id: version
@@ -58,27 +63,64 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "Version $version, publish: $PUBLISH"
 
-      # The PDF thumbnail, file text and OCR tests run the real programs, which the runner lacks (see "Tools" in
-      # CODING_STANDARDS.md): without them `pnpm check` fails, saying what to install.
-      - name: Install Poppler, Tesseract and vips for the tests
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-eng \
-            tesseract-ocr-deu tesseract-ocr-fra libvips-tools
+  # `pnpm check`, cut into parts that run side by side (scripts/check.ts, `checkParts`): the checks that aren't
+  # tests, the tests of every package but the four slowest, and the tests of each of those four, split into
+  # shards by Vitest. Together the parts are exactly what `pnpm check` runs. Two Vitest workers per job: with a
+  # worker per CPU the runner's 4 CPUs are so busy that timed steps and hooks run out of time.
+  check:
+    name: Check (${{ matrix.part }}${{ matrix.shard && format(' {0}', matrix.shard) || '' }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: static
+          - part: tests
+          - { part: api-tests, shard: 1/6 }
+          - { part: api-tests, shard: 2/6 }
+          - { part: api-tests, shard: 3/6 }
+          - { part: api-tests, shard: 4/6 }
+          - { part: api-tests, shard: 5/6 }
+          - { part: api-tests, shard: 6/6 }
+          - { part: web-tests, shard: 1/2 }
+          - { part: web-tests, shard: 2/2 }
+          - { part: ai-tests, shard: 1/2 }
+          - { part: ai-tests, shard: 2/2 }
+          - { part: ocr-tests, shard: 1/2 }
+          - { part: ocr-tests, shard: 2/2 }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the compatibility checks compare with the last release's tag
+          fetch-tags: true
 
-      - name: Clean install
-        run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
+        with:
+          test-programs: true
 
-      # Two Vitest workers per task, as in the container path of `pnpm check`: with one per CPU and turbo's tasks
-      # side by side, the runner's 4 CPUs are so busy that timed steps and hooks run out of time.
       - name: Check
         env:
           VITEST_MAX_WORKERS: 2
-        run: pnpm check
+          PART: ${{ matrix.part }}
+          SHARD: ${{ matrix.shard }}
+        run: pnpm check --part "$PART" ${SHARD:+--shard "$SHARD"}
+
+  packages:
+    name: Breaking changes, build and SDK test utilities
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the compatibility checks compare with the last release's tag
+          fetch-tags: true
+
+      - uses: ./.github/actions/setup
 
       # Compares the public API file (oasdiff, pinned) and the event catalogue file (our own checker) with the
       # last v* release's; fails on a /api/v1 break that allowed-breaks.txt doesn't excuse (under its
-      # major-number rule) or on any released event shape break. `pnpm check` already ran the event half.
+      # major-number rule) or on any released event shape break. `pnpm check` already runs the event half.
       - name: Breaking changes
         run: pnpm breaking-changes
 
@@ -92,44 +134,86 @@ jobs:
       - name: SDK test utilities check
         run: pnpm sdk-testing-check
 
-      - uses: docker/setup-buildx-action@v4
+  images:
+    name: Images, license gate and third-party source
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
 
-      # amd64 images loaded into the local Docker, tagged exactly as compose.yaml pins them, for the smoke test.
-      - name: Build api image (amd64)
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: apps/api/Dockerfile
-          build-args: REPOSITORY=${{ github.repository }}
-          platforms: linux/amd64
-          load: true
-          tags: ${{ env.IMAGE_PREFIX }}-api:${{ steps.version.outputs.version }}
-          cache-from: type=gha,scope=api
-          cache-to: type=gha,scope=api,mode=max
+      - uses: ./.github/actions/setup
 
-      - name: Build web image (amd64)
-        uses: docker/build-push-action@v7
+      # Fills the GitHub Actions cache the smoke, scaffold, upgrade and push jobs build their images from.
+      - name: Build the amd64 images
+        uses: ./.github/actions/amd64-images
         with:
-          context: .
-          file: apps/web/Dockerfile
-          build-args: REPOSITORY=${{ github.repository }}
-          platforms: linux/amd64
-          load: true
-          tags: ${{ env.IMAGE_PREFIX }}-web:${{ steps.version.outputs.version }}
-          cache-from: type=gha,scope=web
-          cache-to: type=gha,scope=web,mode=max
+          version: ${{ needs.version.outputs.version }}
+          fill-cache: true
 
       # Both amd64 images against the license allowlist (scripts/license-allowlist.txt), scanned by Trivy at a
       # pinned version: a license not on the list stops the release here, before anything is pushed or published.
       - name: License gate
-        run: pnpm license-gate "$IMAGE_PREFIX-api:${{ steps.version.outputs.version }}" "$IMAGE_PREFIX-web:${{ steps.version.outputs.version }}"
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: pnpm license-gate "$IMAGE_PREFIX-api:$VERSION" "$IMAGE_PREFIX-web:$VERSION"
 
       # The exact upstream source of every GPL, LGPL and MPL component both images' notices list (each Alpine
       # package's aport and the files it builds from, and sharp-libvips' build recipe and its downloads), as
-      # paperstack-<version>-third-party-source.tar.gz: the release asset the notices point to, attached below.
-      # Fails on a copyleft component with no known source or notices that point anywhere else.
+      # paperstack-<version>-third-party-source.tar.gz: the release asset the notices point to, attached by the
+      # publish job. Fails on a copyleft component with no known source or notices that point anywhere else.
       - name: Third-party source archive
-        run: pnpm third-party-source --repository "${{ github.repository }}" --version "${{ steps.version.outputs.version }}" "$IMAGE_PREFIX-api:${{ steps.version.outputs.version }}" "$IMAGE_PREFIX-web:${{ steps.version.outputs.version }}"
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: pnpm third-party-source --repository "${{ github.repository }}" --version "$VERSION" "$IMAGE_PREFIX-api:$VERSION" "$IMAGE_PREFIX-web:$VERSION"
+
+      - name: Keep the third-party source archive for the publish job
+        uses: actions/upload-artifact@v5
+        with:
+          name: third-party-source
+          path: paperstack-${{ needs.version.outputs.version }}-third-party-source.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  # The arm64 images, built on an arm64 runner rather than emulated on amd64 (many times slower). Built, not
+  # booted: the layers go to the GitHub Actions cache, where the push job takes them from.
+  arm64:
+    name: Build ${{ matrix.image }} image (arm64)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [api, web]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build image (arm64)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/${{ matrix.image }}/Dockerfile
+          build-args: REPOSITORY=${{ github.repository }}
+          platforms: linux/arm64
+          cache-from: type=gha,scope=${{ matrix.image }}-arm64
+          cache-to: type=gha,scope=${{ matrix.image }}-arm64,mode=max
+
+  smoke:
+    name: Smoke test
+    needs: [version, images]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup
+
+      - name: Build the amd64 images
+        uses: ./.github/actions/amd64-images
+        with:
+          version: ${{ needs.version.outputs.version }}
 
       # The smoke test runs the Playwright browser tests, which need Chromium and its system libraries.
       - name: Install Chromium for the browser tests
@@ -140,16 +224,57 @@ jobs:
       - name: Smoke test
         run: pnpm smoke --no-build
 
-      # An outside developer's start with only Node and npm (ADR 0095): packs the api client, the SDK, the dev
-      # package and the scaffold, fails if any names a private @paperstack package, publishes them to a private
-      # npm server (Verdaccio, pinned image) and scaffolds, type-checks and builds a plugin from it. Then runs it
-      # under `paperstack dev` on the images built above, reloads it both ways and clicks its "Say hello" in
-      # Chromium (installed above), all before anything is pushed or published.
+  # An outside developer's start with only Node and npm (ADR 0095): packs the api client, the SDK, the dev
+  # package and the scaffold, fails if any names a private @paperstack package, publishes them to a private
+  # npm server (Verdaccio, pinned image) and scaffolds, type-checks and builds a plugin from it. Then runs it
+  # under `paperstack dev` on this version's images, reloads it both ways and clicks its "Say hello" in
+  # Chromium, all before anything is pushed or published.
+  scaffold:
+    name: Scaffold check
+    needs: [version, images]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup
+
+      - name: Build the amd64 images
+        uses: ./.github/actions/amd64-images
+        with:
+          version: ${{ needs.version.outputs.version }}
+
+      - name: Install Chromium for the browser tests
+        run: pnpm --filter @paperstack/web exec playwright install --with-deps chromium
+
       - name: Scaffold check
         run: pnpm scaffold-check
 
+  # A real upgrade from the previous published GitHub Release (scripts/upgrade-check.ts): starts its attached
+  # compose.yaml on its two pulled images, with Auto-tag built from its git tag, fills it through the api,
+  # switches to today's compose.yaml on this version's images under the same project name, and fails unless the
+  # api shows exactly what it showed before and the checks after the switch (access, tokens, secrets, roles,
+  # nothing made again) pass. With no earlier published release it says so and passes.
+  upgrade:
+    name: Upgrade check
+    needs: [version, images]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # builds Auto-tag from the previous release's tag
+          fetch-tags: true
+
+      - uses: ./.github/actions/setup
+
+      - name: Build the amd64 images
+        uses: ./.github/actions/amd64-images
+        with:
+          version: ${{ needs.version.outputs.version }}
+
       # On every run, manual dry runs too: the upgrade check pulls the previous release's images from GHCR
-      # (`packages: write` also allows pulling), and the push steps below use the same login.
+      # (`packages: write` also allows pulling).
       - name: Log in to GHCR
         uses: docker/login-action@v4
         with:
@@ -157,70 +282,82 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # A real upgrade from the previous published GitHub Release (scripts/upgrade-check.ts): starts its
-      # attached compose.yaml on its two pulled images, with Auto-tag built from its git tag, fills it through
-      # the api, switches to today's compose.yaml on the images built above under the same project name, and
-      # fails unless the api shows exactly what it showed before and the checks after the switch (access,
-      # tokens, secrets, roles, nothing made again) pass. With no earlier published release it says so and
-      # passes.
       - name: Upgrade check
         timeout-minutes: 10
         env:
           GH_TOKEN: ${{ github.token }}
         run: pnpm upgrade-check --no-build
 
-      # Multi-arch builds of both images, not pushed yet; arm64 runs under QEMU and is built but not booted.
+  # Multi-arch builds of both images from the layers the images and arm64 jobs left in the GitHub Actions cache,
+  # so nothing is built again (QEMU stays as the slow fallback for a layer the cache lacks). A published release
+  # pushes them; a manual run only builds them. Each pushed image gets an SPDX SBOM (`sbom: true`, made by Syft)
+  # attached; provenance stays as Docker's defaults make it.
+  push:
+    name: Push the images
+    needs: [version, check, packages, images, arm64, smoke, scaffold, upgrade]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
       - uses: docker/setup-qemu-action@v4
 
-      - name: Build api image (amd64 + arm64)
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: apps/api/Dockerfile
-          build-args: REPOSITORY=${{ github.repository }}
-          platforms: linux/amd64,linux/arm64
-          cache-from: type=gha,scope=api
-          cache-to: type=gha,scope=api,mode=max
+      - uses: docker/setup-buildx-action@v4
 
-      - name: Build web image (amd64 + arm64)
-        uses: docker/build-push-action@v7
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
         with:
-          context: .
-          file: apps/web/Dockerfile
-          build-args: REPOSITORY=${{ github.repository }}
-          platforms: linux/amd64,linux/arm64
-          cache-from: type=gha,scope=web
-          cache-to: type=gha,scope=web,mode=max
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Everything above passed. Only a published release goes on from here; a manual run stops. Each pushed image
-      # gets an SPDX SBOM (`sbom: true`, made by Syft) attached; provenance stays as Docker's defaults make it.
       - name: Push api image
-        if: env.PUBLISH == 'true'
         uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/api/Dockerfile
           build-args: REPOSITORY=${{ github.repository }}
           platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.version.outputs.api-tags }}
-          sbom: true
+          push: ${{ env.PUBLISH == 'true' }}
+          tags: ${{ needs.version.outputs.api-tags }}
+          sbom: ${{ env.PUBLISH == 'true' }}
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-          cache-from: type=gha,scope=api
+          cache-from: |
+            type=gha,scope=api
+            type=gha,scope=api-arm64
 
       - name: Push web image
-        if: env.PUBLISH == 'true'
         uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/web/Dockerfile
           build-args: REPOSITORY=${{ github.repository }}
           platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.version.outputs.web-tags }}
-          sbom: true
+          push: ${{ env.PUBLISH == 'true' }}
+          tags: ${{ needs.version.outputs.web-tags }}
+          sbom: ${{ env.PUBLISH == 'true' }}
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-          cache-from: type=gha,scope=web
+          cache-from: |
+            type=gha,scope=web
+            type=gha,scope=web-arm64
+
+  publish:
+    name: Publish
+    needs: [version, push]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the npm dist-tag rule compares against every release tag
+          fetch-tags: true
+
+      - uses: ./.github/actions/setup
+
+      - name: Get the third-party source archive
+        uses: actions/download-artifact@v5
+        with:
+          name: third-party-source
 
       # .env.example goes up as env.example: GitHub renames a release file whose name starts with a dot
       # (to default.env.example), and the Server guide says to download env.example and save it as .env.
@@ -229,7 +366,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
-        run: cp .env.example env.example && gh release upload "$RELEASE_TAG" compose.yaml env.example "paperstack-${{ steps.version.outputs.version }}-third-party-source.tar.gz" --clobber
+        run: cp .env.example env.example && gh release upload "$RELEASE_TAG" compose.yaml env.example "paperstack-${{ needs.version.outputs.version }}-third-party-source.tar.gz" --clobber
+
+      - name: Build the public packages
+        run: pnpm turbo run build --filter=@octabyte-io/paperstack-api-client --filter=@octabyte-io/paperstack-plugin-sdk --filter=@octabyte-io/paperstack-plugin-dev --filter=create-paperstack-plugin
 
       # Last, after everything above: the api client, the Plugin SDK, the dev package and last the scaffold, to npm
       # at the same version (so nobody can run a scaffold whose versions aren't on npm yet), through npm trusted publishing (no npm token is stored; ADR 0043). Each skips quietly when npm

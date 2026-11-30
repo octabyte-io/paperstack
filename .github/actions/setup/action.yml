@@ -1,0 +1,34 @@
+# The start of every release job that runs the repo's own scripts: pnpm, Node from .nvmrc with pnpm's store
+# cached, the programs the tests run (when asked) and a clean install from the lockfile. The job checks the
+# repo out first, as a local action can only be read from a checked-out repo.
+name: Set up the repo
+description: pnpm, Node, optionally Poppler, Tesseract and vips, and a clean install
+
+inputs:
+  test-programs:
+    description: Install Poppler, Tesseract (English, German, French) and vips for the tests
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+
+    # The PDF thumbnail, file text and OCR tests run the real programs, which the runner lacks (see "Tools" in
+    # CODING_STANDARDS.md): without them `pnpm check` fails, saying what to install.
+    - name: Install Poppler, Tesseract and vips for the tests
+      if: inputs.test-programs == 'true'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-eng \
+          tesseract-ocr-deu tesseract-ocr-fra libvips-tools
+
+    - name: Clean install
+      shell: bash
+      run: pnpm install --frozen-lockfile

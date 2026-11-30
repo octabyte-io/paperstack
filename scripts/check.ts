@@ -12,6 +12,10 @@
 // folder of this computer's, mounted at the same path, so a test that mounts one into a container of its own
 // (oasdiff in the breaking-changes check) names a folder that Docker finds. The pnpm store and turbo's cache
 // stay in Docker volumes, so later runs install and check only what changed.
+//
+// `pnpm check --part <part> [--shard <i>/<n>]` runs one part of the checks (`checkParts`): the release workflow
+// runs every part side by side on runners of its own, and the four slowest test suites split into Vitest
+// shards. Together the parts are exactly the whole check. A part runs straight on this computer, never in the container.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -33,6 +37,56 @@ export const checkTasks = [
   'breaking-changes:check',
   'license:check',
 ];
+
+/** The packages whose tests are slow enough to run as a part of their own, by part name. */
+export const slowTestParts = {
+  'api-tests': '@paperstack/api',
+  'web-tests': '@paperstack/web',
+  'ai-tests': '@paperstack/plugin-ai',
+  'ocr-tests': '@paperstack/plugin-ocr',
+} as const;
+
+/**
+ * The parts of `pnpm check`, as the turbo arguments after `turbo run`: every task that isn't a test, the tests of
+ * every package but the slow ones, and the tests of each slow package.
+ */
+export const checkParts: {
+  readonly static: readonly string[];
+  readonly tests: readonly string[];
+  readonly [part: string]: readonly string[] | undefined;
+} = {
+  static: checkTasks.filter((task) => task !== 'test'),
+  tests: ['test', ...Object.values(slowTestParts).map((name) => `--filter=!${name}`)],
+  ...Object.fromEntries(
+    Object.entries(slowTestParts).map(([part, name]) => [part, ['test', `--filter=${name}`]]),
+  ),
+};
+
+/** Vitest's `--shard` value: `<i>/<n>`, with 1 ≤ i ≤ n. */
+const shardPattern = /^([1-9]\d*)\/([1-9]\d*)$/;
+
+/**
+ * The turbo command line of one part of the checks, its tests cut to Vitest shard `shard` (`<i>/<n>`) when
+ * given; throws on an unknown part, a bad shard, or a shard of a part that runs more than one package's tests.
+ */
+export function partTurboArgs(part: string, shard?: string): string[] {
+  const tasks = checkParts[part];
+  if (tasks === undefined)
+    throw new Error(`No check part "${part}": use one of ${Object.keys(checkParts).join(', ')}`);
+  if (shard === undefined) return ['turbo', 'run', ...tasks, '--continue'];
+  const match = shardPattern.exec(shard);
+  if (match === null || Number(match[1]) > Number(match[2]))
+    throw new Error(`Bad shard "${shard}": write it as <i>/<n>, for example 1/4`);
+  if (!(part in slowTestParts))
+    throw new Error(`Only ${Object.keys(slowTestParts).join(', ')} split into shards`);
+  return ['turbo', 'run', ...tasks, '--continue', '--', `--shard=${shard}`];
+}
+
+/** The value given after `flag` in `args`, if any. */
+function optionValue(args: readonly string[], flag: string): string | undefined {
+  const at = args.indexOf(flag);
+  return at === -1 ? undefined : args[at + 1];
+}
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url));
 
@@ -114,8 +168,10 @@ function run(command: string, args: readonly string[]): number {
 }
 
 function check(): number {
-  if (!runsInContainer(process.platform, process.argv.slice(2)))
-    return run('pnpm', turboArgs(false));
+  const args = process.argv.slice(2);
+  const part = optionValue(args, '--part');
+  if (part !== undefined) return run('pnpm', partTurboArgs(part, optionValue(args, '--shard')));
+  if (!runsInContainer(process.platform, args)) return run('pnpm', turboArgs(false));
   console.log('Running the checks in a Linux container (scripts/check.Dockerfile)');
   const built = run('docker', [
     'build',

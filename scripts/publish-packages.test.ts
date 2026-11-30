@@ -154,15 +154,25 @@ describe('publishPublicPackages', () => {
 });
 
 describe('the release workflow', () => {
-  const steps = releaseSteps().order;
+  const { needs, jobsOf, stepsOf, before, jobNeeds } = releaseSteps();
 
-  it('publishes the npm packages as its last step, after both images are pushed', () => {
-    const publish = steps.indexOf('Publish the public packages to npm');
+  it('publishes the npm packages last, after both images are pushed', () => {
+    const publish = 'Publish the public packages to npm';
+    const jobs = jobsOf(publish);
 
-    expect(publish).toBe(steps.length - 1);
-    for (const push of ['Push api image', 'Push web image']) {
-      expect(steps.indexOf(push)).toBeGreaterThan(-1);
-      expect(steps.indexOf(push)).toBeLessThan(publish);
+    for (const push of ['Push api image', 'Push web image'])
+      expect(before(push, publish)).toBe(true);
+    // The npm step is the last step of a job that needs every other job.
+    expect(jobs).toHaveLength(1);
+    for (const job of jobs) {
+      expect(stepsOf(job).at(-1)).toBe(publish);
+      for (const other of needs.keys()) if (other !== job) expect(jobNeeds(job, other)).toBe(true);
     }
+    expect(
+      before(
+        'Attach compose.yaml, env.example and the third-party source archive to the release',
+        'Publish the public packages to npm',
+      ),
+    ).toBe(true);
   });
 });

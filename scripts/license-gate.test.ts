@@ -73,30 +73,27 @@ describe('the license gate', () => {
 });
 
 describe('the release workflow', () => {
-  const { workflow, steps, at } = releaseSteps();
+  const { workflow, steps, before } = releaseSteps();
 
   it('runs the license gate after both amd64 images are built and before anything is pushed or published', () => {
-    const gate = at('License gate');
-
-    expect(gate).toBeGreaterThan(at('Build api image (amd64)'));
-    expect(gate).toBeGreaterThan(at('Build web image (amd64)'));
+    expect(before('Build the amd64 images', 'License gate')).toBe(true);
     for (const later of [
-      'Log in to GHCR',
       'Push api image',
       'Push web image',
       'Attach compose.yaml, env.example and the third-party source archive to the release',
       'Publish the public packages to npm',
     ])
-      expect(at(later)).toBeGreaterThan(gate);
-    expect(steps.get('License gate')).toMatch(
-      /pnpm license-gate "\$IMAGE_PREFIX-api:\$\{\{ steps\.version\.outputs\.version \}\}" "\$IMAGE_PREFIX-web:\$\{\{ steps\.version\.outputs\.version \}\}"/,
+      expect(before('License gate', later)).toBe(true);
+    expect(steps.get('License gate')).toContain('VERSION: ${{ needs.version.outputs.version }}');
+    expect(steps.get('License gate')).toContain(
+      'pnpm license-gate "$IMAGE_PREFIX-api:$VERSION" "$IMAGE_PREFIX-web:$VERSION"',
     );
   });
 
-  it('attaches an SBOM to both pushed images', () => {
+  it('pushes both images only for a published release, each with an SBOM attached', () => {
     for (const push of ['Push api image', 'Push web image']) {
-      expect(steps.get(push)).toMatch(/^ {10}push: true$/m);
-      expect(steps.get(push)).toMatch(/^ {10}sbom: true$/m);
+      expect(steps.get(push)).toMatch(/^ {10}push: \$\{\{ env\.PUBLISH == 'true' \}\}$/m);
+      expect(steps.get(push)).toMatch(/^ {10}sbom: \$\{\{ env\.PUBLISH == 'true' \}\}$/m);
     }
   });
 

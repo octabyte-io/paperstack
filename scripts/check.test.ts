@@ -5,13 +5,17 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
+  checkParts,
   checkTasks,
   containerScript,
   copyCommand,
   dockerRunArgs,
+  partTurboArgs,
   runsInContainer,
+  slowTestParts,
   turboArgs,
 } from './check.ts';
+import { releaseSteps } from './release-workflow.ts';
 
 describe('pnpm check', () => {
   it('runs straight on Linux, and in a Linux container on macOS or when asked', () => {
@@ -32,6 +36,62 @@ describe('pnpm check', () => {
     expect(checkTasks).toEqual(
       expect.arrayContaining(['format:check', 'lint', 'typecheck', 'test']),
     );
+  });
+
+  describe('its parts, run side by side by the release workflow', () => {
+    it('together run every check exactly once', () => {
+      const slow = Object.values(slowTestParts);
+
+      expect(checkParts.static).toEqual(checkTasks.filter((task) => task !== 'test'));
+      expect(checkParts.tests).toEqual(['test', ...slow.map((name) => `--filter=!${name}`)]);
+      for (const [part, name] of Object.entries(slowTestParts))
+        expect(checkParts[part]).toEqual(['test', `--filter=${name}`]);
+      expect(Object.keys(checkParts)).toEqual(['static', 'tests', ...Object.keys(slowTestParts)]);
+    });
+
+    it('cuts a slow package’s tests into Vitest shards', () => {
+      expect(partTurboArgs('static')).toEqual(['turbo', 'run', ...checkParts.static, '--continue']);
+      expect(partTurboArgs('api-tests', '2/6')).toEqual([
+        'turbo',
+        'run',
+        'test',
+        '--filter=@paperstack/api',
+        '--continue',
+        '--',
+        '--shard=2/6',
+      ]);
+    });
+
+    it('all run in the release workflow, each slow part in every one of its shards', () => {
+      const { workflow } = releaseSteps();
+      const entries = workflow.matchAll(
+        /^ {10}- (?:part: (?<whole>\S+)|\{ part: (?<part>\S+), shard: (?<shard>\d+\/(?<of>\d+)) \})$/gm,
+      );
+      const shards = new Map<string, string[]>();
+      const totals = new Map<string, string>();
+      for (const { groups = {} } of entries) {
+        const part = groups.whole ?? groups.part ?? '';
+        shards.set(part, [...(shards.get(part) ?? []), groups.shard ?? 'whole']);
+        if (groups.of !== undefined) totals.set(part, groups.of);
+      }
+
+      expect([...shards.keys()].toSorted()).toEqual(Object.keys(checkParts).toSorted());
+      for (const [part, list] of shards) {
+        const total = Number(totals.get(part) ?? '0');
+        const expected = Array.from(
+          { length: total },
+          (_, at) => `${String(at + 1)}/${String(total)}`,
+        );
+        expect(list, part).toEqual(part in slowTestParts ? expected : ['whole']);
+      }
+    });
+
+    it('refuses an unknown part, a bad shard and a shard of more than one package', () => {
+      expect(() => partTurboArgs('lint')).toThrow('No check part "lint"');
+      for (const shard of ['3/2', '0/2', '1', 'a/b'])
+        expect(() => partTurboArgs('web-tests', shard)).toThrow(`Bad shard "${shard}"`);
+      expect(() => partTurboArgs('tests', '1/2')).toThrow('Only api-tests');
+    });
   });
 
   it('gives the container the working tree read-only, this computer’s Docker and 2 Vitest workers', () => {

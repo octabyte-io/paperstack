@@ -138,21 +138,12 @@ describe('builtPluginProblems', () => {
 });
 
 describe('the release workflow', () => {
-  const steps = releaseSteps().order;
+  const { before } = releaseSteps();
 
-  it('runs the scaffold check after the smoke test and before anything is pushed or published', () => {
-    const check = steps.indexOf('Scaffold check');
-
-    expect(check).toBeGreaterThan(steps.indexOf('Smoke test'));
-    expect(steps.indexOf('Smoke test')).toBeGreaterThan(-1);
-    for (const later of [
-      'Log in to GHCR',
-      'Push api image',
-      'Push web image',
-      'Publish the public packages to npm',
-    ]) {
-      expect(steps.indexOf(later)).toBeGreaterThan(check);
-    }
+  it('runs the scaffold check on the images just built and before anything is pushed or published', () => {
+    expect(before('Build the amd64 images', 'Scaffold check')).toBe(true);
+    for (const later of ['Push api image', 'Push web image', 'Publish the public packages to npm'])
+      expect(before('Scaffold check', later)).toBe(true);
   });
 });
 
