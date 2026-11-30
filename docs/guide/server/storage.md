@@ -137,6 +137,11 @@ STORAGE_S3_FORCE_PATH_STYLE=true
 GARAGE_RPC_SECRET=<64 hex characters>
 ```
 
+If PaperStack already holds documents, keep `STORAGE_PROVIDER=local` for now and start only Garage
+with `docker compose up -d garage`, which makes the bucket; then copy the files and switch as
+[Switching storage](#switching-storage) says. On a new install with no documents yet, start
+everything with `docker compose up -d`.
+
 Garage is not published outside Docker; only the api reaches it. Its files live on the `garage`
 volume. `paperstack backup` copies the files out of the bucket into the backup; see
 [Backups](backups.md).
@@ -182,7 +187,9 @@ storage folder (`<organization id>/<document id>/<version id>`), so switching is
    ```
 
    If you keep files in a folder of your own, put that folder in place of `paperstack_paperstack-files`
-   (for example `-v /srv/paperstack/files:/var/lib/paperstack/files`).
+   (for example `-v /srv/paperstack/files:/var/lib/paperstack/files`). If you set
+   `COMPOSE_PROJECT_NAME` in `.env`, use that name in place of the leading `paperstack` in both
+   `paperstack_default` and `paperstack_paperstack-files`.
 
 3. Change `STORAGE_PROVIDER` in `.env` (`s3` or `local`).
 4. Start again: `docker compose up -d`. Delete `rclone.env`, which holds your secret key.

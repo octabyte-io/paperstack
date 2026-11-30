@@ -29,7 +29,9 @@ Do this in the folder that holds `compose.yaml` and `.env`, for example `/srv/pa
    (`octabyte-io/paperstack`), download `compose.yaml` in place of yours. Keep your `.env`. If you
    keep a `compose.yaml` of your own, change the version at the end of its two PaperStack `image:`
    lines instead (`ghcr.io/octabyte-io/paperstack-api:<version>` and
-   `ghcr.io/octabyte-io/paperstack-web:<version>`).
+   `ghcr.io/octabyte-io/paperstack-web:<version>`). Versions before 1.0.0 have no GitHub release,
+   only images: to install one (for example to try an upgrade from 0.12.0, the newest), take a newer
+   release's `compose.yaml` and end its two `image:` lines with that version.
 4. **Start it**:
 
    ```sh
@@ -45,12 +47,14 @@ Do this in the folder that holds `compose.yaml` and `.env`, for example `/srv/pa
 
    When the database needs it, the api says `Upgrading the database from PaperStack 0.12.0 to PaperStack 1.0.0 (14 steps). This can take a while on a big database: leave PaperStack running.`,
    then `Still upgrading (2 min)…` every 30 seconds, and at the end
-   `Upgraded the database to PaperStack 1.0.0 in 2 min.` A small database is done in seconds. Leave
+   `Upgraded the database to PaperStack 1.0.0 in 2 min.` A small database is done in seconds. If
+   no Upgrading line appears, the new version changed nothing in the database: check the PaperStack version on
+   `/status` in the next step. Leave
    it running meanwhile: the worker and the web app start once the api is ready. Press Ctrl+C to
    stop reading the log (PaperStack keeps running).
 
-6. **Check it worked**: sign in, open `/status` (for example `http://localhost:3000/status`) and see
-   that every row is up, and open Settings → Plugins to see that no plugin says **Update failed** or
+6. **Check it worked**: sign in, open `/status` (for example `http://localhost:3000/status`; signed
+   in, it opens Settings → System, which also shows the PaperStack version) and see that every row is up, and open Settings → Plugins to see that no plugin says **Update failed** or
    **Doesn't fit**. Then do the **After it starts** steps.
 
 If something else happens, find it under [If it fails](#if-it-fails).
@@ -147,7 +151,8 @@ says with `docker compose logs api`, then find it here:
 The extra steps each version needs beyond [the usual upgrade](#the-usual-upgrade), newest first.
 Each is marked **Before you start** (do it before you start the new version) or **After it
 starts**. If you skip versions, do the steps of every version you skip, oldest first. Each release's
-notes list that version's steps too.
+notes list that version's steps too. A release candidate (such as 1.0.0-rc.1) has the steps under
+**Next release**; when nothing shows under it, there is nothing to do by hand.
 
 ### Next release
 

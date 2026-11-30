@@ -171,6 +171,12 @@ on a USB disk, plus the `compose.yaml` and `.env` she kept apart:
 2. Put the kept `compose.yaml` and `.env` in it. `.env` must have the same `SECRETS_KEY` as when the
    backup was made. `compose.yaml` must run the same PaperStack version as the backup, or a newer one
    (a newer one brings the restored data up to date when it starts).
+
+   Trying this on the same machine as a running PaperStack? Every install's `compose.yaml` is named
+   `paperstack`, so a second one would take over the first one's containers and volumes. Give the
+   spare install a name and port of its own in its `.env`, for example `COMPOSE_PROJECT_NAME=paperstack-spare`
+   and `WEB_PORT=3001`, and open it at `http://localhost:3001`.
+
 3. Make the folders PaperStack writes and give them to uid 1000:
 
    ```sh
@@ -192,7 +198,9 @@ on a USB disk, plus the `compose.yaml` and `.env` she kept apart:
 
 6. Restore says what came back (`Restored …: 1 organization, 12 users, …`). If the backup's settings
    differ from what PaperStack has now, it prints them in `.env` form, each secret named but blank:
-   copy them into `.env`, fill in the secrets, then run `docker compose up -d`. If it says a
+   copy them into `.env`, fill in the secrets, then run `docker compose up -d`. On a spare install
+   at another address, keep its own `PUBLIC_URL` (and `WEB_PORT`) instead of the printed ones, or
+   links in emails point at the old server. If it says a
    plugin's secrets can't be read, enter them again in Settings → Plugins.
 7. Everyone signs in again: old sessions, unused password-reset and email-verify links stop working.
    Invites and access tokens keep working. Thumbnails listed as missing are made again by the worker,

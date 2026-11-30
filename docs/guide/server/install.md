@@ -50,7 +50,8 @@ The first start pulls the images and makes the database, so it can take a minute
 ## Check that it runs
 
 Open `/status`, for example `http://localhost:3000/status`. It shows whether Web, API, Database and
-Storage are up. If the api doesn't come up, its log says why:
+Storage are up. Once you are signed in, `/status` opens Settings → System instead, which shows the
+same rows and the PaperStack version. If the api doesn't come up, its log says why:
 
 ```sh
 docker compose logs api
