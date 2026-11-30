@@ -6,7 +6,7 @@ import {
   truncateSync,
   writeFileSync,
 } from 'node:fs';
-import { rm } from 'node:fs/promises';
+import { chmod, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { realPdf } from '@paperstack/config/test-files';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -100,6 +100,29 @@ describe('paperstack restore --check', () => {
     for (const ran of [byName, withoutTar, fromStdin]) {
       expect(ran.code).toBe(0);
       expect(ran.out.at(-1)).toBe('Backup OK: 8 entries match their checksums.');
+    }
+  });
+
+  it('says "Backup OK" when pg_restore has read all it needs and stops before the database copy ends', async () => {
+    // As pg_restore --list does: it reads the copy's table of contents, then exits while more of the
+    // copy is still being written to it, which fails that write with EPIPE.
+    const tools = join(copies, 'early-tools');
+    putFile(tools, 'pg_restore', ['#!/bin/sh', 'head -c 16 > /dev/null', 'exit 0', ''].join('\n'));
+    await chmod(join(tools, 'pg_restore'), 0o755);
+    const bigger = changed('bigger-dump.tar', (top) => {
+      writeFileSync(
+        join(top, 'database.dump'),
+        Buffer.concat([readFileSync(join(top, 'database.dump')), Buffer.alloc(4 * 1024 * 1024)]),
+      );
+      resum(top, 'database.dump');
+    });
+    const env = { ...setup.env, PATH: `${tools}:${setup.env.PATH ?? ''}` };
+
+    for (let run = 0; run < 3; run += 1) {
+      const ran = await paperstack(['restore', '--check', bigger], env);
+      expect(ran.err).toEqual([]);
+      expect(ran.out.at(-1)).toBe('Backup OK: 8 entries match their checksums.');
+      expect(ran.code).toBe(0);
     }
   });
 

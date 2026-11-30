@@ -177,7 +177,11 @@ export function openDatabaseCopy(path: string | undefined): DatabaseCopyOpener {
   return {
     feed: async (chunk) => {
       if (!reading || child.stdin.destroyed) return;
-      if (!child.stdin.write(chunk)) await Promise.race([once(child.stdin, 'drain'), settled]);
+      // `once` rejects on the stream's 'error', such as the EPIPE of a pg_restore that read all
+      // it needed and stopped: that is no failure here, its exit says whether the copy opened.
+      if (!child.stdin.write(chunk)) {
+        await Promise.race([once(child.stdin, 'drain').catch(() => undefined), settled]);
+      }
     },
     opened: async () => {
       child.stdin.end();
