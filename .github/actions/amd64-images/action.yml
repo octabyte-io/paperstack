@@ -1,6 +1,6 @@
 # Both amd64 images loaded into the local Docker, tagged exactly as compose.yaml pins them, for the checks that
-# start them. The first job to build them fills the GitHub Actions cache (scopes api and web, `fill-cache`); every
-# later job gets each layer from there, so only the images' export and load take time.
+# start or scan them. The release's amd64 job fills the GitHub Actions cache (scopes api and web) first; each job
+# here gets every layer from there, so only the images' export and load take time.
 name: Build the amd64 images
 description: The api and web images for linux/amd64, loaded into the local Docker
 
@@ -8,9 +8,6 @@ inputs:
   version:
     description: The version to tag the images with
     required: true
-  fill-cache:
-    description: Write the layers to the GitHub Actions cache (only the first job that builds them)
-    default: 'false'
 
 runs:
   using: composite
@@ -27,7 +24,6 @@ runs:
         load: true
         tags: ${{ env.IMAGE_PREFIX }}-api:${{ inputs.version }}
         cache-from: type=gha,scope=api
-        cache-to: ${{ inputs.fill-cache == 'true' && 'type=gha,scope=api,mode=max' || '' }}
 
     - name: Build web image (amd64)
       uses: docker/build-push-action@v7
@@ -39,4 +35,3 @@ runs:
         load: true
         tags: ${{ env.IMAGE_PREFIX }}-web:${{ inputs.version }}
         cache-from: type=gha,scope=web
-        cache-to: ${{ inputs.fill-cache == 'true' && 'type=gha,scope=web,mode=max' || '' }}

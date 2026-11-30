@@ -98,9 +98,34 @@ jobs:
       - name: SDK test utilities check
         run: pnpm sdk-testing-check
 
+  # Each amd64 image on a runner of its own, built only to fill the GitHub Actions cache (scopes api and web),
+  # which every job that starts or scans them builds them from (.github/actions/amd64-images), and the push job.
+  amd64:
+    name: Build ${{ matrix.image }} image (amd64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [api, web]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build the image into the cache
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/${{ matrix.image }}/Dockerfile
+          build-args: REPOSITORY=${{ github.repository }}
+          platforms: linux/amd64
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,scope=${{ matrix.image }},mode=max
+
   images:
-    name: Images, license gate and third-party source
-    needs: version
+    name: License gate and third-party source
+    needs: [version, amd64]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -108,12 +133,10 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      # Fills the GitHub Actions cache the smoke, scaffold, upgrade and push jobs build their images from.
       - name: Build the amd64 images
         uses: ./.github/actions/amd64-images
         with:
           version: ${{ needs.version.outputs.version }}
-          fill-cache: true
 
       # Both amd64 images against the license allowlist (scripts/license-allowlist.txt), scanned by Trivy at a
       # pinned version: a license not on the list stops the release here, before anything is pushed or published.
@@ -168,7 +191,7 @@ jobs:
   # restart, other-install and S3 passes, browser the Playwright browser tests and the email pass.
   smoke:
     name: Smoke test (${{ matrix.part }})
-    needs: [version, images]
+    needs: [version, amd64]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
@@ -202,7 +225,7 @@ jobs:
   # Chromium, all before anything is pushed or published.
   scaffold:
     name: Scaffold check
-    needs: [version, images]
+    needs: [version, amd64]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -229,7 +252,7 @@ jobs:
   # nothing made again) pass. With no earlier published release it says so and passes.
   upgrade:
     name: Upgrade check
-    needs: [version, images]
+    needs: [version, amd64]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -266,7 +289,7 @@ jobs:
   # attached; provenance stays as Docker's defaults make it.
   push:
     name: Push the images
-    needs: [version, check, packages, images, arm64, smoke, scaffold, upgrade]
+    needs: [version, check, packages, amd64, images, arm64, smoke, scaffold, upgrade]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
