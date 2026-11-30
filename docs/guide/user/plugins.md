@@ -56,7 +56,8 @@ settings first if it needs any.
    not as you:
    - **It can see**, **It can change** and **It can do what can't be undone**: its scopes, in plain
      words, such as "Upload, change and delete documents";
-   - **It hears when**: the events it reacts to, such as a new document being uploaded;
+   - **It hears when**: the events it reacts to, by their technical names, such as `document.created`
+     for a new document being uploaded;
    - **Where it works** and, when there is something to do first, **Before turning it on**.
 3. Press **Approve and turn on**.
 

@@ -91,7 +91,7 @@ A document keeps every version of its file. When a contract comes back signed, u
 as a new version of the same document instead of a new document.
 
 1. Open the document's details (click its row).
-2. Press **Upload new version** at the top of the panel.
+2. Press the upload-arrow button (**Upload new version**) at the top of the panel, next to the link and ⋯ buttons.
 3. Choose a file or drop it on the box.
 4. Type **What changed?** if you like, such as "Signed copy". This change note is optional and can't
    be changed later.

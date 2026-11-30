@@ -15,8 +15,9 @@ How you fill it in depends on the field's type:
 
 - **Text**, **Number** and **Link**: type it, then press Enter or click away. Esc keeps the old value.
   A value that doesn't fit, such as `12abc` in a number field, keeps the box open and says why.
-- **Date** and **Date and time**: pick a day from the calendar or type it; a date and time also takes
-  a time, in your own time zone.
+- **Date** and **Date and time**: pick a day from the calendar, or type it in the **Type a date** box
+  under the calendar, written the way your browser shows dates (for example 11/02/2026); a date and
+  time also takes a time, in your own time zone.
 - **Select**: pick one option from the menu; **None** empties it.
 - **Multi-select**: tick as many options as you like in the menu; each tick is saved on its own.
   **Clear all** empties it.

@@ -44,7 +44,8 @@ note confirms the move, with **Undo** to put it back.
 ## Move a document to another folder
 
 Use **Move to folder…** in the document's row menu, or change the **Folder** in its details panel, and
-pick the new place (**No folder** for the top). As with folders, PaperStack asks first when the move
+pick the new place (**No folder** for the top): the document moves as soon as you pick it, with no
+**Move here** to press. As with folders, PaperStack asks first when the move
 changes who can see the document, and the note offers **Undo**.
 
 You need **Can edit** and **Can delete** where the document is, and **Can upload** where it goes.

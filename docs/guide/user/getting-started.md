@@ -8,7 +8,7 @@ around the screen and picking light or dark mode.
 You join PaperStack when the Owner or an Admin invites you. The invite comes as an email, or as a link
 they send you some other way, such as in a chat message.
 
-1. Open the link. The page says **Join your team** and names your organization.
+1. Open the link. The page says **Join** and your organization's name, for example **Join Acme Inc.**
 2. Your email is already filled in: it is the one you were invited with, and you will sign in with it.
 3. Type **Your name**, as your team should see it, and a **Password**. It needs at least 12
    characters and must not be your email. A short sentence works well.
@@ -24,7 +24,8 @@ If it says **You're already on the team**, just sign in.
 Joining from an invite email already shows the address is yours. Otherwise a strip under the top bar
 says **Verify your email address**, and your avatar carries a small amber dot.
 
-1. Press **Send verify email**. The strip changes to **Check your inbox**.
+1. Press **Send verify email**. The strip changes to **Check your inbox** (or, while the Owner hasn't
+   set up email yet, to **Email isn't set up yet**).
 2. Open the email from PaperStack and click its link. The page says **Your email is verified.**
 
 The link works once and lapses after 3 days; **Send again** sends a fresh one. **Remind me later** hides

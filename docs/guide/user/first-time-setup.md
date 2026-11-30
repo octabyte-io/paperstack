@@ -67,7 +67,8 @@ same.
 You land on your organization's documents, empty for now. A good first hour as the Owner:
 
 1. **Turn on email**, so invites and password resets can be sent: see [Email](email.md). Until
-   then, a strip under the top bar reminds you to verify your email address, with **Set up email**.
+   then, a strip under the top bar reminds you to verify your email address; pressing its **Send
+   verify email** changes it to **Email isn't set up yet**, with **Set up email**.
 2. **Verify your email** once email works (see
    [Getting started](getting-started.md#confirm-your-email)).
 3. **Add your logo** and pick the default level for everyone in
