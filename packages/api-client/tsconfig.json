@@ -1,0 +1,16 @@
+{
+  "extends": "@paperstack/config/tsconfig/base",
+  "compilerOptions": {
+    "rootDir": ".",
+    "allowJs": true,
+    "noEmit": true,
+    // The main entry uses only standard web APIs (fetch, Request, Response, ...), never Node's own.
+    // `esnext.array` adds `Array.fromAsync` (in Node 24+, Bun, Deno and current browsers), which the
+    // tests use to collect `ps.paginate(...)` as a script would.
+    "lib": ["es2024", "esnext.array", "dom", "dom.iterable"],
+    "types": []
+  },
+  "include": ["src", "*.config.ts", "*.config.js"],
+  // The `/node` entry, checked with Node's types by its own tsconfig.
+  "exclude": ["src/node"]
+}

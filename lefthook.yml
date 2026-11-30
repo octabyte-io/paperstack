@@ -1,0 +1,16 @@
+# Git hooks, installed by `pnpm install` (the root `prepare` script).
+pre-commit:
+  piped: true
+  jobs:
+    - name: format staged files
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: lint staged files
+      glob: '*.{js,jsx,ts,tsx}'
+      run: pnpm exec eslint --fix --max-warnings 0 --no-warn-ignored {staged_files}
+      stage_fixed: true
+
+pre-push:
+  jobs:
+    - name: pnpm check
+      run: pnpm check

@@ -1,0 +1,1 @@
+ALTER TABLE "documents" ADD COLUMN "left_to_owner_and_admins" boolean DEFAULT false NOT NULL;

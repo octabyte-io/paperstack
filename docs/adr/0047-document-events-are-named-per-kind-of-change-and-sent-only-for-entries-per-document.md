@@ -1,0 +1,14 @@
+# Document events are named per kind of change and sent only for entries per document
+
+In v0.8 the events are the document changes, each named `thing.past_tense` in two parts and starting at version 1: `document.created` (uploaded), `document.updated` (title, file name or description edited), `document.moved`, `document.tagged` / `document.untagged`, `document.value_changed` (a field's value set or cleared; an empty new value means cleared), `document.trashed`, `document.restored`, `document.deleted` (deleted for good) and `version.created` (a version added, or an old one restored, which makes a new version; the data says which it was restored from). Several activities may send one event name, so a handler listens for one name per kind of change: the search text handler hears `document.created` and `version.created`, whether the new file came from an upload or a restore.
+
+One entry sends at most one event, so one change never sends the same news twice: an upload sends only `document.created`, which names its first version (no `version.created` beside it); a new version, which also changes the document's file name, sends only `version.created`; a save that moves and renames sends `document.moved` and `document.updated`, as it writes two entries.
+
+Bulk work sends one event per document from the entries it starts, and the starting entry (emptying the trash, the trash clean-up, changing tags in bulk, deleting a folder) sends none; code that needs the cause follows the event to its entry and on to the entry that started it. Changes by System send events like anyone's (the daily trash clean-up sends `document.deleted` by System). Downloads change nothing and never send an event. Deleting a tag, field or option takes it off many documents without an entry for each, so those documents send no `document.untagged` or `document.value_changed`; the one `tag.deleted`, `field.deleted` or `option.deleted` event belongs to the full catalogue (ADR 0053), as do events for access changes, folders and people (so `paperstack-admin`, which only prints reset links, sends none yet).
+
+## Considered Options
+
+- **The first design's names** (`document.version.created`, `document.metadata.updated`): three-part names next to two-part ones, and "metadata" is not PaperStack's word; it says **Value**.
+- **One event name per activity** (`version.restored`, `document.value_cleared`): handlers would have to know every way a new file or value arrives.
+- **A cause event for bulk work** (`trash.emptied` beside the per-document events): nobody listens for it in v0.8, and the cause is already reachable through the entries.
+- **One event per document when a tag, field or option is deleted**: entries would have to be made for each document first, and one click would flood the line with hundreds of events.

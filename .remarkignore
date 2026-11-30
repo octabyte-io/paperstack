@@ -1,0 +1,11 @@
+# The link check (`pnpm links`, set up under `remarkConfig` in package.json) checks every relative link
+# and heading anchor in the repo's Markdown, offline: links to websites, GitHub's included, are never
+# checked. It skips these folders, which are built, installed or someone else's.
+node_modules/
+dist/
+.turbo/
+.next/
+coverage/
+.browser-tests/
+# Other agents' git worktrees, when the check runs in the main checkout.
+.claude/worktrees/

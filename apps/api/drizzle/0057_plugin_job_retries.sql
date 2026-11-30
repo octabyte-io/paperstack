@@ -1,0 +1,3 @@
+ALTER TABLE "plugin_job_runs" ADD COLUMN "retry_of" uuid;--> statement-breakpoint
+ALTER TABLE "plugin_job_runs" ADD CONSTRAINT "plugin_job_runs_retry_of_plugin_job_runs_id_fk" FOREIGN KEY ("retry_of") REFERENCES "public"."plugin_job_runs"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "plugin_job_runs" ADD CONSTRAINT "plugin_job_runs_retry_of_retry" CHECK ("plugin_job_runs"."retry_of" is null or "plugin_job_runs"."started_how" = 'retry');

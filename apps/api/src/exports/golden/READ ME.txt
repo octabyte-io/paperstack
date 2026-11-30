@@ -1,0 +1,43 @@
+﻿PaperStack export
+=================
+
+Format version: 1
+Exported by Ali Khan (ali@example.com) on <moment>.
+What: the folder "Clients", with every folder inside it.
+Versions: all versions of each document.
+As of <moment>: changes made in PaperStack after that moment are not in it.
+
+What is inside
+--------------
+READ ME.txt: this file.
+files/: each document's file, in the same folders as in PaperStack, named by the document's title. Its older versions sit beside it as "<Title> (version N).<ext>".
+text/: the words of each version, in the same folders as files/: "<file's name> - file text.txt" for the words read from its file, "<file's name> - <plugin>.txt" for the words a plugin (such as OCR) handed in. A version with no words has none.
+documents.csv: one row per document in files/, for spreadsheets such as Excel: its path in this ZIP, title, file name, description, folder, tags, one column per field, its versions, who uploaded it and when.
+export.json: the same as documents.csv and left out.csv, typed for tools, with each version's Change note, size, SHA-256 and text files, and the tags' and options' colors.
+left out.csv: the documents you can see in PaperStack that are not in files/, and why.
+The format version covers the whole ZIP: this layout, documents.csv, export.json (its "formatVersion") and left out.csv. It is raised only for a change that breaks tools reading them.
+
+Counts
+------
+Documents in files/: 2
+Files in files/: 4 (one per version)
+Files in text/: 5
+Left out: 1 (listed in left out.csv)
+
+What is left out, and why
+-------------------------
+- Documents you may only view: 1. Each is named in left out.csv; someone who may edit it can export it.
+- Documents deleted for good while the export ran: 0. Each is named in left out.csv.
+- Files missing or damaged in storage: 0. Each is named in left out.csv; whoever runs the server can check its storage.
+- Documents in the trash are never exported. Restore one from the trash to export it.
+- Plugin data (the records plugins keep in their own tables) and plugin settings are never exported. A backup of the server, made by whoever runs it, keeps them. What plugins wrote into documents (tags, values, titles and plugin text) is exported like everything else.
+- Documents and folders hidden from you are never exported, nor named anywhere in it.
+
+Changed names
+-------------
+These names could not be used as they are on every computer (characters Windows refuses, names Windows keeps for itself, names too long), or clashed with another in the same folder ignoring case, so the ZIP names them differently:
+- Document "Q1: totals?" in files/Clients/Taxes/ is named "Q1- totals-.txt".
+
+Very large exports on a Mac
+---------------------------
+An export of 4 GB or more, or of 65,535 files and folders or more, is a ZIP64 file, which the Mac's Archive Utility may fail to open. Use The Unarchiver or 7-Zip instead.

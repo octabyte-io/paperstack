@@ -1,0 +1,8 @@
+// `pnpm dev`'s worker (the dev:worker script) builds into its own folder, so the api's watch, which empties
+// dist when it starts, never deletes the worker's files under it.
+{
+  "extends": "./tsconfig.build.json",
+  "compilerOptions": {
+    "outDir": "dist-worker"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "name": "paperstack",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "license": "FSL-1.1-ALv2",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/octabyte-io/paperstack.git"
+  },
+  "type": "module",
+  "packageManager": "pnpm@12.11.2",
+  "engines": {
+    "node": ">=24.7 <25"
+  },
+  "scripts": {
+    "dev": "docker compose -f compose.dev.yaml up -d --wait && turbo run dev dev:worker",
+    "check": "node scripts/check.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint *.js scripts --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "jscpd": "jscpd --config packages/config/jscpd.json .",
+    "knip": "knip",
+    "links": "remark . --quiet --frail --no-stdout",
+    "api:types": "node scripts/api-types.ts",
+    "api:types:check": "node scripts/api-types.ts --check",
+    "api-reports": "turbo run build --filter=@octabyte-io/paperstack-plugin-sdk --filter=@octabyte-io/paperstack-api-client && node scripts/api-reports.ts",
+    "api-reports:check": "node scripts/api-reports.ts --check",
+    "prepare": "lefthook install",
+    "smoke": "turbo run build --filter=@paperstack/plugin-hello --filter=@paperstack/plugin-auto-tag --filter=@paperstack/plugin-pdf-folder --filter=@paperstack/plugin-word-count && node scripts/smoke.ts",
+    "guide-shots": "node scripts/guide-shots.ts",
+    "scaffold-check": "node scripts/scaffold-check.ts",
+    "upgrade-check": "node scripts/upgrade-check.ts",
+    "sdk-testing-check": "node scripts/sdk-testing-check.ts",
+    "release": "node scripts/release.ts",
+    "breaking-changes": "node scripts/breaking-changes.ts",
+    "breaking-changes:check": "node scripts/breaking-changes.ts --without-docker",
+    "license:check": "node scripts/license-check.ts",
+    "license-gate": "node scripts/license-gate.ts",
+    "third-party-source": "node scripts/third-party-source.ts",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@microsoft/api-extractor": "7.60.1",
+    "@paperstack/config": "workspace:*",
+    "@paperstack/third-party-notices": "workspace:*",
+    "@types/node": "^24.19.1",
+    "@types/yauzl": "^3.4.0",
+    "eslint": "10.12.0",
+    "jscpd": "5.4.1",
+    "knip": "6.41.0",
+    "lefthook": "2.2.1",
+    "openapi-typescript": "7.13.0",
+    "prettier": "3.9.9",
+    "remark-cli": "12.0.1",
+    "remark-validate-links": "13.1.0",
+    "turbo": "2.11.7",
+    "typescript": "6.0.3",
+    "vitest": "5.0.3",
+    "yauzl": "3.4.0"
+  },
+  "remarkConfig": {
+    "plugins": [
+      [
+        "remark-validate-links",
+        {
+          "repository": false
+        }
+      ]
+    ]
+  }
+}

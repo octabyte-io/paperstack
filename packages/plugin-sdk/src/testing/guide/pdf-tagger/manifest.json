@@ -1,0 +1,87 @@
+{
+  "name": "pdf-tagger",
+  "version": "1.0.0",
+  "displayName": "PDF tagger",
+  "paperstack": "^1.0.0",
+  "scopes": ["documents:write", "tags:write"],
+  "events": ["document.created"],
+  "settings": [
+    {
+      "key": "tagName",
+      "type": "text",
+      "label": "Tag name",
+      "default": "PDF"
+    }
+  ],
+  "jobs": [
+    {
+      "key": "tag-existing",
+      "label": "Tag existing documents"
+    }
+  ],
+  "commands": [
+    {
+      "key": "tag-existing",
+      "label": "Tag existing documents",
+      "description": "Tags every PDF already here.",
+      "job": "tag-existing"
+    }
+  ],
+  "calls": [
+    {
+      "key": "tagged",
+      "label": "Is it tagged",
+      "kind": "read"
+    },
+    {
+      "key": "facts",
+      "label": "PDF tag",
+      "kind": "read"
+    },
+    {
+      "key": "count",
+      "label": "Count tagged",
+      "kind": "read",
+      "where": "settings"
+    }
+  ],
+  "ui": {
+    "file": "dist/ui.js",
+    "sections": [
+      {
+        "key": "tagged",
+        "title": "PDF tagger",
+        "call": "tagged"
+      }
+    ],
+    "tabs": [
+      {
+        "key": "details",
+        "title": "PDF tag",
+        "call": "tagged"
+      }
+    ],
+    "facts": [
+      {
+        "key": "pdf",
+        "label": "PDF tag",
+        "call": "facts"
+      }
+    ],
+    "listActions": [
+      {
+        "key": "tag-these",
+        "label": "Tag these",
+        "icon": "tag",
+        "job": "tag-existing"
+      }
+    ],
+    "settingsSections": [
+      {
+        "key": "overview",
+        "title": "PDF tagger",
+        "call": "count"
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+# SDK and manifest breaks are caught by committed reports and our own checkers, in `pnpm check` and at release
+
+Every 1.x promise gets its own check next to the existing ones for `/api/v1` (oasdiff) and the event catalogue (our own checker):
+
+- **Plugin SDK and api client types:** API Extractor writes one committed report per public entry: the SDK's `.`, `/data`, `/manifest`, `/ui` and `/testing`, the api client's `.` and `/node`, and later each `/experimental` entry. `/ui/build` gets none, because it is private. `pnpm check` fails while a report is out of date. A type that a public export uses but that is not exported itself is an error, so every promised shape shows up in a report. Our own checker compares each report with the last `v*` tag's copy. A new declaration passes. A removed or changed one fails and shows the old and new line. A flagged change that is not really a break, such as a new optional argument, needs a line in the allowed-breaks file saying why.
+- **Plugin manifest and extension points:** our own checker compares the committed `manifest.schema.json` with the last tag's copy. Since PaperStack reads the manifest, a break is anything the schema now accepts less of: a removed or renamed field or extension point (they are keys of `ui`), a new required field, a removed list value, a lower `maxItems` or `maxLength`, a higher `minLength`, or a changed `pattern` or type. Any change inside an `if`/`then`, `oneOf` or `allOf` rule is flagged for a person to judge. The props a section gets live in the SDK's `/ui` types, so the report check covers them.
+- **Built plugin folder and developer commands:** these are behaviour, not a file to compare, so frozen tests in `pnpm check` cover them. A built copy of the `hello` example, committed at 1.0 and never rebuilt in 1.x, must install and run on the current server. One test lists every frozen call of `paperstack build`, `paperstack dev` and `create-paperstack-plugin`, with every flag and the project files they read, and checks that each one is still accepted.
+
+The comparisons that run without Docker (SDK and api client reports, manifest schema, event catalogue) run in both `pnpm check` and `pnpm breaking-changes`. Work goes straight to `main`, so `pnpm check` is the only early gate. oasdiff for `/api/v1` stays release-only, because it needs Docker. Every check skips with a notice when there is no earlier tag, and all of them always run, so one run shows every break.
+
+The one allowed-breaks file moves to the repo root as `allowed-breaks.txt` and serves every check. Before 1.0 a line may excuse a real break, with a reason and a release-notes line. From 1.0, while the major stays the same, a line may only excuse a false alarm ("not a break, because …") or the security exception of "In 1.x nothing breaks except to close a security hole, and a deprecated part works until 2.0". An event shape break is never excusable. Changes to experimental parts are skipped, never excused: the `/experimental` reports, manifest parts marked `x-experimental`, catalogue entries with `experimental: true`, and `x-experimental` endpoints (left out before oasdiff runs).
+
+Every failure reads `<promise>: <exact place>: <what changed>`, then what to do, for example `Plugin manifest: ui.toolbar was removed, so a manifest that uses it is now refused.`
+
+## Considered Options
+
+- **Break Check (`@clerk/break-check`) as the judge:** it tells additions from breaks, but it is young, judges against a version bump rather than the last release tag, and still calls a widened type a break.
+- **A full TypeScript "is the old type still compatible" checker:** exact, but a lot of work. tsdiff tried this and calls itself a prototype.
+- **json-schema-diff for the manifest:** it reasons about what a schema accepts, which is the right idea, but it reads only some keywords, and the manifest schema relies on `if`/`then`, `oneOf`, `allOf` and `propertyNames`.
+- **All comparisons at release only, as before:** a break would surface weeks after the change, when nobody remembers it.

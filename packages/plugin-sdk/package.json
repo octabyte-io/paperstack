@@ -1,0 +1,147 @@
+{
+  "name": "@octabyte-io/paperstack-plugin-sdk",
+  "version": "1.0.0-rc.1",
+  "license": "Apache-2.0",
+  "description": "Build a PaperStack plugin: definePlugin, the plugin context and manifest types, the plugin data column helper, the manifest JSON Schema, plugin sections with the shared Frost components, and test helpers",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/octabyte-io/paperstack.git",
+    "directory": "packages/plugin-sdk"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "files": [
+    "dist",
+    "manifest.schema.json",
+    "THIRD-PARTY-NOTICES.txt"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./data": {
+      "types": "./dist/data/index.d.ts",
+      "default": "./dist/data/index.js"
+    },
+    "./manifest": {
+      "types": "./dist/manifest/index.d.ts",
+      "default": "./dist/manifest/index.js"
+    },
+    "./ui": {
+      "types": "./dist/ui/index.d.ts",
+      "default": "./dist/ui/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    },
+    "./experimental": {
+      "types": "./dist/experimental/index.d.ts",
+      "default": "./dist/experimental/index.js"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
+    },
+    "./manifest.schema.json": "./manifest.schema.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./data": {
+        "types": "./dist/data/index.d.ts",
+        "default": "./dist/data/index.js"
+      },
+      "./manifest": {
+        "types": "./dist/manifest/index.d.ts",
+        "default": "./dist/manifest/index.js"
+      },
+      "./ui": {
+        "types": "./dist/ui/index.d.ts",
+        "default": "./dist/ui/index.js"
+      },
+      "./testing": {
+        "types": "./dist/testing/index.d.ts",
+        "default": "./dist/testing/index.js"
+      },
+      "./experimental": {
+        "types": "./dist/experimental/index.d.ts",
+        "default": "./dist/experimental/index.js"
+      },
+      "./manifest.schema.json": "./manifest.schema.json"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build-ui-kit.ts && node scripts/build-value-rules.ts && node scripts/build-testing.ts",
+    "prepack": "node scripts/write-notices.ts",
+    "lint": "eslint . --max-warnings 0",
+    "package:check": "publint --strict && attw --pack . --profile esm-only",
+    "typecheck": "tsc --noEmit && tsc -p ui-kit --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@octabyte-io/paperstack-api-client": "workspace:*",
+    "semver": "7.8.5",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
+    "@electric-sql/pglite": "0.5.8",
+    "@paperstack/config": "workspace:*",
+    "@paperstack/document-rules": "workspace:*",
+    "@paperstack/limits": "workspace:*",
+    "@paperstack/plugin-data": "workspace:*",
+    "@paperstack/preview-rule": "workspace:*",
+    "@paperstack/shared-checks": "workspace:*",
+    "@paperstack/third-party-notices": "workspace:*",
+    "@paperstack/ui": "workspace:*",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "^24.19.1",
+    "@types/pg": "^8.23.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/semver": "7.8.0",
+    "ajv": "8.20.0",
+    "drizzle-orm": "0.45.4",
+    "esbuild": "0.28.2",
+    "eslint": "10.12.0",
+    "jsdom": "30.1.2",
+    "pg": "8.23.1",
+    "publint": "0.3.25",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "typescript": "6.0.3",
+    "vitest": "5.0.3"
+  },
+  "peerDependencies": {
+    "@electric-sql/pglite": "0.5.8",
+    "drizzle-orm": ">=0.45.4 <0.46",
+    "pg": ">=8.23.1 <9",
+    "react": ">=19.3.0 <20",
+    "react-dom": ">=19.3.0 <20"
+  },
+  "peerDependenciesMeta": {
+    "@electric-sql/pglite": {
+      "optional": true
+    },
+    "drizzle-orm": {
+      "optional": true
+    },
+    "pg": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "@paperstack/plugin-word-count",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT-0",
+  "description": "The Word count example plugin: a community plugin, not official, whose details-panel section counts the open document's words in a sandboxed frame, to copy as a template",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build-ui.ts",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@octabyte-io/paperstack-plugin-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@octabyte-io/paperstack-plugin-dev": "workspace:*",
+    "@octabyte-io/paperstack-plugin-sdk": "workspace:*",
+    "@paperstack/config": "workspace:*",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "^24.19.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "ajv": "8.20.0",
+    "esbuild": "0.28.2",
+    "eslint": "10.12.0",
+    "jsdom": "30.1.2",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "typescript": "6.0.3",
+    "vitest": "5.0.3"
+  }
+}

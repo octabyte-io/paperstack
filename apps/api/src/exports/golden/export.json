@@ -1,0 +1,253 @@
+{
+  "formatVersion": 1,
+  "startedAt": "<moment>",
+  "asOf": "<moment>",
+  "startedBy": {
+    "name": "Ali Khan",
+    "email": "ali@example.com"
+  },
+  "scope": "folder",
+  "name": "Clients",
+  "versions": "all",
+  "tags": [
+    {
+      "name": "alpha",
+      "color": "amber"
+    },
+    {
+      "name": "Scanned",
+      "color": "blue"
+    },
+    {
+      "name": "Zürich",
+      "color": "teal"
+    }
+  ],
+  "fields": [
+    {
+      "id": "<id>",
+      "name": "Notes",
+      "type": "text"
+    },
+    {
+      "id": "<id>",
+      "name": "Amount",
+      "type": "number"
+    },
+    {
+      "id": "<id>",
+      "name": "Owners",
+      "type": "user"
+    },
+    {
+      "id": "<id>",
+      "name": "Status",
+      "type": "select",
+      "options": [
+        {
+          "name": "Ouvert",
+          "color": "green"
+        },
+        {
+          "name": "Fermé",
+          "color": "gray"
+        }
+      ]
+    },
+    {
+      "id": "<id>",
+      "name": "Kinds",
+      "type": "multi_select",
+      "options": [
+        {
+          "name": "Bill",
+          "color": "blue"
+        },
+        {
+          "name": "Tax",
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "id": "<id>",
+      "name": "Due",
+      "type": "date"
+    },
+    {
+      "id": "<id>",
+      "name": "Met at",
+      "type": "date_time"
+    },
+    {
+      "id": "<id>",
+      "name": "Site",
+      "type": "link"
+    },
+    {
+      "id": "<id>",
+      "name": "Paid",
+      "type": "yes_no"
+    }
+  ],
+  "documents": [
+    {
+      "id": "<id>",
+      "title": "Facture été",
+      "fileName": "Facture été.txt",
+      "description": "Payée en août",
+      "folder": "Clients",
+      "tags": [
+        "alpha",
+        "Zürich"
+      ],
+      "values": [
+        {
+          "field": "Notes",
+          "value": "À payer"
+        },
+        {
+          "field": "Amount",
+          "value": "1234.50"
+        },
+        {
+          "field": "Owners",
+          "value": [
+            {
+              "name": "Sara Kim",
+              "email": "sara@example.com"
+            },
+            {
+              "name": "Ali Khan",
+              "email": "ali@example.com"
+            }
+          ]
+        },
+        {
+          "field": "Status",
+          "value": "Ouvert"
+        },
+        {
+          "field": "Kinds",
+          "value": [
+            "Bill",
+            "Tax"
+          ]
+        },
+        {
+          "field": "Due",
+          "value": "2026-03-12"
+        },
+        {
+          "field": "Met at",
+          "value": "2026-03-12T09:30:00.000Z"
+        },
+        {
+          "field": "Site",
+          "value": "https://acme.com/docs"
+        },
+        {
+          "field": "Paid",
+          "value": false
+        }
+      ],
+      "versionCount": 3,
+      "versions": [
+        {
+          "number": 1,
+          "fileName": "Facture été.txt",
+          "changeNote": "",
+          "restoredFrom": null,
+          "sizeBytes": 23,
+          "sha256": "9d65c88894d6206a24d50762115a20fb673335eb5890fc4b88f68758893e714b",
+          "uploadedBy": {
+            "name": "Ann Lee",
+            "email": "Ann@Example.com"
+          },
+          "uploadedAt": "<moment>",
+          "path": "files/Clients/Facture été (version 1).txt",
+          "texts": [
+            "text/Clients/Facture été (version 1).txt - file text.txt"
+          ],
+          "noText": null
+        },
+        {
+          "number": 2,
+          "fileName": "scan 2.txt",
+          "changeNote": "Signée",
+          "restoredFrom": null,
+          "sizeBytes": 15,
+          "sha256": "6c95645c6cb9c489b2b88a2bf115b1a0c22f2e0de3edc5b84a3703889f261806",
+          "uploadedBy": {
+            "name": "Ann Lee",
+            "email": "Ann@Example.com"
+          },
+          "uploadedAt": "<moment>",
+          "path": "files/Clients/Facture été (version 2).txt",
+          "texts": [
+            "text/Clients/Facture été (version 2).txt - file text.txt"
+          ],
+          "noText": null
+        },
+        {
+          "number": 3,
+          "fileName": "Facture été.txt",
+          "changeNote": "",
+          "restoredFrom": 1,
+          "sizeBytes": 23,
+          "sha256": "9d65c88894d6206a24d50762115a20fb673335eb5890fc4b88f68758893e714b",
+          "uploadedBy": {
+            "name": "Ann Lee",
+            "email": "Ann@Example.com"
+          },
+          "uploadedAt": "<moment>",
+          "path": "files/Clients/Facture été.txt",
+          "texts": [
+            "text/Clients/Facture été.txt - file text.txt"
+          ],
+          "noText": null
+        }
+      ]
+    },
+    {
+      "id": "<id>",
+      "title": "Q1: totals?",
+      "fileName": "totals.txt",
+      "description": "",
+      "folder": "Clients/Taxes",
+      "tags": [
+        "Scanned"
+      ],
+      "values": [],
+      "versionCount": 1,
+      "versions": [
+        {
+          "number": 1,
+          "fileName": "totals.txt",
+          "changeNote": "",
+          "restoredFrom": null,
+          "sizeBytes": 27,
+          "sha256": "9fb4a0fffe748c1f715002744dd438f18014bc726e387d84c9d8876c429fc69e",
+          "uploadedBy": {
+            "name": "Ann Lee",
+            "email": "Ann@Example.com"
+          },
+          "uploadedAt": "<moment>",
+          "path": "files/Clients/Taxes/Q1- totals-.txt",
+          "texts": [
+            "text/Clients/Taxes/Q1- totals-.txt - file text.txt",
+            "text/Clients/Taxes/Q1- totals-.txt - ocr.txt"
+          ],
+          "noText": null
+        }
+      ]
+    }
+  ],
+  "leftOut": [
+    {
+      "title": "Old ledger",
+      "folder": "Clients/Read only",
+      "reason": "view_only"
+    }
+  ]
+}

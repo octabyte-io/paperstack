@@ -1,0 +1,17 @@
+# A sandboxed plugin screen calls the API as the person looking, narrowed by the plugin
+
+A plugin screen that is not official runs in a sandboxed frame, and it must never show the person looking anything they couldn't see themselves. So the frame never acts as the plugin and never holds a secret. It asks our page over the message bridge, and our page makes the call with the person's own browser sign-in plus a header naming the plugin. For a call that carries that header, the server checks fresh, on every call, that the plugin is turned on in that organization. It then allows only what all of these allow: the person's own rights, the plugin's approved scopes, and the plugin's Sight (no limited folder or document, see "A plugin sees everything that is not limited, and nothing that is"). The rule is "never more than the person, never more than the plugin". Like a plugin token, these calls reach only public `/api/v1` endpoints, and they get `403 not_for_plugins` at internal endpoints and endpoints about the person, such as `GET /me`. What the screen needs to know about the person comes in through the bridge context instead. The API also refuses any cookie-signed-in request that comes from another site and isn't a normal page opening, so a frame can't use the person's sign-in cookie directly through an image, a link or a `fetch`. We chose this over the plugin's own token because that token sees every folder that is not limited, whatever the person may see. We chose it over a short-lived pass for "person through plugin" because a pass is a new secret to make, store, renew and sweep, and the header is checked fresh anyway. We also chose it over passing the frame a fixed set of data with no API at all, because that leaves plugins nothing to build on. Shopify, Atlassian Forge and Teams also act as the person looking and never give the app's own key to its screen.
+
+## Considered Options
+
+- **The plugin's own `psp_` token in the frame**: a Viewer could read through the panel what only the plugin may see, and a secret would sit in code we don't trust.
+- **A short-lived pass for "this person through this plugin", kept by our page**: just as safe, but it adds a new kind of token. It also adds nothing over the header, because the person could leave the header off and only do what they could already do as themselves.
+- **No API, only data our page passes in**: safest, but a screen that wants anything more (the document's tags, say) is stuck.
+- **The person's rights only, without the plugin's Sight**: a person's private payslip would reach plugin code, which could carry it out once an admin lets the frame talk to a site.
+
+## Consequences
+
+- These calls last exactly as long as the person's session and the plugin being on. Turning the plugin off, uninstalling it or holding it off refuses the frame's next call at once with `403 plugin_not_enabled`. A session that ends gets the normal `401`.
+- Flood limits: a person's calls through plugin screens share one count of their own, with a person's numbers, apart from that person's browser count and their access tokens' count. A runaway panel can't lock the person out of the web app, and more plugins give no more allowance.
+- The audit log names the person as the doer and also names the plugin the work came through, as it names an access token. It is never recorded as the plugin's own work.
+- On a private document, a plugin's panel gets `404` like any hidden document, so the screen can only say it can't see this document.

@@ -1,0 +1,2 @@
+ALTER TABLE "audit_entries" ADD COLUMN "through_plugin" text;--> statement-breakpoint
+ALTER TABLE "audit_entries" ADD CONSTRAINT "audit_entries_through_plugin_by_person" CHECK ("audit_entries"."through_plugin" is null or "audit_entries"."doer_kind" = 'person');

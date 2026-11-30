@@ -1,0 +1,9 @@
+{
+  "extends": "@paperstack/config/tsconfig/nestjs",
+  "compilerOptions": {
+    "rootDir": ".",
+    "allowJs": true,
+    "noEmit": true
+  },
+  "include": ["src", "*.config.ts", "*.config.js"]
+}

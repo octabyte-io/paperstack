@@ -1,0 +1,9 @@
+# Plugins arrive as ready-to-run folders, read only at start-up
+
+A self-hosted plugin gets into an install only through one plugins folder (`./plugins` next to `compose.yaml`), mounted read-only into both the api and the worker at the same path. Each plugin is one subfolder with a `package.json` and already-built JavaScript, its own libraries included but not its own copy of the plugin SDK, which PaperStack provides. Both processes read the folder only when they start, so adding, replacing or removing a plugin needs `docker compose restart api worker`. A subfolder that isn't a valid plugin, or shares its name with another, never stops start-up: it is logged and listed as "can't be read".
+
+We chose the folder over a list of npm packages that PaperStack would install at start-up, because that needs the internet, breaks offline installs and writes into a read-only image. A custom image is not a separate way in: it is the same folder, filled at build time, and the later `paperstack plugin install` command will just write into it. We chose start-up only over finding plugins while running, because Node can't unload code it has already loaded, so changing a plugin would need a restart anyway, and reading the folder only at start-up means the api and the worker always load the same code. The "Hello" example lives in the repo at `plugins/hello/` and is loaded by tests, the smoke test and `pnpm dev`, but is not shipped in the published image.
+
+Official plugins that are PaperStack features now also come from a second, read-only place built into the api image: see "Official plugins are built into the api image, in a second read-only plugins place, versioned with PaperStack".
+
+The plugins folder is now writable in the api, where the `paperstack` command runs, so restore can put it back; it stays read-only in the worker, which runs plugin code: see "A backup is one plain tar with the manifest first, and PaperStack leaves encryption to the person".

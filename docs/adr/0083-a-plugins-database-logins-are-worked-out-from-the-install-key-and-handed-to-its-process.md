@@ -1,0 +1,19 @@
+# A plugin's database logins are worked out from the install key and handed to its process
+
+The two logins each plugin has (an owner and a plain one, see "Each plugin reaches the database only through its own two logins") get passwords worked out from the install key, never stored: an HMAC of `SECRETS_KEY` over the plugin's fixed name and the login's kind (`owner` or `plain`). The logins live and die with the plugin's schema: they are made with it at the first Install anywhere, kept while it exists (plugin off, held off, uninstalled with its data kept, folder gone), and dropped only with it (ADR 0082).
+
+- **At every api start**, before plugin migrations and under the same lock, the api walks every plugin schema: it makes any missing login (a plain `pg_dump` restore brings back schemas but not logins), sets both passwords from the current `SECRETS_KEY`, and puts back the logins' rights and the row-level security policy. This can run any number of times and writes no audit entry. Passwords change only when the key does; there is no timer or button.
+- **Rotating the install key** needs nothing extra: the next restart sets passwords from the new key. `SECRETS_PREVIOUS_KEYS` and `paperstack-admin reencrypt-secrets` never touch the logins. Connections already open keep working until their process restarts.
+- **The plugin's process** gets the plain login (host, port and database copied from the worker's own connection, the plugin's user name and password) in the worker's first "start" message, never through its environment, which stays empty (ADR 0070). The owner login never reaches a plugin process.
+- **`ctx.db`** is built by PaperStack's runner inside that process on a pool of at most 2 connections, each closed after about 10 seconds idle; the number is fixed, not a setting. The runner, never plugin code, sets "the organization this work is for" (ADR 0071): every plain query runs in its own short transaction that sets it first, and `ctx.db.transaction(...)` sets it once at its start.
+- **The api** keeps no plugin pools and opens one short connection when it needs one: the records count runs as the plain login with the organization set, so it counts exactly what the plugin sees; the size in MB runs as core's own login, since PostgreSQL's size functions need no rights on the tables; migrations and the delete of an organization's data run as the owner login, which is not bound by the policy, so every delete names `organization_id` itself.
+- **A worker started with a different `SECRETS_KEY`** from the api fails the try like any database error ("password authentication failed"); the log line names the plugin and adds a hint to check `SECRETS_KEY` on both, and the usual retries pick up once it is fixed.
+
+We chose working the passwords out over storing random ones because there is then nothing to store, lock or back up, and the api must remake logins after a restore anyway, which it can always do with a password it can work out again. A leaked install key gives these passwords away too, but it already unlocks every plugin secret, and the logins reach only their own plugin's data on the private network.
+
+## Considered Options
+
+- **A random password made at install, saved locked with the install key**: one more stored value to back up and rotate, and a key that can't open it leaves the api resetting it anyway.
+- **The login in the plugin process's environment**: against ADR 0070's empty environment, and visible to anything that lists a process's environment.
+- **One transaction for the whole hook, handler or job item**: rolls back cleanly, but holds a connection while the plugin waits on API calls over HTTP, so 2 connections would cap a plugin at 2 runs.
+- **Setting the organization once per borrowed connection**: against "for each transaction", and a value left behind would leak into the next run.

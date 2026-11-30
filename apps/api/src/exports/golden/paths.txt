@@ -1,0 +1,24 @@
+PaperStack export - Clients - <day>/
+PaperStack export - Clients - <day>/files/
+PaperStack export - Clients - <day>/files/Clients/
+PaperStack export - Clients - <day>/files/Clients/Archive/
+PaperStack export - Clients - <day>/files/Clients/Read only/
+PaperStack export - Clients - <day>/files/Clients/Taxes/
+PaperStack export - Clients - <day>/text/
+PaperStack export - Clients - <day>/text/Clients/
+PaperStack export - Clients - <day>/text/Clients/Archive/
+PaperStack export - Clients - <day>/text/Clients/Read only/
+PaperStack export - Clients - <day>/text/Clients/Taxes/
+PaperStack export - Clients - <day>/files/Clients/Facture été.txt
+PaperStack export - Clients - <day>/text/Clients/Facture été.txt - file text.txt
+PaperStack export - Clients - <day>/files/Clients/Facture été (version 2).txt
+PaperStack export - Clients - <day>/text/Clients/Facture été (version 2).txt - file text.txt
+PaperStack export - Clients - <day>/files/Clients/Facture été (version 1).txt
+PaperStack export - Clients - <day>/text/Clients/Facture été (version 1).txt - file text.txt
+PaperStack export - Clients - <day>/files/Clients/Taxes/Q1- totals-.txt
+PaperStack export - Clients - <day>/text/Clients/Taxes/Q1- totals-.txt - file text.txt
+PaperStack export - Clients - <day>/text/Clients/Taxes/Q1- totals-.txt - ocr.txt
+PaperStack export - Clients - <day>/documents.csv
+PaperStack export - Clients - <day>/export.json
+PaperStack export - Clients - <day>/left out.csv
+PaperStack export - Clients - <day>/READ ME.txt

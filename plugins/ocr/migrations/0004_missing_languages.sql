@@ -1,0 +1,1 @@
+ALTER TABLE "ocr_statuses" ADD COLUMN "missing_languages" text[] DEFAULT '{}' NOT NULL;

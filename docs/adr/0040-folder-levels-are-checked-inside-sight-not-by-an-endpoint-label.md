@@ -1,0 +1,13 @@
+# Folder levels are checked inside Sight, not by an endpoint label
+
+Every endpoint keeps exactly one label, its role action (`@Needs()` or `@AnyRole()`, see the ADR on our own role guard); there is no second label for the folder level. Instead Sight (see the ADR on deciding folder access in one place) works out the person's level in every folder in the same walk that finds the hidden folders, and the default level at the top. The helpers that load a document or folder before a change must be given the level the change needs ("load this document for Edit"), so a change can't be written without naming one, just as a document read can't be written without a Sight. We chose this over an `@Level('edit')` label checked at start-up because the folder is found in different places (the path, a document's folder, `?folder=` on upload, `folderId` or `parentId` in a body) and a move needs two levels in two folders, so a label could only describe the rule while the service still did the check, and the two would drift apart.
+
+## Consequences
+
+- Three answers, in this order: a role that lacks the action gets `403 not_allowed`; a hidden folder or document gets the same `404` as a missing one; a person who can see it but whose level there is too low gets `403 level_too_low` ("Your level in this folder doesn't allow this."), which never names the missing level. Access on a single document uses the same code.
+- Lists, search and the folder list stay filtered only by sight: anyone who sees a folder has at least View there. The trash list is the one list filtered by level, to documents whose folder gives Delete.
+- Moving a document needs Delete on its old folder and Upload on the new one. Moving a folder needs Delete on that folder and Edit on the new parent, not on the folders inside it, which keep their own entries (see the ADR on the closest folder deciding). A request that edits and moves must pass both. Creating or renaming a folder needs Edit on its parent. Deleting a folder needs Delete on it and on every folder inside it.
+- Bulk tagging stays all or nothing: one document below Edit refuses the whole request with `403 level_too_low`.
+- The duplicate check takes no folder and stays role-only; the level is checked at upload.
+- `folder_people.level` and the new `organizations.default_level` (starting at `delete`, never `manage`) are text with a database check, like roles. The default level is read and changed through the organization settings endpoints.
+- No endpoint can quietly skip it: next to the hidden walk, a "level walk" api test calls every folder-related route as someone one level too low, against a hand-written table of route and level, and fails on any route missing from it.

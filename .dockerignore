@@ -1,0 +1,13 @@
+# Keeps the Docker build context to the sources: the images install and build everything themselves.
+**/node_modules
+**/.next
+**/dist
+**/metafiles
+**/THIRD-PARTY-NOTICES.txt
+**/.turbo
+**/coverage
+out
+.git
+.env
+**/.env*.local
+**/.data

@@ -1,0 +1,30 @@
+packages:
+  - apps/*
+  - packages/*
+  - plugins/*
+allowBuilds:
+  '@scarf/scarf': false
+  '@swc/core': false
+  cpu-features: false
+  esbuild: false
+  lefthook: false
+  msgpackr-extract: false
+  protobufjs: false
+  ssh2: false
+  vue-demi: false
+peerDependencyRules:
+  # openapi-typescript only lists TypeScript 5 as a peer, but works with 6 (silenced on purpose).
+  allowedVersions:
+    openapi-typescript>typescript: '6'
+# react-pdf loads pdf.js's worker by its `pdfjs-dist` path, which pnpm must hoist to resolve.
+publicHoistPattern:
+  - pdfjs-dist
+# Security fixes for packages that only come in through other packages, until those lift their
+# own ranges: each moves a known-bad version range to the first fixed release in the same major.
+overrides:
+  'body-parser@>=2.0.0 <2.4.0': ^2.4.0
+  'fast-uri@>=3.0.0 <3.1.9': ^3.1.9
+  'multer@>=2.0.0 <2.5.0': ^2.5.0
+  'undici@>=7.0.0 <7.30.1': ^7.30.1
+  'undici@>=8.0.0 <8.12.2': ^8.12.2
+  'zod@>=4.0.0 <4.6.6': ^4.6.6

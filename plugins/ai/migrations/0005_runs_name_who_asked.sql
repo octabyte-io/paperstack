@@ -1,0 +1,1 @@
+ALTER TABLE "ai_runs" ADD COLUMN "started_by_name" text;

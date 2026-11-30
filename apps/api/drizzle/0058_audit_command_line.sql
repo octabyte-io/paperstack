@@ -1,0 +1,2 @@
+ALTER TABLE "audit_entries" ADD COLUMN "from_command_line" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "audit_entries" ADD CONSTRAINT "audit_entries_command_line_no_browser" CHECK (not "audit_entries"."from_command_line" or ("audit_entries"."ip" is null and "audit_entries"."user_agent" is null));

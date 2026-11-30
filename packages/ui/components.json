@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-nova",
+  "rsc": true,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/styles/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@paperstack/ui/components",
+    "utils": "@paperstack/ui/lib/utils",
+    "hooks": "@paperstack/ui/hooks",
+    "lib": "@paperstack/ui/lib",
+    "ui": "@paperstack/ui/components"
+  }
+}

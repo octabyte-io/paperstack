@@ -1,0 +1,38 @@
+{
+  "name": "@paperstack/config",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "license": "FSL-1.1-ALv2",
+  "type": "module",
+  "exports": {
+    "./tsconfig/base": "./tsconfig/base.json",
+    "./tsconfig/nestjs": "./tsconfig/nestjs.json",
+    "./tsconfig/nextjs": "./tsconfig/nextjs.json",
+    "./eslint": "./eslint.js",
+    "./prettier": "./prettier.js",
+    "./vitest": "./vitest.js",
+    "./knip": "./knip.js",
+    "./test-files": "./test-files.js",
+    "./older-plugin": "./older-plugin.js",
+    "./settings-check-plugin": "./settings-check-plugin.js"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@eslint/js": "10.0.1",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "sharp": "0.35.5",
+    "typescript-eslint": "8.71.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.1",
+    "eslint": "10.12.0",
+    "knip": "6.41.0",
+    "prettier": "3.9.9",
+    "typescript": "6.0.3",
+    "vitest": "5.0.3"
+  }
+}

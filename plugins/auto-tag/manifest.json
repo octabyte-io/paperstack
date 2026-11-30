@@ -1,0 +1,98 @@
+{
+  "$schema": "./node_modules/@octabyte-io/paperstack-plugin-sdk/manifest.schema.json",
+  "name": "auto-tag",
+  "version": "1.0.0",
+  "displayName": "Auto-tag by file type",
+  "description": "Tags each new document and new version by its file type: PDF, Image, Word, Spreadsheet or Text.",
+  "paperstack": "^1.0.0",
+  "scopes": ["documents:write", "tags:write"],
+  "events": ["document.created", "version.created", "document.deleted"],
+  "jobs": [{ "key": "tag-existing", "label": "Tag by file type" }],
+  "calls": [
+    { "key": "retag", "label": "Re-tag", "kind": "change" },
+    { "key": "reason", "label": "Why it was tagged", "kind": "read" },
+    { "key": "history", "label": "Auto-tag history", "kind": "read" },
+    { "key": "facts", "label": "Auto-tagged", "kind": "read" },
+    { "key": "rules", "label": "Rule preview", "kind": "read", "where": "settings" },
+    {
+      "key": "clear-history",
+      "label": "Clear auto-tag history",
+      "kind": "change",
+      "where": "settings"
+    }
+  ],
+  "ui": {
+    "file": "dist/ui.js",
+    "toolbar": [{ "key": "retag", "label": "Re-tag", "icon": "wand-sparkles", "call": "retag" }],
+    "actions": [
+      { "key": "retag-menu", "label": "Re-tag", "icon": "wand-sparkles", "call": "retag" }
+    ],
+    "sections": [{ "key": "reason", "title": "Auto-tag", "call": "reason" }],
+    "tabs": [{ "key": "history", "title": "Auto-tag history", "call": "history" }],
+    "facts": [{ "key": "tagged", "label": "Auto-tagged", "call": "facts" }],
+    "listActions": [
+      { "key": "retag-many", "label": "Re-tag", "icon": "wand-sparkles", "job": "tag-existing" }
+    ],
+    "rowMenu": [
+      { "key": "retag-row", "label": "Re-tag", "icon": "wand-sparkles", "call": "retag" }
+    ],
+    "settingsSections": [{ "key": "rules", "title": "Auto-tag", "call": "rules" }]
+  },
+  "commands": [
+    {
+      "key": "tag-existing",
+      "label": "Tag existing documents",
+      "description": "Tags every document already here by its file type, as new ones are tagged.",
+      "job": "tag-existing",
+      "confirm": "Every document already here gets the tag of its file type. Tags it already has stay. This can take a while for a big library."
+    }
+  ],
+  "settings": [
+    {
+      "key": "tagByFileType",
+      "type": "toggle",
+      "label": "Tag new documents by file type",
+      "default": true
+    },
+    {
+      "key": "pdfTag",
+      "type": "text",
+      "label": "PDF tag",
+      "help": "The tag new PDF files get. Tags already given keep their name.",
+      "default": "PDF",
+      "maxLength": 50
+    },
+    {
+      "key": "imageTag",
+      "type": "text",
+      "label": "Image tag",
+      "help": "The tag new Image files get. Tags already given keep their name.",
+      "default": "Image",
+      "maxLength": 50
+    },
+    {
+      "key": "wordTag",
+      "type": "text",
+      "label": "Word tag",
+      "help": "The tag new Word files get. Tags already given keep their name.",
+      "default": "Word",
+      "maxLength": 50
+    },
+    {
+      "key": "spreadsheetTag",
+      "type": "text",
+      "label": "Spreadsheet tag",
+      "help": "The tag new Spreadsheet files get. Tags already given keep their name.",
+      "default": "Spreadsheet",
+      "maxLength": 50
+    },
+    {
+      "key": "textTag",
+      "type": "text",
+      "label": "Text tag",
+      "help": "The tag new Text files get. Tags already given keep their name.",
+      "default": "Text",
+      "maxLength": 50
+    }
+  ]
+}

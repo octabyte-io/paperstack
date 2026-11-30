@@ -1,0 +1,230 @@
+# Release workflow. Runs only when a GitHub Release is published (made by `pnpm release`) or by hand; never on
+# push, to keep the Actions budget. A manual run is a dry run: every check and build, but nothing is pushed.
+# Steps run in order and any failure stops the job, so the images are pushed only after everything passed.
+# The security checks that `pnpm check` and `pnpm smoke` prove here are listed in docs/security-checks.md.
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write # attach compose.yaml, env.example and the third-party source archive to the release
+  packages: write # push the images to GHCR
+  id-token: write # npm trusted publishing (GitHub's short-lived OIDC login); grants no write access by itself
+
+env:
+  IMAGE_PREFIX: ghcr.io/octabyte-io/paperstack
+  PUBLISH: ${{ github.event_name == 'release' }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the image tag logic compares against every release tag
+          fetch-tags: true
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Version and image tags
+        id: version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$PUBLISH" = true ] && [ "$RELEASE_TAG" != "v$version" ]; then
+            echo "::error::Release tag $RELEASE_TAG does not match package.json version $version"
+            exit 1
+          fi
+          {
+            echo "version=$version"
+            echo "api-tags=$(node scripts/image-tags.ts "$IMAGE_PREFIX-api" "$version")"
+            echo "web-tags=$(node scripts/image-tags.ts "$IMAGE_PREFIX-web" "$version")"
+          } >> "$GITHUB_OUTPUT"
+          echo "Version $version, publish: $PUBLISH"
+
+      - name: Clean install
+        run: pnpm install --frozen-lockfile
+
+      - name: Check
+        run: pnpm check
+
+      # Compares the public API file (oasdiff, pinned) and the event catalogue file (our own checker) with the
+      # last v* release's; fails on a /api/v1 break that allowed-breaks.txt doesn't excuse (under its
+      # major-number rule) or on any released event shape break. `pnpm check` already ran the event half.
+      - name: Breaking changes
+        run: pnpm breaking-changes
+
+      - name: Production build
+        run: pnpm turbo run build
+
+      # The SDK's test utilities as authors get them (ADR 0104): packs the SDK and the api client, fails if the
+      # packed SDK names a private @paperstack package, installs both into an empty folder with PGlite, Drizzle
+      # and pg from npm and runs a tiny plugin's tests under Vitest, Jest and node:test; without PGlite, the
+      # tests must fail naming the package to install.
+      - name: SDK test utilities check
+        run: pnpm sdk-testing-check
+
+      - uses: docker/setup-buildx-action@v4
+
+      # amd64 images loaded into the local Docker, tagged exactly as compose.yaml pins them, for the smoke test.
+      - name: Build api image (amd64)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          build-args: REPOSITORY=${{ github.repository }}
+          platforms: linux/amd64
+          load: true
+          tags: ${{ env.IMAGE_PREFIX }}-api:${{ steps.version.outputs.version }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+
+      - name: Build web image (amd64)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          build-args: REPOSITORY=${{ github.repository }}
+          platforms: linux/amd64
+          load: true
+          tags: ${{ env.IMAGE_PREFIX }}-web:${{ steps.version.outputs.version }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+
+      # Both amd64 images against the license allowlist (scripts/license-allowlist.txt), scanned by Trivy at a
+      # pinned version: a license not on the list stops the release here, before anything is pushed or published.
+      - name: License gate
+        run: pnpm license-gate "$IMAGE_PREFIX-api:${{ steps.version.outputs.version }}" "$IMAGE_PREFIX-web:${{ steps.version.outputs.version }}"
+
+      # The exact upstream source of every GPL, LGPL and MPL component both images' notices list (each Alpine
+      # package's aport and the files it builds from, and sharp-libvips' build recipe and its downloads), as
+      # paperstack-<version>-third-party-source.tar.gz: the release asset the notices point to, attached below.
+      # Fails on a copyleft component with no known source or notices that point anywhere else.
+      - name: Third-party source archive
+        run: pnpm third-party-source --repository "${{ github.repository }}" --version "${{ steps.version.outputs.version }}" "$IMAGE_PREFIX-api:${{ steps.version.outputs.version }}" "$IMAGE_PREFIX-web:${{ steps.version.outputs.version }}"
+
+      # The smoke test runs the Playwright browser tests, which need Chromium and its system libraries.
+      - name: Install Chromium for the browser tests
+        run: pnpm --filter @paperstack/web exec playwright install --with-deps chromium
+
+      # Local disk first, then an S3 pass on a Garage it pulls (compose.smoke.yaml). On the way it packs
+      # the api client and runs its example from the tarball on Node, Bun and Deno (pinned images it pulls).
+      - name: Smoke test
+        run: pnpm smoke --no-build
+
+      # An outside developer's start with only Node and npm (ADR 0095): packs the api client, the SDK, the dev
+      # package and the scaffold, fails if any names a private @paperstack package, publishes them to a private
+      # npm server (Verdaccio, pinned image) and scaffolds, type-checks and builds a plugin from it. Then runs it
+      # under `paperstack dev` on the images built above, reloads it both ways and clicks its "Say hello" in
+      # Chromium (installed above), all before anything is pushed or published.
+      - name: Scaffold check
+        run: pnpm scaffold-check
+
+      # On every run, manual dry runs too: the upgrade check pulls the previous release's images from GHCR
+      # (`packages: write` also allows pulling), and the push steps below use the same login.
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # A real upgrade from the previous published GitHub Release (scripts/upgrade-check.ts): starts its
+      # attached compose.yaml on its two pulled images, with Auto-tag built from its git tag, fills it through
+      # the api, switches to today's compose.yaml on the images built above under the same project name, and
+      # fails unless the api shows exactly what it showed before and the checks after the switch (access,
+      # tokens, secrets, roles, nothing made again) pass. With no earlier published release it says so and
+      # passes.
+      - name: Upgrade check
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pnpm upgrade-check --no-build
+
+      # Multi-arch builds of both images, not pushed yet; arm64 runs under QEMU and is built but not booted.
+      - uses: docker/setup-qemu-action@v4
+
+      - name: Build api image (amd64 + arm64)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          build-args: REPOSITORY=${{ github.repository }}
+          platforms: linux/amd64,linux/arm64
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+
+      - name: Build web image (amd64 + arm64)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          build-args: REPOSITORY=${{ github.repository }}
+          platforms: linux/amd64,linux/arm64
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+
+      # Everything above passed. Only a published release goes on from here; a manual run stops. Each pushed image
+      # gets an SPDX SBOM (`sbom: true`, made by Syft) attached; provenance stays as Docker's defaults make it.
+      - name: Push api image
+        if: env.PUBLISH == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          build-args: REPOSITORY=${{ github.repository }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.version.outputs.api-tags }}
+          sbom: true
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=api
+
+      - name: Push web image
+        if: env.PUBLISH == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          build-args: REPOSITORY=${{ github.repository }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.version.outputs.web-tags }}
+          sbom: true
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=web
+
+      # .env.example goes up as env.example: GitHub renames a release file whose name starts with a dot
+      # (to default.env.example), and the Server guide says to download env.example and save it as .env.
+      - name: Attach compose.yaml, env.example and the third-party source archive to the release
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: cp .env.example env.example && gh release upload "$RELEASE_TAG" compose.yaml env.example "paperstack-${{ steps.version.outputs.version }}-third-party-source.tar.gz" --clobber
+
+      # Last, after everything above: the api client, the Plugin SDK, the dev package and last the scaffold, to npm
+      # at the same version (so nobody can run a scaffold whose versions aren't on npm yet), through npm trusted publishing (no npm token is stored; ADR 0043). Each skips quietly when npm
+      # already has this version, so a failed release is fixed by running the workflow again. Dist-tag `latest`
+      # only for the highest version, by the image tag rule. A manual run only does `pnpm publish --dry-run`.
+      - name: Publish the public packages to npm
+        run: |
+          if [ "$PUBLISH" = true ]; then
+            node scripts/publish-packages.ts
+          else
+            node scripts/publish-packages.ts --dry-run
+          fi

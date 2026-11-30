@@ -1,0 +1,1 @@
+ALTER TABLE "events" ADD COLUMN "older_versions" jsonb DEFAULT '{}'::jsonb NOT NULL;

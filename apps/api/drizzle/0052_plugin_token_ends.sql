@@ -1,0 +1,1 @@
+ALTER TABLE "plugin_tokens" ADD COLUMN "ended_at" timestamp with time zone;

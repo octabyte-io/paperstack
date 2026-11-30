@@ -1,0 +1,135 @@
+{
+  "chatCompletion": {
+    "id": "chatcmpl-CQ1kVb8mZ7rWfXyH2dN4tLsP0aE6g",
+    "object": "chat.completion",
+    "created": 1793612400,
+    "model": "gpt-6-luna-2026-08-14",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\"ok\":true}",
+          "refusal": null,
+          "annotations": []
+        },
+        "logprobs": null,
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 61,
+      "completion_tokens": 6,
+      "total_tokens": 67,
+      "prompt_tokens_details": { "cached_tokens": 0, "audio_tokens": 0 },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "service_tier": "default",
+    "system_fingerprint": null
+  },
+  "refusal": {
+    "id": "chatcmpl-CQ1nR4cTq2YbVwK8sJ1uZxHf7mD3a",
+    "object": "chat.completion",
+    "created": 1793612588,
+    "model": "gpt-6-luna-2026-08-14",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "refusal": "I'm sorry, but I can't help with that request.",
+          "annotations": []
+        },
+        "logprobs": null,
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": { "prompt_tokens": 842, "completion_tokens": 12, "total_tokens": 854 },
+    "service_tier": "default",
+    "system_fingerprint": null
+  },
+  "cutOff": {
+    "id": "chatcmpl-CQ1pA9eKx5WnLrT3hG6vYbQd2sF8c",
+    "object": "chat.completion",
+    "created": 1793612702,
+    "model": "gpt-6-luna-2026-08-14",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\"title\":\"Invoice #1042 from Acme Corpor",
+          "refusal": null,
+          "annotations": []
+        },
+        "logprobs": null,
+        "finish_reason": "length"
+      }
+    ],
+    "usage": { "prompt_tokens": 1630, "completion_tokens": 16, "total_tokens": 1646 },
+    "service_tier": "default",
+    "system_fingerprint": null
+  },
+  "invalidApiKey": {
+    "error": {
+      "message": "Incorrect API key provided: sk-test-****9e2b. You can find your API key at https://platform.openai.com/account/api-keys.",
+      "type": "invalid_request_error",
+      "param": null,
+      "code": "invalid_api_key"
+    }
+  },
+  "insufficientQuota": {
+    "error": {
+      "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, read the docs: https://platform.openai.com/docs/guides/error-codes/api-errors.",
+      "type": "insufficient_quota",
+      "param": null,
+      "code": "insufficient_quota"
+    }
+  },
+  "rateLimit": {
+    "error": {
+      "message": "Rate limit reached for gpt-6-luna in organization org-XXXXXXXXXXXXXXXXXXXXXXXX on requests per min (RPM): Limit 3, Used 3, Requested 1. Please try again in 20s. Visit https://platform.openai.com/account/rate-limits to learn more.",
+      "type": "requests",
+      "param": null,
+      "code": "rate_limit_exceeded"
+    }
+  },
+  "modelNotFound": {
+    "error": {
+      "message": "The model `gpt-6-nope` does not exist or you do not have access to it.",
+      "type": "invalid_request_error",
+      "param": null,
+      "code": "model_not_found"
+    }
+  },
+  "responseFormatUnsupported": {
+    "error": {
+      "message": "Invalid parameter: 'response_format' of type 'json_schema' is not supported with this model. Learn more about supported models at the Structured Outputs guide: https://platform.openai.com/docs/guides/structured-outputs",
+      "type": "invalid_request_error",
+      "param": null,
+      "code": null
+    }
+  },
+  "contextLengthExceeded": {
+    "error": {
+      "message": "This model's maximum context length is 128000 tokens. However, your messages resulted in 131072 tokens. Please reduce the length of the messages.",
+      "type": "invalid_request_error",
+      "param": "messages",
+      "code": "context_length_exceeded"
+    }
+  },
+  "serverError": {
+    "error": {
+      "message": "The server had an error while processing your request. Sorry about that!",
+      "type": "server_error",
+      "param": null,
+      "code": null
+    }
+  }
+}

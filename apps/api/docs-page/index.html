@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>API docs · PaperStack</title>
+    <link rel="icon" href="/api/docs/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/api/docs/docs.css" />
+    <!-- Ours first and not deferred: it puts the theme on the page before it paints. -->
+    <script src="/api/docs/docs.js"></script>
+    <script src="/api/docs/scalar.js" defer></script>
+  </head>
+  <body>
+    <header class="bar">
+      <a class="brand" href="/" title="Open PaperStack">
+        <span class="brand-tile" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"
+            />
+            <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+            <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+          </svg>
+        </span>
+        <span class="brand-name">PaperStack</span>
+      </a>
+      <span class="bar-title">API docs <span class="version">v1</span></span>
+      <form class="token" id="token-form">
+        <label class="token-label" for="token">Access token</label>
+        <input
+          id="token"
+          class="token-input"
+          type="password"
+          placeholder="Paste a token (pst_…)"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <output id="token-status" class="token-status" for="token" aria-live="polite"></output>
+      </form>
+      <div class="theme-switch" role="group" aria-label="Theme">
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        <button type="button" data-theme-choice="system" aria-pressed="false">System</button>
+      </div>
+    </header>
+    <main class="card">
+      <div id="reference"></div>
+    </main>
+    <aside id="refusal" class="refusal" role="alert" hidden></aside>
+  </body>
+</html>

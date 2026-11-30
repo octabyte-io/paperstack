@@ -1,0 +1,1 @@
+CREATE INDEX "document_versions_sha256" ON "document_versions" USING btree ("organization_id","sha256");

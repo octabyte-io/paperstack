@@ -1,0 +1,2 @@
+ALTER TABLE "plugin_job_runs" DROP CONSTRAINT "plugin_job_runs_started_how_known";--> statement-breakpoint
+ALTER TABLE "plugin_job_runs" ADD CONSTRAINT "plugin_job_runs_started_how_known" CHECK ("plugin_job_runs"."started_how" in ('command', 'event', 'turn_on', 'retry', 'list_action'));

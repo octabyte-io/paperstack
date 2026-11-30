@@ -1,0 +1,2 @@
+ALTER TABLE "event_done_marks" DROP CONSTRAINT "event_done_marks_state_known";--> statement-breakpoint
+ALTER TABLE "event_done_marks" ADD CONSTRAINT "event_done_marks_state_known" CHECK ("event_done_marks"."state" in ('waiting', 'trying_again', 'done', 'failed', 'dropped'));

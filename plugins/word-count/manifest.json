@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/@octabyte-io/paperstack-plugin-sdk/manifest.schema.json",
+  "name": "word-count",
+  "version": "1.0.0",
+  "displayName": "Word count",
+  "description": "Counts the words of the open document in its details panel.",
+  "paperstack": "^1.0.0",
+  "scopes": ["documents:read"],
+  "events": [],
+  "ui": {
+    "file": "dist/ui.js",
+    "sections": [{ "key": "count", "title": "Word count" }]
+  }
+}

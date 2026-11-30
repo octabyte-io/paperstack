@@ -1,0 +1,4 @@
+ALTER TABLE "plugin_job_runs" DROP CONSTRAINT "plugin_job_runs_counts";--> statement-breakpoint
+ALTER TABLE "plugin_job_items" ADD COLUMN "root_item" text;--> statement-breakpoint
+ALTER TABLE "plugin_job_runs" ADD COLUMN "added_count" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "plugin_job_runs" ADD CONSTRAINT "plugin_job_runs_counts" CHECK ("plugin_job_runs"."done_count" >= 0 and "plugin_job_runs"."failed_count" >= 0 and "plugin_job_runs"."done_count" + "plugin_job_runs"."failed_count" <= "plugin_job_runs"."item_count" and "plugin_job_runs"."added_count" between 0 and "plugin_job_runs"."item_count");

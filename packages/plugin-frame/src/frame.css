@@ -1,0 +1,23 @@
+/*
+ * The frame-only Frost stylesheet (ADR 0105): what a sandboxed plugin section's page wears. The
+ * Frost theme (colour tokens in light and dark, thin scrollbars), base text, and the classes the
+ * promised Frost components use, found in the very `/ui` component code the starter code carries.
+ * Not the whole app stylesheet, so an app class a plugin happens to use is not promised here. No
+ * glass: nothing sits behind the frame to blur.
+ */
+@import 'tailwindcss' source(none);
+@import '@paperstack/ui/frost-theme.css';
+
+@source '../node_modules/@octabyte-io/paperstack-plugin-sdk/dist/ui/components.js';
+@source './confirm-box.ts';
+
+@layer base {
+  /* See-through, so the section sits on the panel like a native one. */
+  html,
+  body {
+    background: transparent;
+  }
+  body {
+    @apply font-sans text-sm text-ink antialiased;
+  }
+}

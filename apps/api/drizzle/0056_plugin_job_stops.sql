@@ -1,0 +1,4 @@
+ALTER TABLE "plugin_job_runs" ADD COLUMN "stopped_why" text;--> statement-breakpoint
+ALTER TABLE "plugin_job_runs" ADD COLUMN "stopped_by" uuid;--> statement-breakpoint
+ALTER TABLE "plugin_job_runs" ADD CONSTRAINT "plugin_job_runs_stopped_by_users_id_fk" FOREIGN KEY ("stopped_by") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "plugin_job_runs" ADD CONSTRAINT "plugin_job_runs_stopped_whole" CHECK (("plugin_job_runs"."state" = 'stopped') = ("plugin_job_runs"."stopped_why" is not null) and ("plugin_job_runs"."stopped_why" in ('person', 'plugin_off', 'job_not_in_version') or "plugin_job_runs"."stopped_why" is null) and coalesce("plugin_job_runs"."stopped_why" = 'person', false) = ("plugin_job_runs"."stopped_by" is not null));

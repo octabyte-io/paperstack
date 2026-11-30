@@ -1,0 +1,1 @@
+CREATE INDEX "tags_organization_created" ON "tags" USING btree ("organization_id","created_at" DESC NULLS LAST,"id" DESC NULLS LAST);

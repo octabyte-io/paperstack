@@ -1,0 +1,23 @@
+{
+  "name": "{{name}}",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "build": "paperstack build",
+    "dev": "paperstack dev",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@octabyte-io/paperstack-plugin-sdk": "{{sdkRange}}"
+  },
+  "devDependencies": {
+    "@octabyte-io/paperstack-plugin-dev": "{{version}}",
+    "@octabyte-io/paperstack-plugin-sdk": "{{version}}",
+    "@types/node": "^24",
+    "typescript": "6.0.3",
+    "vitest": "5.0.3"
+  }
+}

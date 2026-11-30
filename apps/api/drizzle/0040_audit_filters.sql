@@ -1,0 +1,2 @@
+CREATE INDEX "audit_entries_organization_subject" ON "audit_entries" USING btree ("organization_id","subject_id","happened_at" DESC NULLS LAST,"id" DESC NULLS LAST);--> statement-breakpoint
+CREATE INDEX "audit_entries_organization_caused_by" ON "audit_entries" USING btree ("organization_id","caused_by","happened_at" DESC NULLS LAST,"id" DESC NULLS LAST) WHERE "audit_entries"."caused_by" is not null;

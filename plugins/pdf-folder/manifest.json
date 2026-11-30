@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/@octabyte-io/paperstack-plugin-sdk/manifest.schema.json",
+  "name": "pdf-folder",
+  "version": "1.0.0",
+  "displayName": "File PDFs into a folder",
+  "description": "Moves each document tagged PDF into a PDFs folder, made when it is missing. Needs Auto-tag by file type to tag them.",
+  "paperstack": "^1.0.0",
+  "requires": { "auto-tag": ">=1.0.0" },
+  "scopes": ["documents:write", "folders:write"],
+  "events": ["document.tagged"],
+  "settings": [
+    {
+      "key": "tagName",
+      "type": "text",
+      "label": "Tag",
+      "help": "Documents that get this tag are moved. Use the name Auto-tag gives PDF files.",
+      "default": "PDF",
+      "maxLength": 50
+    },
+    {
+      "key": "folderName",
+      "type": "text",
+      "label": "Folder",
+      "help": "The folder at the top the documents go into, made when it is missing.",
+      "default": "PDFs",
+      "maxLength": 255
+    }
+  ]
+}

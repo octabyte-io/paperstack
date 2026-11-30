@@ -1,0 +1,17 @@
+{
+  "extends": "@paperstack/config/tsconfig/nextjs",
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"], "@paperstack/ui/*": ["../../packages/ui/src/*"] },
+    "plugins": [{ "name": "next" }]
+  },
+  "include": [
+    "next-env.d.ts",
+    ".next/types/**/*.ts",
+    "src",
+    "browser-tests",
+    "*.config.ts",
+    "*.config.js",
+    "*.config.mjs"
+  ],
+  "exclude": ["node_modules", ".next/standalone"]
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/@octabyte-io/paperstack-plugin-sdk/manifest.schema.json",
+  "name": "hello",
+  "version": "1.0.0",
+  "displayName": "Hello",
+  "description": "Says hello in the worker's log when it is installed, turned on and turned off.",
+  "paperstack": "^1.0.0",
+  "scopes": ["documents:read"],
+  "events": [],
+  "calls": [{ "key": "hello", "label": "Say hello", "kind": "read" }],
+  "ui": {
+    "toolbar": [{ "key": "say-hello", "label": "Say hello", "icon": "hand", "call": "hello" }]
+  }
+}

@@ -1,0 +1,4009 @@
+{
+  "$defs": {
+    "EventEnvelope": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "happenedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        },
+        "organizationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "doer": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "person",
+                "plugin",
+                "system",
+                "not_signed_in"
+              ]
+            },
+            "userId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pluginName": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "userId",
+            "pluginName"
+          ]
+        },
+        "subject": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "document",
+                "folder",
+                "tag",
+                "field",
+                "option",
+                "invite",
+                "membership",
+                "organization",
+                "plugin"
+              ]
+            },
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ]
+        },
+        "auditEntryId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "version",
+        "happenedAt",
+        "organizationId",
+        "doer",
+        "subject",
+        "auditEntryId"
+      ]
+    }
+  },
+  "events": [
+    {
+      "name": "document.created",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A document was added, with its first version, in a folder or at the top.",
+      "sentBy": "Sent when an audit entry records document uploaded.",
+      "activities": [
+        "document.uploaded"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "document.created",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "document",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "versionId": "0193a6f2-6c1e-7d4b-9a1f-3c5e8b2d4f60",
+          "folderId": "0193a6f2-5b0d-7c3a-8e9f-2b4d7a1c3e50"
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "document.created"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "document"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "versionId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "folderId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "versionId",
+              "folderId"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "document.updated",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A document's title, file name or description changed.",
+      "sentBy": "Sent when an audit entry records document edited.",
+      "activities": [
+        "document.edited"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "document.updated",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "document",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "changes": {
+            "title": {
+              "from": "Invoice March",
+              "to": "Invoice April"
+            }
+          }
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "document.updated"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "document"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string"
+                      },
+                      "to": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  },
+                  "fileName": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string"
+                      },
+                      "to": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  },
+                  "description": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string"
+                      },
+                      "to": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  }
+                }
+              }
+            },
+            "required": [
+              "changes"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "document.moved",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A document was moved to another folder or to the top.",
+      "sentBy": "Sent when an audit entry records document moved.",
+      "activities": [
+        "document.moved"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "document.moved",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "document",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "changes": {
+            "folderId": {
+              "from": null,
+              "to": "0193a6f2-5b0d-7c3a-8e9f-2b4d7a1c3e50"
+            }
+          }
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "document.moved"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "document"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "folderId": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "to": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  }
+                },
+                "required": [
+                  "folderId"
+                ]
+              }
+            },
+            "required": [
+              "changes"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "document.tagged",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A tag was put on a document.",
+      "sentBy": "Sent when an audit entry records document tag added.",
+      "activities": [
+        "document.tag_added"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "document.tagged",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "document",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "tagId": "0193a6f2-7d2f-7e5c-ab20-4d6f9c3e5a70"
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "document.tagged"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "document"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "tagId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "tagId"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "document.untagged",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A tag was taken off a document.",
+      "sentBy": "Sent when an audit entry records document tag removed.",
+      "activities": [
+        "document.tag_removed"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "document.untagged",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "document",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "tagId": "0193a6f2-7d2f-7e5c-ab20-4d6f9c3e5a70"
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "document.untagged"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "document"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "tagId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "tagId"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "document.value_changed",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A document's value in one field was set, changed or cleared.",
+      "sentBy": "Sent when an audit entry records document field set or document field cleared.",
+      "activities": [
+        "document.field_set",
+        "document.field_cleared"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "document.value_changed",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "document",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "fieldId": "0193a6f2-8e30-7f6d-bc31-5e7a0d4f6b80",
+          "changes": {
+            "value": {
+              "from": null,
+              "to": "12.50"
+            }
+          }
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "document.value_changed"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "document"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "fieldId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "to": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  }
+                },
+                "required": [
+                  "value"
+                ]
+              }
+            },
+            "required": [
+              "fieldId",
+              "changes"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "document.trashed",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A document was moved to the Trash.",
+      "sentBy": "Sent when an audit entry records document trashed.",
+      "activities": [
+        "document.trashed"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "document.trashed",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "document",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {}
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "document.trashed"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "document"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "document.restored",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A document was taken out of the Trash, back into a folder or the top.",
+      "sentBy": "Sent when an audit entry records document restored.",
+      "activities": [
+        "document.restored"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "document.restored",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "document",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "folderId": "0193a6f2-5b0d-7c3a-8e9f-2b4d7a1c3e50"
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "document.restored"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "document"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "folderId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "folderId"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "document.deleted",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A document was deleted for good, with all its versions.",
+      "sentBy": "Sent when an audit entry records document deleted for good.",
+      "activities": [
+        "document.deleted_for_good"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "document.deleted",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "document",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {}
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "document.deleted"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "document"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "version.created",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A new version became a document's current one, uploaded or restored from an older one.",
+      "sentBy": "Sent when an audit entry records version added or version restored.",
+      "activities": [
+        "version.added",
+        "version.restored"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "version.created",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "document",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "versionId": "0193a6f2-6c1e-7d4b-9a1f-3c5e8b2d4f60",
+          "restoredFromVersionId": null
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "version.created"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "document"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "versionId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "restoredFromVersionId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "versionId",
+              "restoredFromVersionId"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "version.text_saved",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A plugin handed in new text for one of a document's versions (plugin text); `plugin` is its fixed name.",
+      "sentBy": "Sent when an audit entry records version text saved.",
+      "activities": [
+        "version.text_saved"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "version.text_saved",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "document",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "versionId": "0193a6f2-6c1e-7d4b-9a1f-3c5e8b2d4f60",
+          "plugin": "ocr"
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "version.text_saved"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "document"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "versionId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "plugin": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "versionId",
+              "plugin"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "version.text_read",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "PaperStack saved the file text of one of a document's versions (`read`, perhaps with no words) or gave up on reading it for good (`failed`).",
+      "sentBy": "Sent when an audit entry records version text read.",
+      "activities": [
+        "version.text_read"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "version.text_read",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "document",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "versionId": "0193a6f2-6c1e-7d4b-9a1f-3c5e8b2d4f60",
+          "state": "read"
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "version.text_read"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "document"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "versionId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "read",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "versionId",
+              "state"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "folder.created",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A folder was made inside another folder, or at the top when parentId is empty.",
+      "sentBy": "Sent when an audit entry records folder created.",
+      "activities": [
+        "folder.created"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "folder.created",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "folder",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "parentId": "0193a6f2-5b0d-7c3a-8e9f-2b4d7a1c3e50"
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "folder.created"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "folder"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "parentId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "parentId"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "folder.updated",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A folder was renamed.",
+      "sentBy": "Sent when an audit entry records folder renamed.",
+      "activities": [
+        "folder.renamed"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "folder.updated",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "folder",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "changes": {
+            "name": {
+              "from": "Invoices",
+              "to": "Bills"
+            }
+          }
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "folder.updated"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "folder"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string"
+                      },
+                      "to": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  }
+                }
+              }
+            },
+            "required": [
+              "changes"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "folder.moved",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A folder was moved, with everything inside it (which sends nothing), into another folder or to the top.",
+      "sentBy": "Sent when an audit entry records folder moved.",
+      "activities": [
+        "folder.moved"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "folder.moved",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "folder",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "changes": {
+            "parentId": {
+              "from": null,
+              "to": "0193a6f2-5b0d-7c3a-8e9f-2b4d7a1c3e50"
+            }
+          }
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "folder.moved"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "folder"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "parentId": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "to": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  }
+                },
+                "required": [
+                  "parentId"
+                ]
+              }
+            },
+            "required": [
+              "changes"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "folder.deleted",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A folder was deleted from inside another folder or the top, each folder inside it sending its own deleted event and each document it moved to the Trash its own trashed event.",
+      "sentBy": "Sent when an audit entry records folder deleted.",
+      "activities": [
+        "folder.deleted"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "folder.deleted",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "folder",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "parentId": "0193a6f2-5b0d-7c3a-8e9f-2b4d7a1c3e50"
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "folder.deleted"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "folder"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "parentId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "parentId"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "folder.access_changed",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "Who may see a folder changed: it was limited or opened, or one person's access to it was added, removed or changed.",
+      "sentBy": "Sent when an audit entry records folder limited or folder opened or folder person added or folder person removed or folder level changed.",
+      "activities": [
+        "folder.limited",
+        "folder.opened",
+        "folder.person_added",
+        "folder.person_removed",
+        "folder.level_changed"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "folder.access_changed",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "folder",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "change": "person_added",
+          "userId": "0193a6f2-9f41-7a7e-8d42-6f8b1e5a7c90",
+          "level": {
+            "from": null,
+            "to": "edit"
+          }
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "folder.access_changed"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "folder"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "change": {
+                "type": "string",
+                "enum": [
+                  "limited",
+                  "opened",
+                  "person_added",
+                  "person_removed",
+                  "level_changed"
+                ]
+              },
+              "userId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "level": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "view",
+                          "download",
+                          "upload",
+                          "edit",
+                          "delete",
+                          "manage"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "to": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "view",
+                          "download",
+                          "upload",
+                          "edit",
+                          "delete",
+                          "manage"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ]
+              }
+            },
+            "required": [
+              "change"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "document.access_changed",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "Who may see a document changed: it was limited or made to follow its folder again, or one person's access to it was added, removed or changed.",
+      "sentBy": "Sent when an audit entry records document access limited or document access followed or document person added or document level changed or document person removed.",
+      "activities": [
+        "document.access_limited",
+        "document.access_followed",
+        "document.person_added",
+        "document.level_changed",
+        "document.person_removed"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "document.access_changed",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "document",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "change": "level_changed",
+          "userId": "0193a6f2-9f41-7a7e-8d42-6f8b1e5a7c90",
+          "level": {
+            "from": "view",
+            "to": "edit"
+          }
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "document.access_changed"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "document"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "change": {
+                "type": "string",
+                "enum": [
+                  "limited",
+                  "followed",
+                  "person_added",
+                  "person_removed",
+                  "level_changed"
+                ]
+              },
+              "userId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "level": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "view",
+                          "download",
+                          "upload",
+                          "edit",
+                          "delete",
+                          "manage"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "to": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "view",
+                          "download",
+                          "upload",
+                          "edit",
+                          "delete",
+                          "manage"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ]
+              }
+            },
+            "required": [
+              "change"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "tag.created",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A tag was created.",
+      "sentBy": "Sent when an audit entry records tag created.",
+      "activities": [
+        "tag.created"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "tag.created",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "tag",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {}
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "tag.created"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "tag"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "tag.updated",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A tag's name or color changed, on every document that has it at once.",
+      "sentBy": "Sent when an audit entry records tag edited.",
+      "activities": [
+        "tag.edited"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "tag.updated",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "tag",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "changes": {
+            "name": {
+              "from": "Paid",
+              "to": "Settled"
+            }
+          }
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "tag.updated"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "tag"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string"
+                      },
+                      "to": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  },
+                  "color": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string",
+                        "enum": [
+                          "red",
+                          "orange",
+                          "amber",
+                          "lime",
+                          "green",
+                          "teal",
+                          "cyan",
+                          "blue",
+                          "indigo",
+                          "purple",
+                          "pink",
+                          "gray"
+                        ]
+                      },
+                      "to": {
+                        "type": "string",
+                        "enum": [
+                          "red",
+                          "orange",
+                          "amber",
+                          "lime",
+                          "green",
+                          "teal",
+                          "cyan",
+                          "blue",
+                          "indigo",
+                          "purple",
+                          "pink",
+                          "gray"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  }
+                }
+              }
+            },
+            "required": [
+              "changes"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "tag.deleted",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A tag was deleted and taken off every document that had it; those documents send no events of their own.",
+      "sentBy": "Sent when an audit entry records tag deleted.",
+      "activities": [
+        "tag.deleted"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "tag.deleted",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "tag",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {}
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "tag.deleted"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "tag"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "field.created",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A field was created.",
+      "sentBy": "Sent when an audit entry records field created.",
+      "activities": [
+        "field.created"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "field.created",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "field",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {}
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "field.created"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "field"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "field.updated",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A field's name, its allowing several people, or its place in the order of fields changed.",
+      "sentBy": "Sent when an audit entry records field edited.",
+      "activities": [
+        "field.edited"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "field.updated",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "field",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "changes": {
+            "place": {
+              "from": 3,
+              "to": 1
+            }
+          }
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "field.updated"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "field"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string"
+                      },
+                      "to": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  },
+                  "allowMultiple": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "boolean"
+                      },
+                      "to": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  },
+                  "place": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "to": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  }
+                }
+              }
+            },
+            "required": [
+              "changes"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "field.deleted",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A field was deleted with its values on every document; each of its options sends its own event of being deleted, and those documents send no events of their own.",
+      "sentBy": "Sent when an audit entry records field deleted.",
+      "activities": [
+        "field.deleted"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "field.deleted",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "field",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {}
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "field.deleted"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "field"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "option.created",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "An option was added to a select or multi-select field.",
+      "sentBy": "Sent when an audit entry records option created.",
+      "activities": [
+        "option.created"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "option.created",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "option",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "fieldId": "0193a6f2-8e30-7f6d-bc31-5e7a0d4f6b80"
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "option.created"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "option"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "fieldId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "fieldId"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "option.updated",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "An option's name, color or place in its field's order of options changed.",
+      "sentBy": "Sent when an audit entry records option edited.",
+      "activities": [
+        "option.edited"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "option.updated",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "option",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "fieldId": "0193a6f2-8e30-7f6d-bc31-5e7a0d4f6b80",
+          "changes": {
+            "color": {
+              "from": "blue",
+              "to": "pink"
+            }
+          }
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "option.updated"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "option"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "fieldId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string"
+                      },
+                      "to": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  },
+                  "color": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string",
+                        "enum": [
+                          "red",
+                          "orange",
+                          "amber",
+                          "lime",
+                          "green",
+                          "teal",
+                          "cyan",
+                          "blue",
+                          "indigo",
+                          "purple",
+                          "pink",
+                          "gray"
+                        ]
+                      },
+                      "to": {
+                        "type": "string",
+                        "enum": [
+                          "red",
+                          "orange",
+                          "amber",
+                          "lime",
+                          "green",
+                          "teal",
+                          "cyan",
+                          "blue",
+                          "indigo",
+                          "purple",
+                          "pink",
+                          "gray"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  },
+                  "place": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "to": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  }
+                }
+              }
+            },
+            "required": [
+              "fieldId",
+              "changes"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "option.deleted",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "An option was removed from its field and taken off every document that had it; those documents send no events of their own.",
+      "sentBy": "Sent when an audit entry records option deleted.",
+      "activities": [
+        "option.deleted"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "option.deleted",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "option",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "fieldId": "0193a6f2-8e30-7f6d-bc31-5e7a0d4f6b80"
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "option.deleted"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "option"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "fieldId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "fieldId"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "invite.created",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "Someone was invited to join the organization.",
+      "sentBy": "Sent when an audit entry records invite sent.",
+      "activities": [
+        "invite.sent"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "invite.created",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "invite",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {}
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "invite.created"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "invite"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "invite.renewed",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "An invite got a new link that works for another 7 days, emailed when emailSent is true or made to copy when false, and its earlier link stopped working.",
+      "sentBy": "Sent when an audit entry records invite resent or invite link made.",
+      "activities": [
+        "invite.resent",
+        "invite.link_made"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "invite.renewed",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "invite",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "emailSent": true
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "invite.renewed"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "invite"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "emailSent": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "emailSent"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "invite.cancelled",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "An invite was cancelled, so its link stopped working.",
+      "sentBy": "Sent when an audit entry records invite cancelled.",
+      "activities": [
+        "invite.cancelled"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "invite.cancelled",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "invite",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {}
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "invite.cancelled"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "invite"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "membership.created",
+      "version": 1,
+      "noLongerSent": true,
+      "sentAt1_0": false,
+      "meaning": "Someone accepted an invite and joined the organization with the role it gave them.",
+      "sentBy": "Sent when an audit entry records invite accepted.",
+      "activities": [
+        "invite.accepted"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "membership.created",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "membership",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "userId": "0193a6f2-9f41-7a7e-8d42-6f8b1e5a7c90",
+          "role": "member",
+          "inviteId": "0193a6f2-4e1c-7b2d-9a3f-1c5e7a9b2d40"
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "membership.created"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "membership"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "userId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "owner",
+                  "admin",
+                  "member",
+                  "viewer"
+                ]
+              },
+              "inviteId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "userId",
+              "role",
+              "inviteId"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "membership.created",
+      "version": 2,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "Someone accepted an invite and joined the organization.",
+      "sentBy": "Sent when an audit entry records invite accepted.",
+      "activities": [
+        "invite.accepted"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "membership.created",
+        "version": 2,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "membership",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "userId": "0193a6f2-9f41-7a7e-8d42-6f8b1e5a7c90",
+          "inviteId": "0193a6f2-4e1c-7b2d-9a3f-1c5e7a9b2d40"
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "membership.created"
+          },
+          "version": {
+            "const": 2
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "membership"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "userId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "inviteId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "userId",
+              "inviteId"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "membership.updated",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A membership's role was changed.",
+      "sentBy": "Sent when an audit entry records membership role changed.",
+      "activities": [
+        "membership.role_changed"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "membership.updated",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "membership",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "userId": "0193a6f2-9f41-7a7e-8d42-6f8b1e5a7c90",
+          "changes": {
+            "role": {
+              "from": "member",
+              "to": "admin"
+            }
+          }
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "membership.updated"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "membership"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "userId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string",
+                        "enum": [
+                          "owner",
+                          "admin",
+                          "member",
+                          "viewer"
+                        ]
+                      },
+                      "to": {
+                        "type": "string",
+                        "enum": [
+                          "owner",
+                          "admin",
+                          "member",
+                          "viewer"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  }
+                }
+              }
+            },
+            "required": [
+              "userId",
+              "changes"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "membership.deactivated",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A membership was deactivated, so its user can no longer use the organization, while they stay on every folder and document they are named on.",
+      "sentBy": "Sent when an audit entry records membership deactivated.",
+      "activities": [
+        "membership.deactivated"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "membership.deactivated",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "membership",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "userId": "0193a6f2-9f41-7a7e-8d42-6f8b1e5a7c90"
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "membership.deactivated"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "membership"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "userId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "userId"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "membership.reactivated",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A deactivated membership was reactivated, so its user may use the organization again.",
+      "sentBy": "Sent when an audit entry records membership reactivated.",
+      "activities": [
+        "membership.reactivated"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "membership.reactivated",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "membership",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "userId": "0193a6f2-9f41-7a7e-8d42-6f8b1e5a7c90"
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "membership.reactivated"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "membership"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "userId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "userId"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "organization.created",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "The organization was set up, with its first Owner as the doer.",
+      "sentBy": "Sent when an audit entry records organization set up.",
+      "activities": [
+        "organization.set_up"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "organization.created",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "organization",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {}
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "organization.created"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "organization"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "organization.updated",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "The organization's settings changed: its name, slug, Default level or logo (logoId empty once the logo is removed).",
+      "sentBy": "Sent when an audit entry records organization edited or organization default level changed or organization logo changed or organization logo removed.",
+      "activities": [
+        "organization.edited",
+        "organization.default_level_changed",
+        "organization.logo_changed",
+        "organization.logo_removed"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "organization.updated",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "organization",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "changes": {
+            "name": {
+              "from": "Acme",
+              "to": "Acme Ltd"
+            }
+          }
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "organization.updated"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "organization"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string"
+                      },
+                      "to": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  },
+                  "slug": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string"
+                      },
+                      "to": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  },
+                  "defaultLevel": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string",
+                        "enum": [
+                          "view",
+                          "download",
+                          "upload",
+                          "edit",
+                          "delete"
+                        ]
+                      },
+                      "to": {
+                        "type": "string",
+                        "enum": [
+                          "view",
+                          "download",
+                          "upload",
+                          "edit",
+                          "delete"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  },
+                  "logoId": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "to": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  }
+                }
+              }
+            },
+            "required": [
+              "changes"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "plugin.installed",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A plugin was installed in the organization (off until it is turned on), at version, picking up the data it kept there from an earlier install or not.",
+      "sentBy": "Sent when an audit entry records plugin installed.",
+      "activities": [
+        "plugin.installed"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "plugin.installed",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "plugin",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "version": "1.0.0",
+          "keptData": false
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "plugin.installed"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "plugin"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "string"
+              },
+              "keptData": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "version",
+              "keptData"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "plugin.enabled",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A plugin was turned on in the organization, with every scope approved for it by then.",
+      "sentBy": "Sent when an audit entry records plugin enabled.",
+      "activities": [
+        "plugin.enabled"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "plugin.enabled",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "plugin",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "approvedScopes": [
+            "documents:read"
+          ]
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "plugin.enabled"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "plugin"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "approvedScopes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "documents:read",
+                    "documents:write",
+                    "folders:write",
+                    "tags:write",
+                    "fields:write",
+                    "access:write",
+                    "trash:delete",
+                    "team:read",
+                    "audit:read"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "approvedScopes"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "plugin.disabled",
+      "version": 1,
+      "noLongerSent": true,
+      "sentAt1_0": false,
+      "meaning": "A plugin was turned off in the organization, holding off the running plugins that needed it, directly or down a chain, if any.",
+      "sentBy": "Sent when an audit entry records plugin disabled.",
+      "activities": [
+        "plugin.disabled"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "plugin.disabled",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "plugin",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "heldOffDependents": [
+            {
+              "name": "summaries",
+              "displayName": "Summaries"
+            }
+          ]
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "plugin.disabled"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "plugin"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "heldOffDependents": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "displayName": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "displayName"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "heldOffDependents"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "plugin.disabled",
+      "version": 2,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A plugin was turned off in the organization, holding off the running plugins that needed it, directly or down a chain, if any, each by its fixed name.",
+      "sentBy": "Sent when an audit entry records plugin disabled.",
+      "activities": [
+        "plugin.disabled"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "plugin.disabled",
+        "version": 2,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "plugin",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "heldOffDependents": [
+            "summaries"
+          ]
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "plugin.disabled"
+          },
+          "version": {
+            "const": 2
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "plugin"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "heldOffDependents": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "heldOffDependents"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "plugin.uninstalled",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "A plugin was uninstalled from the organization, with its approval, and its own data was kept, deleted for good, or none, as it kept no data.",
+      "sentBy": "Sent when an audit entry records plugin uninstalled.",
+      "activities": [
+        "plugin.uninstalled"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "plugin.uninstalled",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "plugin",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "data": "kept"
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "plugin.uninstalled"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "plugin"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "string",
+                "enum": [
+                  "kept",
+                  "deleted",
+                  "none"
+                ]
+              }
+            },
+            "required": [
+              "data"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "plugin.data_deleted",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "The data an uninstalled plugin kept in the organization was deleted for good, after it was uninstalled keeping it.",
+      "sentBy": "Sent when an audit entry records plugin data deleted.",
+      "activities": [
+        "plugin.data_deleted"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "plugin.data_deleted",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "plugin",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {}
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "plugin.data_deleted"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "plugin"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "plugin.updated",
+      "version": 1,
+      "noLongerSent": false,
+      "sentAt1_0": true,
+      "meaning": "An installed plugin changed: PaperStack took in the new version (newer or older) found in its folder at start-up, dropping the scopes that version no longer asks for; or an Owner or Admin approved the new scopes a version asks for.",
+      "sentBy": "Sent when an audit entry records plugin scopes approved or plugin scopes dropped or plugin version changed.",
+      "activities": [
+        "plugin.scopes_approved",
+        "plugin.scopes_dropped",
+        "plugin.version_changed"
+      ],
+      "example": {
+        "id": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+        "name": "plugin.updated",
+        "version": 1,
+        "happenedAt": "2026-03-04T09:30:00.000Z",
+        "organizationId": "0193a6f0-0a1b-7c2d-8e3f-4a5b6c7d8e02",
+        "doer": {
+          "kind": "person",
+          "userId": "0193a6f0-1b2c-7d3e-8f4a-5b6c7d8e9f03",
+          "pluginName": null
+        },
+        "subject": {
+          "kind": "plugin",
+          "id": "0193a6f1-2c3d-7e4f-8a5b-6c7d8e9f0a04"
+        },
+        "auditEntryId": "0193a6f3-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+        "data": {
+          "changes": {
+            "version": {
+              "from": "1.0.0",
+              "to": "1.1.0"
+            }
+          }
+        }
+      },
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/EventEnvelope"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "plugin.updated"
+          },
+          "version": {
+            "const": 1
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "plugin"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string"
+                      },
+                      "to": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  },
+                  "approvedScopes": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "documents:read",
+                            "documents:write",
+                            "folders:write",
+                            "tags:write",
+                            "fields:write",
+                            "access:write",
+                            "trash:delete",
+                            "team:read",
+                            "audit:read"
+                          ]
+                        }
+                      },
+                      "to": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "documents:read",
+                            "documents:write",
+                            "folders:write",
+                            "tags:write",
+                            "fields:write",
+                            "access:write",
+                            "trash:delete",
+                            "team:read",
+                            "audit:read"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  }
+                }
+              }
+            },
+            "required": [
+              "changes"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    }
+  ]
+}

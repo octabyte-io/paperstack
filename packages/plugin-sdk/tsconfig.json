@@ -1,0 +1,12 @@
+{
+  "extends": "@paperstack/config/tsconfig/base",
+  "compilerOptions": {
+    "rootDir": ".",
+    "allowJs": true,
+    "noEmit": true,
+    "lib": ["es2024", "esnext.array", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["src", "scripts", "*.config.ts", "*.config.js"]
+}

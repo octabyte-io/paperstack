@@ -1,0 +1,11 @@
+{
+  "extends": "@paperstack/config/tsconfig/base",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["*.js", "scripts"]
+}

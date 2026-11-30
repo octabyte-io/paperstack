@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/api-extractor/v7/api-extractor.schema.json",
+  // The API report settings every public package's entries share; `pnpm api-reports` sets the
+  // package folder, the entry and its report name for each one.
+  "mainEntryPointFilePath": "<projectFolder>/dist/index.d.ts",
+  "newlineKind": "lf",
+  "compiler": {
+    "tsconfigFilePath": "<projectFolder>/tsconfig.build.json"
+  },
+  "apiReport": {
+    "enabled": true,
+    "reportFolder": "<projectFolder>/api-reports/",
+    "reportTempFolder": "<projectFolder>/dist/api-reports/"
+  },
+  "docModel": { "enabled": false },
+  "dtsRollup": { "enabled": false },
+  "tsdocMetadata": { "enabled": false },
+  "messages": {
+    "compilerMessageReporting": {
+      "default": { "logLevel": "error" }
+    },
+    "extractorMessageReporting": {
+      "default": { "logLevel": "error" },
+      // A type a public export uses but that isn't exported itself would be promised without
+      // showing in any report, so it fails: export it.
+      "ae-forgotten-export": { "logLevel": "error", "addToApiReportFile": false },
+      // What is promised is chosen by the `exports` paths (an `/experimental` one for experimental
+      // parts), never by `@public` or `@beta` tags.
+      "ae-missing-release-tag": { "logLevel": "none" },
+      // Doc comments are written for people, not in strict TSDoc.
+      "ae-unresolved-link": { "logLevel": "none" }
+    },
+    "tsdocMessageReporting": {
+      "default": { "logLevel": "none" }
+    }
+  }
+}

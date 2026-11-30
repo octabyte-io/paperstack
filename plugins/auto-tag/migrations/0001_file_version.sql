@@ -1,0 +1,1 @@
+ALTER TABLE "tagged_documents" ADD COLUMN "version_number" integer;

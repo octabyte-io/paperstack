@@ -1,0 +1,1 @@
+ALTER TABLE "plugin_job_runs" ADD COLUMN "request_id" text;

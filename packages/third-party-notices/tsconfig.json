@@ -1,0 +1,12 @@
+{
+  "extends": "@paperstack/config/tsconfig/base",
+  "compilerOptions": {
+    "rootDir": ".",
+    "allowJs": true,
+    "noEmit": true,
+    // Node runs the command as it is, with no build: only type syntax Node can strip, and `.ts` import paths.
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src", "*.config.ts", "*.config.js"]
+}

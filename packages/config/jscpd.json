@@ -1,0 +1,24 @@
+{
+  "minLines": 10,
+  "threshold": 0,
+  "exitCode": 1,
+  "gitignore": true,
+  "absolute": false,
+  "reporters": ["console"],
+  "format": ["typescript", "javascript", "tsx", "jsx", "css"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.next/**",
+    "**/.turbo/**",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "apps/api/drizzle/**",
+    "apps/api/openapi.json",
+    "apps/api/openapi.public.json",
+    "apps/api/event-catalogue.json",
+    "**/*.gen.d.ts",
+    "**/*.gen.ts",
+    "packages/ui/src/components/**"
+  ]
+}

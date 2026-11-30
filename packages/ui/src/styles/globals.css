@@ -1,0 +1,44 @@
+/*
+ * The one Tailwind stylesheet of the app: the Frost theme (`frost-theme.css`: tokens in light and
+ * dark, thin scrollbars) and the glass utilities. Components use the Tailwind classes these tokens
+ * create (`bg-glass`, `bg-surface`, `text-ink`, `rounded-panel`, ...), never raw colours.
+ */
+@import 'tailwindcss';
+@import './frost-theme.css';
+
+/* Generate the classes used by the apps and by this package. */
+@source '../../../../apps/**/*.{ts,tsx}';
+@source '../**/*.{ts,tsx}';
+
+/* Frosted glass for the frame: bars, sidebar, panels. */
+@utility glass {
+  background-color: var(--glass);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat));
+  backdrop-filter: blur(var(--blur)) saturate(var(--sat));
+  border-color: var(--glass-line);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Denser glass for menus and popovers that float over content. */
+@utility glass-strong {
+  background-color: var(--glass-strong);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat));
+  backdrop-filter: blur(var(--blur)) saturate(var(--sat));
+  border: 1px solid var(--glass-line);
+}
+
+/* A picture of a page, such as a thumbnail: dimmed a little in dark mode. */
+@utility page-dim {
+  filter: brightness(var(--page-dim));
+}
+
+/* The soft glows behind the whole app. */
+@utility app-bg {
+  background: var(--bg-image);
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+}

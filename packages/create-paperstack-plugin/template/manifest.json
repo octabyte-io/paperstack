@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/@octabyte-io/paperstack-plugin-sdk/manifest.schema.json",
+  "name": "{{name}}",
+  "version": "0.1.0",
+  "displayName": "{{displayName}}",
+  "paperstack": "{{paperstackRange}}",
+  "scopes": ["documents:read"],
+  "events": ["document.created"],
+  "calls": [{ "key": "hello", "label": "Say hello", "kind": "read" }],
+  "ui": {
+    "toolbar": [{ "key": "say-hello", "label": "Say hello", "icon": "hand", "call": "hello" }]
+  }
+}

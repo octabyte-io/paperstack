@@ -1,0 +1,9 @@
+{
+  "extends": "@paperstack/config/tsconfig/base",
+  "compilerOptions": {
+    "rootDir": ".",
+    "allowJs": true,
+    "noEmit": true
+  },
+  "include": ["src", "testing", "*.config.ts", "*.config.js"]
+}

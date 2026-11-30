@@ -1,0 +1,1 @@
+ALTER TABLE "ai_suggestions" ADD COLUMN "field_id" uuid;

@@ -1,0 +1,2 @@
+ALTER TABLE "organizations" ADD COLUMN "default_level" text DEFAULT 'delete' NOT NULL;--> statement-breakpoint
+ALTER TABLE "organizations" ADD CONSTRAINT "organizations_default_level_known" CHECK ("organizations"."default_level" in ('view', 'download', 'upload', 'edit', 'delete'));

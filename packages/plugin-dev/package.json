@@ -1,0 +1,50 @@
+{
+  "name": "@octabyte-io/paperstack-plugin-dev",
+  "version": "1.0.0-rc.1",
+  "license": "Apache-2.0",
+  "description": "The paperstack command of a plugin project: paperstack build turns it into its ready-to-run plugin folder, paperstack dev runs it in a local PaperStack",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/octabyte-io/paperstack.git",
+    "directory": "packages/plugin-dev"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "files": [
+    "dist"
+  ],
+  "bin": {
+    "paperstack": "./dist/main.js"
+  },
+  "exports": {
+    "./ui-build": {
+      "types": "./dist/ui-build.d.ts",
+      "default": "./dist/ui-build.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint . --max-warnings 0",
+    "package:check": "publint --strict",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@octabyte-io/paperstack-plugin-sdk": "workspace:*",
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3"
+  },
+  "devDependencies": {
+    "@paperstack/config": "workspace:*",
+    "@types/node": "^24.19.1",
+    "create-paperstack-plugin": "workspace:*",
+    "eslint": "10.12.0",
+    "publint": "0.3.25",
+    "vitest": "5.0.3"
+  }
+}

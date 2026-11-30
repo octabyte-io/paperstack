@@ -1,0 +1,142 @@
+{
+  "$schema": "./node_modules/@octabyte-io/paperstack-plugin-sdk/manifest.schema.json",
+  "name": "ai",
+  "version": "1.0.0-rc.1",
+  "displayName": "AI",
+  "description": "Suggests a title, a description, tags and field values for each new document, and fills them in on its own only where you set it to. To do this it sends the document's file name and text, and the words the OCR plugin reads in scans and photos, to the AI provider you choose, with the names of your organization's tags, fields and field options, so with a cloud provider that text and those names leave this server.",
+  "paperstack": "1.0.0-rc.1",
+  "requires": { "ocr": ">=1.0.0-rc.1" },
+  "scopes": ["documents:write", "tags:write"],
+  "events": ["version.text_read", "version.text_saved", "document.deleted"],
+  "jobs": [
+    { "key": "suggest", "label": "Suggest title, description and tags" },
+    { "key": "suggest-listed", "label": "Suggest with AI" }
+  ],
+  "calls": [
+    { "key": "suggestions", "label": "AI suggestions", "kind": "read" },
+    { "key": "suggest", "label": "Suggest", "kind": "change" },
+    { "key": "connection", "label": "Connection", "kind": "read", "where": "settings" },
+    { "key": "test-connection", "label": "Test connection", "kind": "read", "where": "settings" },
+    { "key": "decide", "label": "Accept or reject AI suggestions", "kind": "change" },
+    { "key": "match-tag", "label": "Match a new tag to today's tags", "kind": "read" },
+    { "key": "check-value", "label": "Check an edited field value", "kind": "read" },
+    { "key": "undo", "label": "Undo an automatic fill", "kind": "change" }
+  ],
+  "ui": {
+    "file": "dist/ui.js",
+    "sections": [{ "key": "suggestions", "title": "AI suggestions", "call": "suggestions" }],
+    "listActions": [
+      {
+        "key": "suggest-with-ai",
+        "label": "Suggest with AI",
+        "icon": "sparkles",
+        "job": "suggest-listed",
+        "confirm": "Send the words of the selected documents to your AI provider? Each document is one request, which your provider may charge for.",
+        "needs": "documents.edit"
+      }
+    ],
+    "settingsSections": [{ "key": "connection", "title": "Connection", "call": "connection" }]
+  },
+  "settings": [
+    {
+      "key": "provider",
+      "type": "select",
+      "label": "Provider",
+      "help": "Where document text is sent. OpenAI is a cloud service: each document's file name and first 20,000 characters, and the names of your organization's tags, fields and field options, leave this server. Pick Other server to use one you run yourself, such as Ollama, or another service.",
+      "required": true,
+      "default": "openai",
+      "options": [
+        { "value": "openai", "label": "OpenAI" },
+        { "value": "other", "label": "Other OpenAI-compatible server" }
+      ]
+    },
+    {
+      "key": "address",
+      "type": "text",
+      "label": "Server address",
+      "help": "Only for Other server; OpenAI uses its own address. The address up to /v1, for example http://ollama:11434/v1. For Ollama, raise its context to at least 8,192 (OLLAMA_CONTEXT_LENGTH).",
+      "pattern": "^https?://\\S+$",
+      "patternMessage": "Enter an address starting with http:// or https://"
+    },
+    {
+      "key": "model",
+      "type": "text",
+      "label": "Model",
+      "help": "The model's name exactly as your provider writes it. With Azure, use the deployment name.",
+      "required": true,
+      "default": "gpt-6-luna"
+    },
+    {
+      "key": "apiKey",
+      "type": "secret",
+      "label": "API key",
+      "help": "Needed for OpenAI. A server you run yourself often needs none."
+    },
+    {
+      "key": "autoSuggest",
+      "type": "toggle",
+      "label": "Use AI on new uploads",
+      "help": "Send each new document to the AI as soon as its text is read, then suggest or fill in as set below. When off, nothing is sent until someone clicks Suggest.",
+      "default": true
+    },
+    {
+      "key": "title",
+      "type": "select",
+      "label": "Title",
+      "help": "Off: the AI isn't asked for a title. Suggest: its title waits in the document's AI section until someone accepts it. Fill in automatically: the AI sets the title itself, but only while it is still the file name.",
+      "required": true,
+      "default": "suggest",
+      "options": [
+        { "value": "off", "label": "Off" },
+        { "value": "suggest", "label": "Suggest" },
+        { "value": "fill", "label": "Fill in automatically" }
+      ]
+    },
+    {
+      "key": "description",
+      "type": "select",
+      "label": "Description",
+      "help": "Off: the AI isn't asked for a description. Suggest: its description waits in the document's AI section until someone accepts it. Fill in automatically: the AI sets the description itself, but only when it is empty.",
+      "required": true,
+      "default": "suggest",
+      "options": [
+        { "value": "off", "label": "Off" },
+        { "value": "suggest", "label": "Suggest" },
+        { "value": "fill", "label": "Fill in automatically" }
+      ]
+    },
+    {
+      "key": "tags",
+      "type": "select",
+      "label": "Tags",
+      "help": "Off: the AI isn't asked for tags. Suggest: its tags wait in the document's AI section until someone accepts them. Fill in automatically: the AI adds matching tags you already have itself. It never removes a tag or creates one.",
+      "required": true,
+      "default": "suggest",
+      "options": [
+        { "value": "off", "label": "Off" },
+        { "value": "suggest", "label": "Suggest" },
+        { "value": "fill", "label": "Fill in automatically" }
+      ]
+    },
+    {
+      "key": "newTags",
+      "type": "toggle",
+      "label": "Allow new tags",
+      "help": "When on, the AI may also propose tags you don't have yet. They are created only when someone accepts them. When off, it picks only from your existing tags.",
+      "default": true
+    },
+    {
+      "key": "fields",
+      "type": "select",
+      "label": "Fields",
+      "help": "Off: the AI isn't asked for field values. Suggest: its field values wait in the document's AI section until someone accepts them. Fill in automatically: the AI fills in empty fields itself. A field with a value is never changed.",
+      "required": true,
+      "default": "suggest",
+      "options": [
+        { "value": "off", "label": "Off" },
+        { "value": "suggest", "label": "Suggest" },
+        { "value": "fill", "label": "Fill in automatically" }
+      ]
+    }
+  ]
+}

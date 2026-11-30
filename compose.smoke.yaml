@@ -1,0 +1,77 @@
+# Smoke only: `pnpm smoke` always loads this file beside compose.yaml, and turns on its `s3` profile for the
+# S3 pass after the local-disk pass, then its `email` profile for the email pass. It runs the dev Garage
+# service (the one pinned tag, fixed keys and a `paperstack` bucket) inside the smoke project, unpublished,
+# on a volume of the project's own, so `down --volumes` removes it and the dev Garage's data is never
+# touched. Likewise the dev Mailpit (the one pinned tag): its SMTP port stays unpublished (the api reaches
+# it as mailpit:1025) and only its API is published, on 127.0.0.1:8999, for smoke and the browser tests.
+# And the AI plugin's fake OpenAI-compatible AI server (its tests' own double, so smoke never calls a paid AI
+# service), in no profile: the worker reaches it as http://fake-ai:8080/v1, and its control address (the answer
+# to give, the requests it got) is published on 127.0.0.1:8998 for smoke and the browser tests (the backup pass
+# moves it with SMOKE_FAKE_AI_PORT, beside the smoke stack's). Likewise the api's fake Sentry-format receiver
+# (its tests' own double, so smoke never reports to a real tracker), in no profile: a SENTRY_DSN of
+# http://<key>@fake-sentry:8080/1 reaches it, and what it got is published on 127.0.0.1:8996 at /fake/received.
+services:
+  garage:
+    extends:
+      file: compose.dev.yaml
+      service: garage
+    ports: !reset []
+
+  mailpit:
+    extends:
+      file: compose.dev.yaml
+      service: mailpit
+    profiles: [email]
+    ports: !override
+      - 127.0.0.1:8999:8025
+
+  fake-ai:
+    # The image the api image is built on (apps/api/Dockerfile; a test checks this line): plain Node runs
+    # the fake's TypeScript as it is, from the plugin's testing folder, mounted read-only.
+    image: node:24-alpine
+    command: [node, /fake/serve-fake-ai.ts]
+    volumes:
+      - type: bind
+        source: ./plugins/ai/testing
+        target: /fake
+        read_only: true
+    ports:
+      - 127.0.0.1:${SMOKE_FAKE_AI_PORT:-8998}:8080
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8080/fake/received').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  fake-sentry:
+    # The image the api image is built on, as for the fake AI server: plain Node runs the fake's
+    # TypeScript as it is, from the api's testing folder, mounted read-only.
+    image: node:24-alpine
+    command: [node, /fake/serve-fake-sentry.ts]
+    volumes:
+      - type: bind
+        source: ./apps/api/src/testing/fake-sentry
+        target: /fake
+        read_only: true
+    ports:
+      - 127.0.0.1:${SMOKE_FAKE_SENTRY_PORT:-8996}:8080
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8080/fake/received').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+configs:
+  garage:
+    file: ./garage.toml
+
+volumes:
+  garage:

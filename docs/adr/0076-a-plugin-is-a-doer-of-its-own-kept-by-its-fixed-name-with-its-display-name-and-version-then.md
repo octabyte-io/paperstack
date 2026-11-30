@@ -1,0 +1,11 @@
+# A plugin is a doer of its own, kept by its fixed name with its display name and version then
+
+Work done with a plugin token gets a fourth doer kind, `plugin`, next to `person`, `system` and `not_signed_in`. The audit entry keeps the plugin's fixed name (`auto-tag`), and its display name ("Auto-tag by file type") and version (`1.2.0`) as they were at that moment, with no user or email. The event the change sends carries the same doer as `{ kind: "plugin", userId: null, pluginName: "auto-tag" }`; `pluginName` is new on every event's doer and `null` for every other kind, which is what lets the worker skip a plugin's own events (see "A plugin is a handler that hears only events saved while it is on, that plugins may see, and it did not cause"). The fixed name is a plugin's identity in the log: it never changes (see "A plugin describes itself in manifest.json and a plugin that does not fit is refused"), so a plugin removed and installed again under the same name is the same doer.
+
+The log reads it as "Auto-tag by file type (plugin) added tag PDF to Invoice.pdf", with a "Plugin" badge in the Who column. The details panel shows the plugin's fixed name and version, linking to its Settings → Plugins page only while it is installed. IP, browser and system stay empty for plugin work, since the call comes from PaperStack's own worker, and there is no "via token" line, since a plugin token is shown nowhere. The public `doer` filter takes `plugin:<name>` next to a user id, `me`, `system` and `not_signed_in`, unchecked like `?accessToken=`, so a removed plugin's work is still found; the web app's doer menu gains a Plugins group. An entry names no person who "triggered" the plugin: a plugin's call doesn't say which event it answers, and jobs and commands have none.
+
+## Considered Options
+
+- **Recording the plugin's work under the person whose action woke it**: the person didn't do it, and a plugin's jobs and commands have no person behind them.
+- **Naming the triggering person as well ("triggered by Sam")**: needs the SDK to pass the event on every call and doesn't fit jobs or commands; it can be added later without breaking anything.
+- **A separate `?plugin=` filter**: a plugin is a doer, and one filter keeps the API smaller; `plugin:<name>` matches the handler name.

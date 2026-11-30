@@ -1,0 +1,1 @@
+CREATE INDEX "sessions_list" ON "sessions" USING btree ("user_id","last_seen_at" DESC NULLS LAST,"created_at" DESC NULLS LAST,"id" DESC NULLS LAST);

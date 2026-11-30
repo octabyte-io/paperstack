@@ -1,0 +1,176 @@
+/*
+ * The Frost theme: its tokens in light and dark, the `dark` variant and thin scrollbars. Imported
+ * by the app's stylesheet (`globals.css`) and by the plugin frame's own stylesheet, so a plugin
+ * screen in its frame wears the very colours the app does.
+ */
+
+/*
+ * `dark` follows the class the theme script puts on <html>, not the media query. A part of the page
+ * shown in light (`.light`, such as a light preview on a dark page) opts out, so its `dark:` classes
+ * stay off there too. (No `.dark` part sits inside a `.light` one.)
+ */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-glass: var(--glass);
+  --color-glass-strong: var(--glass-strong);
+  --color-glass-line: var(--glass-line);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-hover: var(--hover);
+  --color-selected: var(--selected);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-primary: var(--accent);
+  --color-primary-ink: var(--primary-ink);
+  --color-knob: var(--knob);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+  --color-warning: var(--warning);
+  /* Each of the 12 tag colours' solid shade, for tag dots (`bg-tag-red`, ...). */
+  --color-tag-red: var(--tag-red);
+  --color-tag-orange: var(--tag-orange);
+  --color-tag-amber: var(--tag-amber);
+  --color-tag-lime: var(--tag-lime);
+  --color-tag-green: var(--tag-green);
+  --color-tag-teal: var(--tag-teal);
+  --color-tag-cyan: var(--tag-cyan);
+  --color-tag-blue: var(--tag-blue);
+  --color-tag-indigo: var(--tag-indigo);
+  --color-tag-purple: var(--tag-purple);
+  --color-tag-pink: var(--tag-pink);
+  --color-tag-gray: var(--tag-gray);
+  /* The dimmed layer behind a drawer or dialog. */
+  --color-scrim: var(--scrim);
+  /* The sheet a document's page is drawn on (a PDF page in the viewer): white paper in both themes. */
+  --color-paper: #ffffff;
+  /* Small labels between text-xs and text-sm: breadcrumbs, small buttons. */
+  --text-label: 13px;
+  --radius-panel: 16px;
+  --radius-pop: 12px;
+  --radius-ctl: 8px;
+  /* A small page tile, such as a document row's thumbnail. */
+  --radius-tile: 5px;
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  /* A row that just arrived (an upload) glows in the selection colour, then fades to normal. */
+  --animate-fresh: fresh 4s ease-out;
+
+  @keyframes fresh {
+    from {
+      background-color: var(--selected);
+    }
+  }
+}
+
+/* `.light` and `.dark` also work on a part of the page, to show it in one theme whatever the page's. */
+:root,
+.light {
+  color-scheme: light;
+  --bg-image:
+    radial-gradient(1200px 600px at 10% -10%, #d6e4f5, transparent 60%),
+    radial-gradient(900px 600px at 100% 110%, #e4e1f3, transparent 60%), #eef2f7;
+  --canvas: #eef2f7;
+  --glass: rgb(255 255 255 / 0.7);
+  --glass-strong: rgb(255 255 255 / 0.88);
+  --glass-line: rgb(255 255 255 / 0.65);
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 8px 28px rgb(15 23 42 / 0.08);
+  --blur: 40px;
+  --sat: 1.8;
+  --surface: #ffffff;
+  --surface-2: #f7f8fa;
+  --hover: rgb(0 0 0 / 0.04);
+  --selected: rgb(10 108 255 / 0.1);
+  --ink: #1d1d1f;
+  --ink-2: #6e6e73;
+  --ink-3: #98989d;
+  --line: #e5e5ea;
+  --accent: #0a6cff;
+  --primary-ink: #ffffff;
+  --knob: #ffffff;
+  --success: #248a3d;
+  --danger: #d70015;
+  --danger-ink: #ffffff;
+  --warning: #b25000;
+  --scrim: rgb(15 23 42 / 0.25);
+  --scroll: rgb(0 0 0 / 0.14);
+  --scroll-hover: rgb(0 0 0 / 0.32);
+  --page-dim: 1;
+  /*
+   * Each of the 12 tag colours' solid shade (Tailwind's 500, green its 600), the same in both themes:
+   * the app's tag dots, and what plugin screens mix their tag chips from (`var(--tag-red)`).
+   */
+  --tag-red: oklch(63.7% 0.237 25.331);
+  --tag-orange: oklch(70.5% 0.213 47.604);
+  --tag-amber: oklch(76.9% 0.188 70.08);
+  --tag-lime: oklch(76.8% 0.233 130.85);
+  --tag-green: oklch(62.7% 0.194 149.214);
+  --tag-teal: oklch(70.4% 0.14 182.503);
+  --tag-cyan: oklch(71.5% 0.143 215.221);
+  --tag-blue: oklch(62.3% 0.214 259.815);
+  --tag-indigo: oklch(58.5% 0.233 277.117);
+  --tag-purple: oklch(62.7% 0.265 303.9);
+  --tag-pink: oklch(65.6% 0.241 354.308);
+  --tag-gray: oklch(55.1% 0.027 264.364);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-image:
+    radial-gradient(1200px 600px at 10% -10%, #1e2a3a, transparent 60%),
+    radial-gradient(900px 600px at 100% 110%, #231f33, transparent 60%), #121417;
+  --canvas: #121417;
+  --glass: rgb(28 30 34 / 0.75);
+  --glass-strong: rgb(36 38 43 / 0.92);
+  --glass-line: rgb(255 255 255 / 0.1);
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 8px 28px rgb(0 0 0 / 0.35);
+  --surface: #17181b;
+  --surface-2: #1d1f23;
+  --hover: rgb(255 255 255 / 0.05);
+  --selected: rgb(59 140 255 / 0.16);
+  --ink: #f5f5f7;
+  --ink-2: #a1a1a6;
+  --ink-3: #7c7c82;
+  --line: rgb(255 255 255 / 0.08);
+  --accent: #3b8cff;
+  --success: #30d158;
+  --danger: #ff453a;
+  --warning: #ffb340;
+  --scrim: rgb(0 0 0 / 0.5);
+  --scroll: rgb(255 255 255 / 0.14);
+  --scroll-hover: rgb(255 255 255 / 0.32);
+  /* White pages (thumbnails) are dimmed a little in dark mode, so they don't glare. */
+  --page-dim: 0.88;
+}
+
+/*
+ * Reduce transparency: solid surfaces instead of glass, from the system setting. `html:root` weighs
+ * more than `.dark`, so this works in light and dark mode alike; a part of the page in one theme
+ * (`.light`, `.dark` below <html>) comes after their own rules, so it wins there too.
+ */
+@media (prefers-reduced-transparency: reduce) {
+  html:root,
+  .light,
+  .dark {
+    --glass: var(--surface);
+    --glass-strong: var(--surface);
+    --glass-line: var(--line);
+    --blur: 0px;
+  }
+}
+
+@layer base {
+  /* Thin scrollbars, faint until the pointer is over the scroller. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll) transparent;
+  }
+  *:hover {
+    scrollbar-color: var(--scroll-hover) transparent;
+  }
+}

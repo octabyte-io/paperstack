@@ -1,0 +1,98 @@
+# Dev only: the Postgres, Valkey and Mailpit that `pnpm dev` starts before the apps, and an optional Garage
+# (profile `s3`). All bound to localhost, Postgres, Valkey and Garage each with its own volume, so they are never
+# exposed and never mixed with an install. Deliberately not named compose.override.yaml, which `docker compose up` would load automatically
+# on a clone and so publish the database.
+name: paperstack-dev
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: paperstack
+      POSTGRES_PASSWORD: paperstack
+      POSTGRES_DB: paperstack
+    ports:
+      - 127.0.0.1:5432:5432
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U paperstack -d paperstack']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # Holds the dev api's job queues (its .env.development points here), saved to disk like the install's.
+  valkey:
+    # The one pinned Valkey tag, the same in the install, api tests and paperstack dev (tests there check this line).
+    image: valkey/valkey:9-alpine
+    command: [valkey-server, --appendonly, 'yes', --maxmemory-policy, noeviction]
+    ports:
+      - 127.0.0.1:6379:6379
+    volumes:
+      - valkey:/data
+    healthcheck:
+      test: [CMD, valkey-cli, ping]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # Catches every email the dev api sends (its .env.development points here); read them at
+  # http://localhost:8025. Nothing is kept: the inbox empties when it restarts.
+  mailpit:
+    # The one pinned Mailpit tag, the same in api tests and paperstack dev (tests there check this line) and smoke.
+    image: axllent/mailpit:v1.31.5
+    ports:
+      - 127.0.0.1:1025:1025
+      - 127.0.0.1:8025:8025
+    # The image's own readiness check.
+    healthcheck:
+      test: [CMD, /mailpit, readyz]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # Dev only, behind the `s3` profile, so `pnpm dev` never starts it:
+  #   docker compose -f compose.dev.yaml --profile s3 up -d
+  # A local S3-compatible server with the fixed dev keys and bucket from garage.env, made on first start.
+  # To keep the dev api's files there, put these in apps/api/.env.development.local, with the key, secret
+  # and bucket from garage.env:
+  #   STORAGE_PROVIDER=s3
+  #   STORAGE_S3_ENDPOINT=http://localhost:3900
+  #   STORAGE_S3_BUCKET=<GARAGE_DEFAULT_BUCKET>
+  #   STORAGE_S3_ACCESS_KEY_ID=<GARAGE_DEFAULT_ACCESS_KEY>
+  #   STORAGE_S3_SECRET_ACCESS_KEY=<GARAGE_DEFAULT_SECRET_KEY>
+  #   STORAGE_S3_FORCE_PATH_STYLE=true
+  garage:
+    # The one pinned Garage tag, the same in tests (a test there checks this line) and smoke
+    # (compose.smoke.yaml extends this service).
+    image: dxflrs/garage:v2.4.1
+    profiles: [s3]
+    command: [/garage, server, --single-node, --default-bucket]
+    # The fixed keys and bucket, shared with the test Garage and pnpm smoke.
+    env_file: ./garage.env
+    configs:
+      - source: garage
+        target: /etc/garage.toml
+    ports:
+      - 127.0.0.1:3900:3900
+    volumes:
+      - garage:/var/lib/garage
+    # The image has no shell, so the check runs Garage's own tool.
+    healthcheck:
+      test: [CMD, /garage, status]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+# The Garage settings file, shared with the smoke test's Garage (compose.smoke.yaml).
+configs:
+  garage:
+    file: ./garage.toml
+
+volumes:
+  postgres:
+    name: paperstack-dev-postgres
+  garage:
+    name: paperstack-dev-garage
+  valkey:
+    name: paperstack-dev-valkey

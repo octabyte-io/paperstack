@@ -1,0 +1,1 @@
+ALTER TABLE "ai_runs" ADD COLUMN "list_run_id" text;

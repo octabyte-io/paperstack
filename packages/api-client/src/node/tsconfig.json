@@ -1,0 +1,9 @@
+{
+  // The `/node` entry: the package's settings plus Node's own types, which the main entry never gets.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["."],
+  "exclude": []
+}

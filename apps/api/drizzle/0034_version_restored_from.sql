@@ -1,0 +1,2 @@
+ALTER TABLE "document_versions" ADD COLUMN "restored_from" integer;--> statement-breakpoint
+ALTER TABLE "document_versions" ADD CONSTRAINT "document_versions_restored_from_older" CHECK ("document_versions"."restored_from" >= 1 and "document_versions"."restored_from" < "document_versions"."version_number");

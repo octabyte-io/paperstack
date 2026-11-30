@@ -1,0 +1,10 @@
+# An export is one ZIP named by titles, with a spreadsheet and a JSON file beside the files
+
+An export must open on a laptop without PaperStack, so it is one ZIP (switching to ZIP64 only for a file or offset of 4 GB or more, or at 65,535 entries or more, never split, never tar) holding one top folder `PaperStack export - <organization, folder or "Selection"> - <date>`. Inside are `READ ME.txt`, `documents.csv`, `export.json`, `left out.csv`, a `files/` tree that copies the organization's folders and a matching `text/` tree. Files are named by the document's **title** plus that version's own extension, not by the file name that Download uses. People know documents by their titles, while uploaded names are often `scan0001.pdf`. The real file name stays in the metadata. Older versions sit beside the current file as `<Title> (version N).<ext>`. One name rule (Windows-forbidden characters to `-`, reserved names prefixed `_`, 100 characters per name, paths under about 200, case-blind clashes numbered ` (2)` oldest document first) makes the same data always give the same names. The metadata comes twice from the same data: an Excel-safe CSV for people and a typed JSON for tools. One format version, starting at 1, covers the whole archive: `export.json` and the read-me state it, and it covers both CSV files too, which carry none of their own so that `documents.csv` stays one header row and one row per document.
+
+## Considered Options
+
+- **Name files by file name, like Download**: matches Download, but a folder of scans would read `scan0001.pdf`, `scan0002.pdf`.
+- **One JSON per document, as in Paperless-ngx or Docspell**: exact, but its own users say reading it "requires some scripting".
+- **Older versions in a sub-folder per document**: tidier for documents with many versions, but it adds a folder for every document and splits a document's files apart.
+- **TGZ, or splitting into parts as Google Takeout does**: TGZ does not open by double-click on Windows, and no one needs splitting yet.

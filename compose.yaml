@@ -1,0 +1,233 @@
+# The install: `docker compose up -d` runs PaperStack on one address (http://localhost:3000 by default).
+# Every setting is optional; save the release's env.example (.env.example in the repository) as .env next to
+# this file to change one.
+# From a clone, `docker compose up --build` builds the images from source instead of pulling them.
+name: paperstack
+
+# The api's image, run by both the api and the worker (the worker is the api started another way). Both carry
+# the same build, so `docker compose up --build` from a clone builds it for them.
+x-api-image: &api-image
+  image: ghcr.io/octabyte-io/paperstack-api:1.0.0-rc.1
+  build:
+    context: .
+    dockerfile: apps/api/Dockerfile
+
+# Where files live, read by both the api and the worker: the files volume (local) or an S3-compatible bucket;
+# see .env.example.
+x-storage-settings: &storage-settings
+  STORAGE_PROVIDER: ${STORAGE_PROVIDER:-local}
+  STORAGE_S3_ENDPOINT: ${STORAGE_S3_ENDPOINT:-}
+  STORAGE_S3_REGION: ${STORAGE_S3_REGION:-}
+  STORAGE_S3_BUCKET: ${STORAGE_S3_BUCKET:-}
+  STORAGE_S3_ACCESS_KEY_ID: ${STORAGE_S3_ACCESS_KEY_ID:-}
+  STORAGE_S3_SECRET_ACCESS_KEY: ${STORAGE_S3_SECRET_ACCESS_KEY:-}
+  STORAGE_S3_FORCE_PATH_STYLE: ${STORAGE_S3_FORCE_PATH_STYLE:-}
+
+# The secrets key that locks plugin secrets, read by both the api and the worker, which won't start without
+# it; both must have the same key. See .env.example and "The secrets key" on the Security page of the Server guide.
+x-secrets-settings: &secrets-settings
+  SECRETS_KEY: ${SECRETS_KEY:-}
+  SECRETS_PREVIOUS_KEYS: ${SECRETS_PREVIOUS_KEYS:-}
+
+# How much web, the api and the worker log, one JSON line per entry: error, warn, info (the default) or debug;
+# see .env.example.
+x-log-settings: &log-settings
+  LOG_LEVEL: ${LOG_LEVEL:-}
+
+# Prometheus metrics, off by default: with METRICS_PORT set (such as 9464) the api and the worker each serve
+# /metrics on that port inside their own container, never published here: Prometheus reads them over the private
+# network at api:9464 and worker:9464. METRICS_TOKEN makes a scraper send it as `Authorization: Bearer <token>`.
+# They hold counts and timings only, never ids, paths or names; see .env.example.
+x-metrics-settings: &metrics-settings
+  METRICS_PORT: ${METRICS_PORT:-}
+  METRICS_TOKEN: ${METRICS_TOKEN:-}
+
+# Error reports, off by default: with SENTRY_DSN set to the DSN of your own Sentry, GlitchTip or Bugsink project,
+# web, the api and the worker send their unexpected errors there (plugins' failed runs and hooks too, tagged with the
+# plugin; plugins themselves never see it). A report holds the error's type, a cleaned message, its stack frames, the
+# request id and the route pattern, never document text, names, emails, IPs, headers or user ids; see .env.example.
+x-report-settings: &report-settings
+  SENTRY_DSN: ${SENTRY_DSN:-}
+
+# The plugins folder (./plugins next to this file unless PLUGINS_FOLDER moves it), at the same path in the api
+# and the worker, so both load the same plugins; the image's PLUGINS_PATH points here. Writable in the api only,
+# where `paperstack restore` puts it back; read-only in the worker, which runs plugin code. Both read it only
+# when they start: `docker compose restart api worker` picks up a plugin added, replaced or removed.
+x-plugins-folder: &plugins-folder ${PLUGINS_FOLDER:-./plugins}:/var/lib/paperstack/plugins
+x-plugins-folder-read-only: &plugins-folder-read-only ${PLUGINS_FOLDER:-./plugins}:/var/lib/paperstack/plugins:ro
+
+# The OCR languages folder (./ocr-languages next to this file unless OCR_LANGUAGES_FOLDER moves it): Tesseract
+# language files added to the built-in ones, as the `extra` folder of Tesseract's language folder (the image's
+# OCR_LANGUAGES_PATH). The worker reads it, read-only; the api has it writable, only for `paperstack backup` and
+# `restore`. Empty or missing is fine; `docker compose restart worker` picks up a file added.
+# See "OCR languages" on the Plugins page of the Server guide.
+x-ocr-languages-folder: &ocr-languages-folder ${OCR_LANGUAGES_FOLDER:-./ocr-languages}:/usr/share/tessdata/extra
+x-ocr-languages-folder-read-only: &ocr-languages-folder-read-only ${OCR_LANGUAGES_FOLDER:-./ocr-languages}:/usr/share/tessdata/extra:ro
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: paperstack
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-paperstack}
+      POSTGRES_DB: paperstack
+    # Postgres 18 keeps its data in a version folder under /var/lib/postgresql.
+    volumes:
+      - paperstack-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U paperstack -d paperstack']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    restart: unless-stopped
+
+  # Holds the job queues, such as thumbnails waiting to be made. Jobs are saved to disk (append-only
+  # file) and never evicted, so none is lost on a restart or when memory runs short.
+  valkey:
+    # The one pinned Valkey tag, the same in dev, api tests and paperstack dev (tests there check this line).
+    image: valkey/valkey:9-alpine
+    command: [valkey-server, --appendonly, 'yes', --maxmemory-policy, noeviction]
+    volumes:
+      - paperstack-valkey:/data
+    # Not published: only the api and the worker reach it, over the private network.
+    healthcheck:
+      test: [CMD, valkey-cli, ping]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    restart: unless-stopped
+
+  api:
+    <<: *api-image
+    environment:
+      <<: [*storage-settings, *secrets-settings, *log-settings, *metrics-settings, *report-settings]
+      DATABASE_URL: postgres://paperstack:${POSTGRES_PASSWORD:-paperstack}@postgres:5432/paperstack
+      # The queue server: the bundled Valkey above unless set; see .env.example.
+      REDIS_URL: ${REDIS_URL:-redis://valkey:6379}
+      # Types of file an upload may be; empty means the default; see .env.example.
+      UPLOAD_ALLOWED_TYPES: ${UPLOAD_ALLOWED_TYPES:-}
+      # Flood limits, a minute; empty means the default, 0 turns one off; see .env.example.
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-}
+      RATE_LIMIT_UPLOADS_PER_MINUTE: ${RATE_LIMIT_UPLOADS_PER_MINUTE:-}
+      RATE_LIMIT_SEARCH_PER_MINUTE: ${RATE_LIMIT_SEARCH_PER_MINUTE:-}
+      RATE_LIMIT_SIGNED_OUT_PER_MINUTE: ${RATE_LIMIT_SIGNED_OUT_PER_MINUTE:-}
+      # Days of audit entries kept; empty keeps them forever; see .env.example.
+      AUDIT_LOG_KEEP_DAYS: ${AUDIT_LOG_KEEP_DAYS:-}
+      # Outgoing email: off while SMTP_HOST is empty; see .env.example.
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_SECURITY: ${SMTP_SECURITY:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM_ADDRESS: ${SMTP_FROM_ADDRESS:-}
+      SMTP_TLS_SKIP_VERIFY: ${SMTP_TLS_SKIP_VERIFY:-}
+    # Uploaded files when STORAGE_PROVIDER is local; the image's STORAGE_LOCAL_PATH points here.
+    # It stays mounted with S3 too, so switching back finds it where it was.
+    # The backups folder (./backups next to this file unless BACKUPS_FOLDER moves it), where `paperstack backup`
+    # writes; the image's BACKUPS_PATH points here. Like the plugins and OCR languages folders, it must belong to
+    # the api's user, uid 1000.
+    volumes:
+      - paperstack-files:/var/lib/paperstack/files
+      - *plugins-folder
+      - *ocr-languages-folder
+      - ${BACKUPS_FOLDER:-./backups}:/var/lib/paperstack/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+      # Started, never waited on: uploads and health never depend on the queue.
+      valkey:
+        condition: service_started
+    # Not published: only web reaches the api, over the private network.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3001/api/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      # A long upgrade of a big database runs before the api answers: up to an hour of it never counts as
+      # unhealthy, so Compose waits instead of leaving the worker and web down. Healthy is told as soon as it is.
+      start_period: 1h
+    restart: unless-stopped
+
+  # Makes thumbnails, reads file text and runs plugins in the background, taking jobs off the queue. It has only the
+  # settings it needs: no email or public address.
+  worker:
+    <<: *api-image
+    command: [node, dist/worker/main.js]
+    environment:
+      <<: [*storage-settings, *secrets-settings, *log-settings, *metrics-settings, *report-settings]
+      DATABASE_URL: postgres://paperstack:${POSTGRES_PASSWORD:-paperstack}@postgres:5432/paperstack
+      REDIS_URL: ${REDIS_URL:-redis://valkey:6379}
+      # How many thumbnails it makes at once; see .env.example.
+      THUMBNAIL_CONCURRENCY: ${THUMBNAIL_CONCURRENCY:-}
+      # How many file texts it reads at once; see .env.example.
+      TEXT_CONCURRENCY: ${TEXT_CONCURRENCY:-}
+      # The most memory each plugin's process may take, in MB; see .env.example.
+      PLUGIN_MEMORY_MB: ${PLUGIN_MEMORY_MB:-}
+      # How many job items of one plugin run at once, across all workers; see .env.example.
+      PLUGIN_JOB_CONCURRENCY: ${PLUGIN_JOB_CONCURRENCY:-}
+      # Where plugins call the api (their ctx.api), over the private network.
+      API_INTERNAL_URL: http://api:3001
+    # The same files, plugins and added OCR languages as the api, the last two read-only.
+    volumes:
+      - paperstack-files:/var/lib/paperstack/files
+      - *plugins-folder-read-only
+      - *ocr-languages-folder-read-only
+    depends_on:
+      # Healthy means the api has migrated the database, so the worker never meets an old schema.
+      api:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    # Its health address answers on 127.0.0.1 inside the container only, while it reaches the queue server.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3002/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    # Stopping lets a running thumbnail finish first.
+    stop_grace_period: 40s
+    restart: unless-stopped
+
+  web:
+    image: ghcr.io/octabyte-io/paperstack-web:1.0.0-rc.1
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      <<: [*log-settings, *report-settings]
+      API_INTERNAL_URL: http://api:3001
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - ${WEB_PORT:-3000}:3000
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/status').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
+# No `name:` on the volumes: their real names follow the project, so the smoke test's project never touches them.
+volumes:
+  paperstack-postgres:
+  paperstack-files:
+  paperstack-valkey:

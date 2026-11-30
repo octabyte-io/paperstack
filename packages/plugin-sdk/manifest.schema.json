@@ -1,0 +1,1460 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PaperStack plugin manifest",
+  "description": "A PaperStack plugin's manifest.json: who the plugin is and what it asks for.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Where an editor finds this schema; ignored.",
+      "type": "string"
+    },
+    "name": {
+      "description": "The plugin's name, which never changes: lowercase letters, digits and single dashes, starting with a letter.",
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 40,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "version": {
+      "description": "The plugin's semantic version, such as 1.2.0 or 1.2.0-beta.1.",
+      "type": "string",
+      "pattern": "^(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?$"
+    },
+    "displayName": {
+      "description": "The name people see.",
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "description": "What the plugin does, in a line.",
+      "type": "string"
+    },
+    "paperstack": {
+      "description": "The PaperStack versions the plugin fits, as an npm-style range such as ^0.9.0.",
+      "type": "string",
+      "pattern": "^(?:(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?)?)? - (?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?)?)?|(?:<=|>=|<|>|=|~|\\^)?(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?)?)?(?: (?:<=|>=|<|>|=|~|\\^)?(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?)?)?)*)(?: *\\|\\| *(?:(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?)?)? - (?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?)?)?|(?:<=|>=|<|>|=|~|\\^)?(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?)?)?(?: (?:<=|>=|<|>|=|~|\\^)?(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?)?)?)*))*$"
+    },
+    "scopes": {
+      "description": "The scopes the plugin asks for, as an access token holds them.",
+      "type": "array",
+      "items": {
+        "enum": [
+          "documents:read",
+          "documents:write",
+          "folders:write",
+          "tags:write",
+          "fields:write",
+          "access:write",
+          "trash:delete",
+          "team:read",
+          "audit:read"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "events": {
+      "description": "The events the plugin hears, each once: a bare name (the version sent at 1.0) or a name with the version it hears, such as document.moved@2. Each needs a scope that lets the plugin see its thing.",
+      "type": "array",
+      "items": {
+        "enum": [
+          "document.created",
+          "document.created@1",
+          "document.updated",
+          "document.updated@1",
+          "document.moved",
+          "document.moved@1",
+          "document.tagged",
+          "document.tagged@1",
+          "document.untagged",
+          "document.untagged@1",
+          "document.value_changed",
+          "document.value_changed@1",
+          "document.trashed",
+          "document.trashed@1",
+          "document.restored",
+          "document.restored@1",
+          "document.deleted",
+          "document.deleted@1",
+          "document.access_changed",
+          "document.access_changed@1",
+          "version.created",
+          "version.created@1",
+          "version.text_saved",
+          "version.text_saved@1",
+          "version.text_read",
+          "version.text_read@1",
+          "folder.created",
+          "folder.created@1",
+          "folder.updated",
+          "folder.updated@1",
+          "folder.moved",
+          "folder.moved@1",
+          "folder.deleted",
+          "folder.deleted@1",
+          "folder.access_changed",
+          "folder.access_changed@1",
+          "tag.created",
+          "tag.created@1",
+          "tag.updated",
+          "tag.updated@1",
+          "tag.deleted",
+          "tag.deleted@1",
+          "field.created",
+          "field.created@1",
+          "field.updated",
+          "field.updated@1",
+          "field.deleted",
+          "field.deleted@1",
+          "option.created",
+          "option.created@1",
+          "option.updated",
+          "option.updated@1",
+          "option.deleted",
+          "option.deleted@1",
+          "invite.created",
+          "invite.created@1",
+          "invite.renewed",
+          "invite.renewed@1",
+          "invite.cancelled",
+          "invite.cancelled@1",
+          "membership.created",
+          "membership.created@2",
+          "membership.updated",
+          "membership.updated@1",
+          "membership.deactivated",
+          "membership.deactivated@1",
+          "membership.reactivated",
+          "membership.reactivated@1",
+          "organization.created",
+          "organization.created@1",
+          "organization.updated",
+          "organization.updated@1"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "settings": {
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*$",
+                "description": "The name your code reads the setting by, in camelCase; never reuse it for another meaning."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "description": "What the form calls the setting, at most 80 characters."
+              },
+              "help": {
+                "type": "string",
+                "maxLength": 300,
+                "pattern": "^[^\\r\\n]*$",
+                "description": "One line of help under the label, at most 300 characters."
+              },
+              "type": {
+                "type": "string",
+                "const": "text"
+              },
+              "required": {
+                "type": "boolean",
+                "description": "Whether the setting must be filled in before the plugin can be turned on."
+              },
+              "default": {
+                "type": "string"
+              },
+              "minLength": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "maxLength": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "pattern": {
+                "type": "string",
+                "description": "A regular expression every value must match."
+              },
+              "patternMessage": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What the form says when a value fails the pattern."
+              },
+              "multiline": {
+                "type": "boolean",
+                "description": "Whether the form shows a box of several lines."
+              }
+            },
+            "required": [
+              "key",
+              "label",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*$",
+                "description": "The name your code reads the setting by, in camelCase; never reuse it for another meaning."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "description": "What the form calls the setting, at most 80 characters."
+              },
+              "help": {
+                "type": "string",
+                "maxLength": 300,
+                "pattern": "^[^\\r\\n]*$",
+                "description": "One line of help under the label, at most 300 characters."
+              },
+              "type": {
+                "type": "string",
+                "const": "number"
+              },
+              "required": {
+                "type": "boolean",
+                "description": "Whether the setting must be filled in before the plugin can be turned on."
+              },
+              "default": {
+                "type": "number"
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "integer": {
+                "type": "boolean",
+                "description": "Whether only whole numbers are taken."
+              }
+            },
+            "required": [
+              "key",
+              "label",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*$",
+                "description": "The name your code reads the setting by, in camelCase; never reuse it for another meaning."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "description": "What the form calls the setting, at most 80 characters."
+              },
+              "help": {
+                "type": "string",
+                "maxLength": 300,
+                "pattern": "^[^\\r\\n]*$",
+                "description": "One line of help under the label, at most 300 characters."
+              },
+              "type": {
+                "type": "string",
+                "const": "toggle"
+              },
+              "default": {
+                "type": "boolean",
+                "description": "Whether it starts on; off when left out."
+              }
+            },
+            "required": [
+              "key",
+              "label",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*$",
+                "description": "The name your code reads the setting by, in camelCase; never reuse it for another meaning."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "description": "What the form calls the setting, at most 80 characters."
+              },
+              "help": {
+                "type": "string",
+                "maxLength": 300,
+                "pattern": "^[^\\r\\n]*$",
+                "description": "One line of help under the label, at most 300 characters."
+              },
+              "type": {
+                "type": "string",
+                "const": "select"
+              },
+              "required": {
+                "type": "boolean",
+                "description": "Whether the setting must be filled in before the plugin can be turned on."
+              },
+              "default": {
+                "type": "string"
+              },
+              "options": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "What your code gets when this option is picked."
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80,
+                      "description": "What the form calls the setting, at most 80 characters."
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "The options to pick one from, in the order the form shows them."
+              }
+            },
+            "required": [
+              "key",
+              "label",
+              "type",
+              "options"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*$",
+                "description": "The name your code reads the setting by, in camelCase; never reuse it for another meaning."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "description": "What the form calls the setting, at most 80 characters."
+              },
+              "help": {
+                "type": "string",
+                "maxLength": 300,
+                "pattern": "^[^\\r\\n]*$",
+                "description": "One line of help under the label, at most 300 characters."
+              },
+              "type": {
+                "type": "string",
+                "const": "multi_select"
+              },
+              "required": {
+                "type": "boolean",
+                "description": "Whether at least one option must be ticked before the plugin can be turned on."
+              },
+              "max": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991,
+                "description": "How many options may be ticked at most; no more than there are options."
+              },
+              "default": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The options ticked while nothing is saved, each once."
+              },
+              "options": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "What your code gets when this option is picked."
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80,
+                      "description": "What the form calls the setting, at most 80 characters."
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "The options to pick several from, in the order the form shows them."
+              }
+            },
+            "required": [
+              "key",
+              "label",
+              "type",
+              "options"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*$",
+                "description": "The name your code reads the setting by, in camelCase; never reuse it for another meaning."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "description": "What the form calls the setting, at most 80 characters."
+              },
+              "help": {
+                "type": "string",
+                "maxLength": 300,
+                "pattern": "^[^\\r\\n]*$",
+                "description": "One line of help under the label, at most 300 characters."
+              },
+              "type": {
+                "type": "string",
+                "const": "secret"
+              },
+              "required": {
+                "type": "boolean",
+                "description": "Whether the setting must be filled in before the plugin can be turned on."
+              }
+            },
+            "required": [
+              "key",
+              "label",
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "description": "The plugin's settings, in the order the form shows them: text, number, toggle, select, multi_select or secret."
+    },
+    "jobs": {
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "description": "The job's key, unique in the plugin: lowercase letters, digits and dashes."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "What the plugin’s page calls the job, at most 80 characters."
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "description": "The background work the plugin offers, each given its code in definePlugin({ jobs })."
+    },
+    "commands": {
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "description": "The command's key, unique in the plugin: lowercase letters, digits and dashes."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "The button’s words, at most 40 characters."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[^\\r\\n]*$",
+            "description": "One line under the button saying what it does, at most 200 characters."
+          },
+          "job": {
+            "type": "string",
+            "description": "The key of the plugin’s job the button starts."
+          },
+          "input": {
+            "description": "The fixed JSON input the job gets, at most 64 KB; null when left out."
+          },
+          "confirm": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "The question an “are you sure?” dialog asks before the job starts; none when left out."
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "description",
+          "job"
+        ],
+        "additionalProperties": false
+      },
+      "description": "The buttons on the plugin’s page that start one of its jobs, in the order shown."
+    },
+    "calls": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+                "description": "The call's key, unique in the plugin: lowercase letters, digits and dashes."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "description": "What the call is called, such as in the audit log, at most 40 characters."
+              },
+              "where": {
+                "type": "string",
+                "enum": [
+                  "document",
+                  "settings"
+                ],
+                "description": "Where the call runs: on one document (the default), or from the plugin’s settings section, with no document."
+              },
+              "kind": {
+                "type": "string",
+                "const": "read",
+                "description": "A read call only reads."
+              },
+              "needs": {
+                "type": "string",
+                "enum": [
+                  "documents.view",
+                  "documents.download",
+                  "documents.upload",
+                  "documents.edit",
+                  "documents.delete",
+                  "documents.manageAccess",
+                  "trash.deleteForGood",
+                  "folders.manage",
+                  "folders.delete",
+                  "folders.manageAccess",
+                  "tags.create",
+                  "tags.manage",
+                  "fields.manage",
+                  "team.view",
+                  "team.invite",
+                  "team.changeRole",
+                  "team.deactivate",
+                  "organization.editSettings",
+                  "organization.export",
+                  "email.sendTest",
+                  "audit.view",
+                  "accessTokens.manageAll",
+                  "plugins.manage"
+                ],
+                "description": "A read call always needs documents.view, and a settings call plugins.manage; it may be left out."
+              }
+            },
+            "required": [
+              "key",
+              "label",
+              "kind"
+            ],
+            "additionalProperties": false,
+            "if": {
+              "properties": {
+                "where": {
+                  "const": "settings"
+                }
+              },
+              "required": [
+                "where"
+              ]
+            },
+            "then": {
+              "properties": {
+                "needs": {
+                  "const": "plugins.manage"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "needs": {
+                  "const": "documents.view"
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+                "description": "The call's key, unique in the plugin: lowercase letters, digits and dashes."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "description": "What the call is called, such as in the audit log, at most 40 characters."
+              },
+              "where": {
+                "type": "string",
+                "enum": [
+                  "document",
+                  "settings"
+                ],
+                "description": "Where the call runs: on one document (the default), or from the plugin’s settings section, with no document."
+              },
+              "kind": {
+                "type": "string",
+                "const": "change",
+                "description": "A change call may change things."
+              },
+              "needs": {
+                "type": "string",
+                "enum": [
+                  "documents.view",
+                  "documents.download",
+                  "documents.upload",
+                  "documents.edit",
+                  "documents.delete",
+                  "documents.manageAccess",
+                  "trash.deleteForGood",
+                  "folders.manage",
+                  "folders.delete",
+                  "folders.manageAccess",
+                  "tags.create",
+                  "tags.manage",
+                  "fields.manage",
+                  "team.view",
+                  "team.invite",
+                  "team.changeRole",
+                  "team.deactivate",
+                  "organization.editSettings",
+                  "organization.export",
+                  "email.sendTest",
+                  "audit.view",
+                  "accessTokens.manageAll",
+                  "plugins.manage"
+                ],
+                "description": "The one PaperStack action a person must hold to run it; documents.edit when left out. A settings call always needs plugins.manage."
+              }
+            },
+            "required": [
+              "key",
+              "label",
+              "kind"
+            ],
+            "additionalProperties": false,
+            "if": {
+              "properties": {
+                "where": {
+                  "const": "settings"
+                }
+              },
+              "required": [
+                "where"
+              ]
+            },
+            "then": {
+              "properties": {
+                "needs": {
+                  "const": "plugins.manage"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "description": "The calls the plugin’s buttons and sections run, each given its code in definePlugin({ calls })."
+    },
+    "ui": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The plugin’s UI file, a prebuilt browser file in its folder; needed only for a section, a tab or a settings section."
+        },
+        "css": {
+          "type": "string",
+          "minLength": 1,
+          "description": "An optional CSS file in the plugin’s folder, built on the app’s colours."
+        },
+        "toolbar": {
+          "maxItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+                "description": "The entry's key, unique in the plugin: lowercase letters, digits and dashes."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "description": "The button’s words, its tooltip as an icon, at most 40 characters."
+              },
+              "icon": {
+                "type": "string",
+                "enum": [
+                  "archive",
+                  "bell",
+                  "bookmark",
+                  "bot",
+                  "calendar",
+                  "check",
+                  "circle-check",
+                  "clock",
+                  "copy",
+                  "download",
+                  "external-link",
+                  "eye",
+                  "file-search",
+                  "file-text",
+                  "flag",
+                  "folder-input",
+                  "hand",
+                  "image",
+                  "info",
+                  "languages",
+                  "link",
+                  "list-checks",
+                  "lock",
+                  "mail",
+                  "message-square",
+                  "pen-line",
+                  "play",
+                  "printer",
+                  "refresh-cw",
+                  "rotate-cw",
+                  "scan-text",
+                  "search",
+                  "send",
+                  "share-2",
+                  "shield-check",
+                  "signature",
+                  "sparkles",
+                  "stamp",
+                  "star",
+                  "tag",
+                  "tags",
+                  "upload",
+                  "wand-sparkles",
+                  "zap"
+                ],
+                "description": "The Lucide icon the button shows, by its Lucide name."
+              },
+              "call": {
+                "type": "string",
+                "description": "The key of the plugin’s call it runs, from the manifest’s calls."
+              },
+              "confirm": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "description": "The question asked before it runs; none when left out."
+              }
+            },
+            "required": [
+              "key",
+              "label",
+              "icon",
+              "call"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The button in the document panel’s header and the viewer’s top bar."
+        },
+        "actions": {
+          "maxItems": 5,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+                "description": "The entry's key, unique in the plugin: lowercase letters, digits and dashes."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "description": "The button’s words, its tooltip as an icon, at most 40 characters."
+              },
+              "icon": {
+                "type": "string",
+                "enum": [
+                  "archive",
+                  "bell",
+                  "bookmark",
+                  "bot",
+                  "calendar",
+                  "check",
+                  "circle-check",
+                  "clock",
+                  "copy",
+                  "download",
+                  "external-link",
+                  "eye",
+                  "file-search",
+                  "file-text",
+                  "flag",
+                  "folder-input",
+                  "hand",
+                  "image",
+                  "info",
+                  "languages",
+                  "link",
+                  "list-checks",
+                  "lock",
+                  "mail",
+                  "message-square",
+                  "pen-line",
+                  "play",
+                  "printer",
+                  "refresh-cw",
+                  "rotate-cw",
+                  "scan-text",
+                  "search",
+                  "send",
+                  "share-2",
+                  "shield-check",
+                  "signature",
+                  "sparkles",
+                  "stamp",
+                  "star",
+                  "tag",
+                  "tags",
+                  "upload",
+                  "wand-sparkles",
+                  "zap"
+                ],
+                "description": "The Lucide icon the button shows, by its Lucide name."
+              },
+              "call": {
+                "type": "string",
+                "description": "The key of the plugin’s call it runs, from the manifest’s calls."
+              },
+              "confirm": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "description": "The question asked before it runs; none when left out."
+              }
+            },
+            "required": [
+              "key",
+              "label",
+              "icon",
+              "call"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The items in the document panel’s ⋯ menu."
+        },
+        "sections": {
+          "maxItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+                "description": "The section’s key, the name its component is exported under in the UI file."
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "description": "The section’s heading, at most 40 characters."
+              },
+              "call": {
+                "type": "string",
+                "description": "The key of the read call the section gets its data from, if any."
+              }
+            },
+            "required": [
+              "key",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The section in the document panel, under Tags."
+        },
+        "tabs": {
+          "maxItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+                "description": "The section’s key, the name its component is exported under in the UI file."
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "description": "The section’s heading, at most 40 characters."
+              },
+              "call": {
+                "type": "string",
+                "description": "The key of the read call the section gets its data from, if any."
+              }
+            },
+            "required": [
+              "key",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The tab in the document panel, after Details and Versions."
+        },
+        "facts": {
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+                "description": "The fact line's key, unique in the plugin: lowercase letters, digits and dashes."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "description": "The words before the line’s value in the Facts card, at most 40 characters."
+              },
+              "call": {
+                "type": "string",
+                "description": "The key of the read call answering the fact lines’ texts, by line key, or null to hide one."
+              }
+            },
+            "required": [
+              "key",
+              "label",
+              "call"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The lines at the end of the document panel’s Facts card."
+        },
+        "listActions": {
+          "maxItems": 2,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+                "description": "The list action's key, unique in the plugin: lowercase letters, digits and dashes."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "description": "The button’s words, its tooltip as an icon, at most 40 characters."
+              },
+              "icon": {
+                "type": "string",
+                "enum": [
+                  "archive",
+                  "bell",
+                  "bookmark",
+                  "bot",
+                  "calendar",
+                  "check",
+                  "circle-check",
+                  "clock",
+                  "copy",
+                  "download",
+                  "external-link",
+                  "eye",
+                  "file-search",
+                  "file-text",
+                  "flag",
+                  "folder-input",
+                  "hand",
+                  "image",
+                  "info",
+                  "languages",
+                  "link",
+                  "list-checks",
+                  "lock",
+                  "mail",
+                  "message-square",
+                  "pen-line",
+                  "play",
+                  "printer",
+                  "refresh-cw",
+                  "rotate-cw",
+                  "scan-text",
+                  "search",
+                  "send",
+                  "share-2",
+                  "shield-check",
+                  "signature",
+                  "sparkles",
+                  "stamp",
+                  "star",
+                  "tag",
+                  "tags",
+                  "upload",
+                  "wand-sparkles",
+                  "zap"
+                ],
+                "description": "The Lucide icon the button shows, by its Lucide name."
+              },
+              "job": {
+                "type": "string",
+                "description": "The key of the plugin’s job it starts, with the selected documents as its items."
+              },
+              "confirm": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "description": "The question asked before it runs; none when left out."
+              },
+              "needs": {
+                "default": "documents.edit",
+                "description": "The one PaperStack action a person must hold to start it; documents.edit when left out.",
+                "type": "string",
+                "enum": [
+                  "documents.view",
+                  "documents.download",
+                  "documents.upload",
+                  "documents.edit",
+                  "documents.delete",
+                  "documents.manageAccess",
+                  "trash.deleteForGood",
+                  "folders.manage",
+                  "folders.delete",
+                  "folders.manageAccess",
+                  "tags.create",
+                  "tags.manage",
+                  "fields.manage",
+                  "team.view",
+                  "team.invite",
+                  "team.changeRole",
+                  "team.deactivate",
+                  "organization.editSettings",
+                  "organization.export",
+                  "email.sendTest",
+                  "audit.view",
+                  "accessTokens.manageAll",
+                  "plugins.manage"
+                ]
+              }
+            },
+            "required": [
+              "key",
+              "label",
+              "icon",
+              "job"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The buttons in the documents list’s selection bar, each starting a job."
+        },
+        "rowMenu": {
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+                "description": "The entry's key, unique in the plugin: lowercase letters, digits and dashes."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "description": "The button’s words, its tooltip as an icon, at most 40 characters."
+              },
+              "icon": {
+                "type": "string",
+                "enum": [
+                  "archive",
+                  "bell",
+                  "bookmark",
+                  "bot",
+                  "calendar",
+                  "check",
+                  "circle-check",
+                  "clock",
+                  "copy",
+                  "download",
+                  "external-link",
+                  "eye",
+                  "file-search",
+                  "file-text",
+                  "flag",
+                  "folder-input",
+                  "hand",
+                  "image",
+                  "info",
+                  "languages",
+                  "link",
+                  "list-checks",
+                  "lock",
+                  "mail",
+                  "message-square",
+                  "pen-line",
+                  "play",
+                  "printer",
+                  "refresh-cw",
+                  "rotate-cw",
+                  "scan-text",
+                  "search",
+                  "send",
+                  "share-2",
+                  "shield-check",
+                  "signature",
+                  "sparkles",
+                  "stamp",
+                  "star",
+                  "tag",
+                  "tags",
+                  "upload",
+                  "wand-sparkles",
+                  "zap"
+                ],
+                "description": "The Lucide icon the button shows, by its Lucide name."
+              },
+              "call": {
+                "type": "string",
+                "description": "The key of the plugin’s call it runs, from the manifest’s calls."
+              },
+              "confirm": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "description": "The question asked before it runs; none when left out."
+              }
+            },
+            "required": [
+              "key",
+              "label",
+              "icon",
+              "call"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The items in the menu of each row of the documents list."
+        },
+        "settingsSections": {
+          "maxItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+                "description": "The section’s key, the name its component is exported under in the UI file."
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "description": "The section’s heading, at most 40 characters."
+              },
+              "call": {
+                "type": "string",
+                "description": "The key of the read call the section gets its data from, if any."
+              }
+            },
+            "required": [
+              "key",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The section on the plugin’s page under Settings → Plugins, below its form."
+        }
+      },
+      "additionalProperties": false,
+      "description": "What the plugin adds to PaperStack, at each extension point.",
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "sections": {
+                "type": "array",
+                "minItems": 1
+              }
+            },
+            "required": [
+              "sections"
+            ]
+          },
+          {
+            "properties": {
+              "tabs": {
+                "type": "array",
+                "minItems": 1
+              }
+            },
+            "required": [
+              "tabs"
+            ]
+          },
+          {
+            "properties": {
+              "settingsSections": {
+                "type": "array",
+                "minItems": 1
+              }
+            },
+            "required": [
+              "settingsSections"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "file": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ]
+      }
+    },
+    "requires": {
+      "description": "The plugins it needs, each by name with the versions that will do, as an npm-style range such as >=1.0.0.",
+      "type": "object",
+      "propertyNames": {
+        "minLength": 2,
+        "maxLength": 40,
+        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?:(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?)?)? - (?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?)?)?|(?:<=|>=|<|>|=|~|\\^)?(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?)?)?(?: (?:<=|>=|<|>|=|~|\\^)?(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?)?)?)*)(?: *\\|\\| *(?:(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?)?)? - (?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?)?)?|(?:<=|>=|<|>|=|~|\\^)?(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?)?)?(?: (?:<=|>=|<|>|=|~|\\^)?(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:\\.(?:[xX*]|(?:0|[1-9]\\d*))(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?)?)?)*))*$"
+      }
+    },
+    "experimental": {
+      "description": "The experimental features the plugin uses, such as document.preview. A manifest using one it does not list is refused, so opting in is always a choice; an experimental feature may change in a minor PaperStack release. The parts of this schema that are experimental are marked x-experimental with their feature.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "name",
+    "version",
+    "displayName",
+    "paperstack",
+    "scopes",
+    "events"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "events": {
+            "type": "array",
+            "contains": {
+              "enum": [
+                "document.created",
+                "document.created@1",
+                "document.updated",
+                "document.updated@1",
+                "document.moved",
+                "document.moved@1",
+                "document.tagged",
+                "document.tagged@1",
+                "document.untagged",
+                "document.untagged@1",
+                "document.value_changed",
+                "document.value_changed@1",
+                "document.trashed",
+                "document.trashed@1",
+                "document.restored",
+                "document.restored@1",
+                "document.deleted",
+                "document.deleted@1",
+                "document.access_changed",
+                "document.access_changed@1",
+                "version.created",
+                "version.created@1",
+                "version.text_saved",
+                "version.text_saved@1",
+                "version.text_read",
+                "version.text_read@1",
+                "folder.created",
+                "folder.created@1",
+                "folder.updated",
+                "folder.updated@1",
+                "folder.moved",
+                "folder.moved@1",
+                "folder.deleted",
+                "folder.deleted@1",
+                "folder.access_changed",
+                "folder.access_changed@1",
+                "tag.created",
+                "tag.created@1",
+                "tag.updated",
+                "tag.updated@1",
+                "tag.deleted",
+                "tag.deleted@1",
+                "field.created",
+                "field.created@1",
+                "field.updated",
+                "field.updated@1",
+                "field.deleted",
+                "field.deleted@1",
+                "option.created",
+                "option.created@1",
+                "option.updated",
+                "option.updated@1",
+                "option.deleted",
+                "option.deleted@1"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scopes": {
+            "type": "array",
+            "contains": {
+              "enum": [
+                "documents:read",
+                "documents:write",
+                "folders:write",
+                "tags:write",
+                "fields:write",
+                "access:write",
+                "trash:delete"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "events": {
+            "type": "array",
+            "contains": {
+              "enum": [
+                "invite.created",
+                "invite.created@1",
+                "invite.renewed",
+                "invite.renewed@1",
+                "invite.cancelled",
+                "invite.cancelled@1",
+                "membership.created",
+                "membership.created@2",
+                "membership.updated",
+                "membership.updated@1",
+                "membership.deactivated",
+                "membership.deactivated@1",
+                "membership.reactivated",
+                "membership.reactivated@1",
+                "organization.created",
+                "organization.created@1",
+                "organization.updated",
+                "organization.updated@1"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scopes": {
+            "type": "array",
+            "contains": {
+              "enum": [
+                "team:read"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "@paperstack/third-party-notices",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "license": "FSL-1.1-ALv2",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/source-archive.ts",
+      "default": "./src/source-archive.ts"
+    },
+    "./main": "./src/main.ts",
+    "./metafile": "./src/metafile.ts"
+  },
+  "bin": {
+    "third-party-notices": "./src/main.ts"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "spdx-license-list": "6.12.0"
+  },
+  "devDependencies": {
+    "@paperstack/config": "workspace:*",
+    "@types/node": "^24.19.1",
+    "eslint": "10.12.0",
+    "typescript": "6.0.3",
+    "vitest": "5.0.3"
+  }
+}

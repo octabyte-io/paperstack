@@ -1,0 +1,63 @@
+# The licenses PaperStack's images may contain: `pnpm license-gate` (in the release workflow) stops a release
+# when Trivy finds any other license in the api or web image. One license per line as Trivy names it (an SPDX
+# id; Trivy splits a license expression into its ids); `#` starts a comment. A name that is no SPDX id, or that
+# Trivy spells its own way, is allowed only for the packages it was checked for: `<name>, only for <package>, ...`.
+# Adding a line is a licensing decision: say why next to it.
+
+# Permissive: the npm packages, the Alpine packages and Node.js's own npm.
+0BSD
+Apache-2.0
+Artistic-2.0 # npm, which comes with Node.js
+Beerware
+blessing # SQLite
+BlueOak-1.0.0
+BSD-2-Clause
+BSD-3-Clause
+CC0-1.0
+CFITSIO
+curl
+FTL # FreeType
+ICU
+IJG # libjpeg-turbo
+ISC
+Libpng
+libtiff
+MIT
+MIT-0
+PostgreSQL
+Python-2.0
+Zlib
+
+# Attribution only: data and fonts.
+CC-BY-3.0 # spdx-exceptions, in Node.js's npm
+CC-BY-4.0 # caniuse-lite
+OFL-1.1 # Inter
+Bitstream-Vera # DejaVu
+
+# Copyleft that PaperStack knowingly ships: separate programs (Poppler, BusyBox, apk-tools, vipsthumbnail,
+# which is GPL-3 as shipped through libimagequant) and LGPL or MPL libraries, among them sharp's libvips
+# (LGPL-3.0-or-later) in both images. Their source is offered in the source archive attached to each release.
+GPL-2.0-only
+GPL-2.0-or-later
+GPL-3.0-only
+GPL-3.0-or-later
+LGPL-2.0-only
+LGPL-2.0-or-later
+LGPL-2.1-only
+LGPL-2.1-or-later
+LGPL-3.0-only
+LGPL-3.0-or-later
+MPL-1.1
+MPL-2.0
+
+# PaperStack's own packages and official plugins.
+FSL-1.1-ALv2
+
+# Names Trivy gives that are no SPDX id, each checked by hand.
+bzip-2-1.0.6, only for libbz2 # SPDX bzip2-1.0.6
+custom, only for leptonica # Leptonica's own BSD-2-Clause-style license
+Public, only for libmd # "Public Domain", split by Trivy
+Domain, only for libmd
+Public-Domain, only for libarchive, xz-libs
+SEE LICENSE IN README.md AND LICENSE, only for dejavu-fonts-ttf # the Bitstream Vera license (DejaVu)
+X-11, only for libncursesw, libx11, ncurses-terminfo-base # SPDX X11

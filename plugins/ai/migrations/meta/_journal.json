@@ -1,0 +1,69 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1793726645967,
+      "tag": "0000_ai_runs_and_suggestions",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793750776034,
+      "tag": "0001_suggestion_versions_and_newer_words",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793753998145,
+      "tag": "0002_runs_without_words_read_as_none",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793757570678,
+      "tag": "0003_tag_suggestions",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793766792214,
+      "tag": "0004_field_value_suggestions",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793775153862,
+      "tag": "0005_runs_name_who_asked",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793777165964,
+      "tag": "0006_automatic_fills",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793778082435,
+      "tag": "0007_settings_problems_and_run_models",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1793779743394,
+      "tag": "0008_runs_of_list_actions",
+      "breakpoints": true
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.turbo/
+coverage/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env*.local
+.DS_Store
+.data/
+.browser-tests/
+apps/web/AGENTS.md
+.claude/worktrees/
+.claude/settings.local.json
+dist-worker/
+metafiles/
+THIRD-PARTY-NOTICES.txt
+paperstack-*-third-party-source.tar.gz
+ocr-languages/
+/backups/
+# The frozen built Hello is committed exactly as `paperstack build` wrote it.
+!plugins/hello/frozen/build/frozen-hello/dist/

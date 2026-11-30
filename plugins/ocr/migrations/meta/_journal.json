@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1793616706323,
+      "tag": "0000_ocr_statuses",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793623510073,
+      "tag": "0001_page_texts",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793634565052,
+      "tag": "0002_pages_listed",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793649249613,
+      "tag": "0003_page_tries",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793652909753,
+      "tag": "0004_missing_languages",
+      "breakpoints": true
+    }
+  ]
+}

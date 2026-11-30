@@ -1,0 +1,52 @@
+{
+  "name": "@octabyte-io/paperstack-api-client",
+  "version": "1.0.0-rc.1",
+  "license": "Apache-2.0",
+  "description": "Typed client for the PaperStack API, generated from its public OpenAPI document",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/octabyte-io/paperstack.git",
+    "directory": "packages/api-client"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "files": [
+    "dist",
+    "examples/*.ts"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node/index.d.ts",
+      "default": "./dist/node/index.js"
+    },
+    "./experimental": {
+      "types": "./dist/experimental/index.d.ts",
+      "default": "./dist/experimental/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint . --max-warnings 0",
+    "package:check": "publint --strict && attw --pack . --profile esm-only",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/node && tsc --noEmit -p examples",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
+    "@paperstack/config": "workspace:*",
+    "@types/node": "^24.19.1",
+    "eslint": "10.12.0",
+    "publint": "0.3.25",
+    "typescript": "6.0.3",
+    "vitest": "5.0.3"
+  }
+}

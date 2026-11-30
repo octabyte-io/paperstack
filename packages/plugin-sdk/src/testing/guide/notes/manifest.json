@@ -1,0 +1,8 @@
+{
+  "name": "notes",
+  "version": "1.0.0",
+  "displayName": "Notes",
+  "paperstack": "^1.0.0",
+  "scopes": ["documents:read"],
+  "events": ["document.created"]
+}

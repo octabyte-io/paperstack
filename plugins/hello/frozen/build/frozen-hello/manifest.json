@@ -1,0 +1,15 @@
+{
+  "name": "frozen-hello",
+  "version": "1.0.0",
+  "displayName": "Frozen Hello",
+  "description": "Hello, built once and kept as built, with a table, an event handler and a UI file.",
+  "paperstack": "^1.0.0",
+  "scopes": ["documents:read"],
+  "events": ["document.created"],
+  "calls": [{ "key": "hello", "label": "Say hello", "kind": "read" }],
+  "ui": {
+    "file": "dist/ui.js",
+    "toolbar": [{ "key": "say-hello", "label": "Say hello", "icon": "hand", "call": "hello" }],
+    "sections": [{ "key": "hello", "title": "Hello" }]
+  }
+}

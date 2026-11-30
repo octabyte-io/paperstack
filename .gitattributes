@@ -1,0 +1,4 @@
+# The golden export test compares these byte for byte: never convert their line ends.
+apps/api/src/exports/golden/** -text
+# The upgrade walk serves the starting points' stored files back and compares them byte for byte.
+apps/api/src/database/starting-points/*/files/** -text

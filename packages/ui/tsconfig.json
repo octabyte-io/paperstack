@@ -1,0 +1,7 @@
+{
+  "extends": "@paperstack/config/tsconfig/nextjs",
+  "compilerOptions": {
+    "paths": { "@paperstack/ui/*": ["./src/*"] }
+  },
+  "include": ["src", "*.config.js", "*.config.mjs", "*.config.ts"]
+}

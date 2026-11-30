@@ -1,0 +1,329 @@
+/*
+ * The API docs page's styles: the Frost look of the app (the values of the theme tokens in
+ * packages/ui's stylesheet) on our bar, and the same colours handed to Scalar through its CSS
+ * variables. Plain CSS because the api has no Tailwind build; the page is served by the api.
+ */
+
+:root {
+  color-scheme: light;
+  --frost-backdrop:
+    radial-gradient(1200px 600px at 10% -10%, #d6e4f5, transparent 60%),
+    radial-gradient(900px 600px at 100% 110%, #e4e1f3, transparent 60%), #eef2f7;
+  --frost-glass: rgb(255 255 255 / 0.7);
+  --frost-glass-line: rgb(255 255 255 / 0.65);
+  --frost-glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 8px 28px rgb(15 23 42 / 0.08);
+  --frost-blur: 40px;
+  --frost-surface: #ffffff;
+  --frost-surface-2: #f7f8fa;
+  --frost-hover: rgb(0 0 0 / 0.04);
+  --frost-selected: rgb(10 108 255 / 0.1);
+  --frost-ink: #1d1d1f;
+  --frost-ink-2: #6e6e73;
+  --frost-ink-3: #98989d;
+  --frost-line: #e5e5ea;
+  --frost-accent: #0a6cff;
+  --frost-on-accent: #ffffff;
+  --frost-success: #248a3d;
+  --frost-danger: #d70015;
+  --frost-warning: #b25000;
+  --frost-scroll: rgb(0 0 0 / 0.14);
+  --frost-scroll-hover: rgb(0 0 0 / 0.32);
+}
+
+:root.dark {
+  color-scheme: dark;
+  --frost-backdrop:
+    radial-gradient(1200px 600px at 10% -10%, #1e2a3a, transparent 60%),
+    radial-gradient(900px 600px at 100% 110%, #231f33, transparent 60%), #121417;
+  --frost-glass: rgb(28 30 34 / 0.75);
+  --frost-glass-line: rgb(255 255 255 / 0.1);
+  --frost-glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 8px 28px rgb(0 0 0 / 0.35);
+  --frost-surface: #17181b;
+  --frost-surface-2: #1d1f23;
+  --frost-hover: rgb(255 255 255 / 0.05);
+  --frost-selected: rgb(59 140 255 / 0.16);
+  --frost-ink: #f5f5f7;
+  --frost-ink-2: #a1a1a6;
+  --frost-ink-3: #7c7c82;
+  --frost-line: rgb(255 255 255 / 0.08);
+  --frost-accent: #3b8cff;
+  --frost-success: #30d158;
+  --frost-danger: #ff453a;
+  --frost-warning: #ffb340;
+  --frost-scroll: rgb(255 255 255 / 0.14);
+  --frost-scroll-hover: rgb(255 255 255 / 0.32);
+}
+
+/* Reduce transparency: a solid bar instead of glass, from the system setting. */
+@media (prefers-reduced-transparency: reduce) {
+  :root:root {
+    --frost-glass: var(--frost-surface);
+    --frost-glass-line: var(--frost-line);
+    --frost-blur: 0px;
+  }
+}
+
+/* Scalar's colours, from the Frost tokens (`html` weighs more than Scalar's own theme). */
+html .light-mode,
+html .dark-mode {
+  --scalar-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --scalar-font-code: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --scalar-background-1: var(--frost-surface);
+  --scalar-background-2: var(--frost-surface-2);
+  --scalar-background-3: var(--frost-hover);
+  --scalar-background-accent: var(--frost-selected);
+  --scalar-color-1: var(--frost-ink);
+  --scalar-color-2: var(--frost-ink-2);
+  --scalar-color-3: var(--frost-ink-3);
+  --scalar-color-accent: var(--frost-accent);
+  --scalar-border-color: var(--frost-line);
+  --scalar-color-green: var(--frost-success);
+  --scalar-color-red: var(--frost-danger);
+  --scalar-color-orange: var(--frost-warning);
+  --scalar-color-blue: var(--frost-accent);
+  --scalar-button-1: var(--frost-accent);
+  --scalar-button-1-color: var(--frost-on-accent);
+  --scalar-button-1-hover: color-mix(in srgb, var(--frost-accent) 88%, black);
+  --scalar-scrollbar-color: var(--frost-scroll);
+  --scalar-scrollbar-color-active: var(--frost-scroll-hover);
+  --scalar-sidebar-background-1: var(--frost-surface);
+  --scalar-sidebar-item-active-background: var(--frost-selected);
+  --scalar-sidebar-color-active: var(--frost-accent);
+  --scalar-radius: 8px;
+  --scalar-radius-lg: 12px;
+  --scalar-radius-xl: 16px;
+}
+
+/* Thin scrollbars, faint until the pointer is over the scroller. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--frost-scroll) transparent;
+}
+*:hover {
+  scrollbar-color: var(--frost-scroll-hover) transparent;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--frost-backdrop);
+  background-attachment: fixed;
+  color: var(--frost-ink);
+  font:
+    14px/1.5 ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The glass bar on top: logo, title, token box and theme switch. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--frost-glass-line);
+  background-color: var(--frost-glass);
+  -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(1.8);
+  backdrop-filter: blur(var(--frost-blur)) saturate(1.8);
+  box-shadow: var(--frost-glass-shadow);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.brand-tile {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--frost-accent);
+  color: var(--frost-on-accent);
+}
+
+.brand-tile svg {
+  width: 16px;
+  height: 16px;
+}
+
+.bar-title {
+  color: var(--frost-ink-2);
+  font-weight: 500;
+}
+
+.version {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--frost-selected);
+  color: var(--frost-accent);
+  font-size: 12px;
+}
+
+.token {
+  display: flex;
+  flex: 1 1 320px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.token-label {
+  color: var(--frost-ink-2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.token-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 360px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--frost-line);
+  border-radius: 8px;
+  background: var(--frost-surface);
+  color: var(--frost-ink);
+  font:
+    13px ui-monospace,
+    'SFMono-Regular',
+    Menlo,
+    monospace;
+}
+
+.token-input:focus {
+  border-color: var(--frost-accent);
+  outline: 2px solid var(--frost-selected);
+}
+
+.token-status {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.token-status[data-state='checking'] {
+  color: var(--frost-ink-3);
+}
+.token-status[data-state='ok'] {
+  color: var(--frost-success);
+}
+.token-status[data-state='refused'] {
+  color: var(--frost-danger);
+}
+
+.theme-switch {
+  display: flex;
+  margin-left: auto;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--frost-hover);
+}
+
+.theme-switch button {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--frost-ink-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.theme-switch button[aria-pressed='true'] {
+  background: var(--frost-surface);
+  color: var(--frost-ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+/* Scalar's docs on one solid card below the bar. */
+.card {
+  margin: 16px;
+  overflow: hidden;
+  border: 1px solid var(--frost-line);
+  border-radius: 16px;
+  background: var(--frost-surface);
+}
+
+/*
+ * The refusal card: floats from the right, over Scalar's request window, below its Send button
+ * and beside its raw answer.
+ */
+.refusal {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 10000;
+  width: min(340px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--frost-danger) 45%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--frost-danger) 8%, var(--frost-surface));
+  box-shadow: 0 12px 32px rgb(15 23 42 / 0.18);
+  color: var(--frost-ink);
+}
+
+.refusal[hidden] {
+  display: none;
+}
+
+.refusal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--frost-danger);
+}
+
+.refusal-close {
+  border: 0;
+  background: transparent;
+  color: var(--frost-ink-2);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.refusal-code {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--frost-danger) 14%, transparent);
+  color: var(--frost-danger);
+  font-size: 12px;
+}
+
+.refusal p {
+  margin: 8px 0 0;
+}
+
+.refusal-line,
+.refusal-raw {
+  color: var(--frost-ink-2);
+  font-size: 12px;
+}
+
+.refusal-wait {
+  font-weight: 600;
+}

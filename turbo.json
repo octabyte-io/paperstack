@@ -1,0 +1,132 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "agentGuidance": false,
+  "futureFlags": {
+    "pruneIncludesGlobalFiles": true
+  },
+  "globalPassThroughEnv": ["TMPDIR", "VITEST_MAX_WORKERS"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "metafiles/**"]
+    },
+    "package:check": {
+      "dependsOn": ["build"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "dev:worker": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^build"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "passThroughEnv": ["DOCKER_HOST", "TESTCONTAINERS_*"]
+    },
+    "@octabyte-io/paperstack-plugin-sdk#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/ui/src/**",
+        "$TURBO_ROOT$/apps/api/openapi.public.json"
+      ],
+      "outputs": ["dist/**", "metafiles/**"]
+    },
+    "@octabyte-io/paperstack-plugin-sdk#test": {
+      "dependsOn": ["^build", "build"]
+    },
+    "@octabyte-io/paperstack-plugin-sdk#lint": {
+      "dependsOn": ["^build", "build"]
+    },
+    "@octabyte-io/paperstack-plugin-sdk#typecheck": {
+      "dependsOn": ["^build", "build"]
+    },
+    "@paperstack/plugin-frame#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/ui/src/**"],
+      "outputs": ["dist/**", "metafiles/**"]
+    },
+    "@paperstack/plugin-frame#test": {
+      "dependsOn": ["^build", "build"]
+    },
+    "@paperstack/plugin-auto-tag#test": {
+      "dependsOn": ["^build", "build"]
+    },
+    "@paperstack/plugin-word-count#test": {
+      "dependsOn": ["^build", "build"]
+    },
+    "@paperstack/plugin-ocr#test": {
+      "dependsOn": ["^build", "build"]
+    },
+    "@paperstack/plugin-ai#test": {
+      "dependsOn": ["^build", "build"]
+    },
+    "@paperstack/api#test": {
+      "dependsOn": [
+        "^build",
+        "@paperstack/plugin-ai#build",
+        "@paperstack/plugin-auto-tag#build",
+        "@paperstack/plugin-hello#build",
+        "@paperstack/plugin-ocr#build",
+        "@paperstack/web#build"
+      ],
+      "passThroughEnv": ["DOCKER_HOST", "TESTCONTAINERS_*"]
+    },
+    "@paperstack/api#dev": {
+      "dependsOn": [
+        "@paperstack/plugin-ai#build",
+        "@paperstack/plugin-auto-tag#build",
+        "@paperstack/plugin-hello#build",
+        "@paperstack/plugin-ocr#build",
+        "@paperstack/plugin-word-count#build"
+      ],
+      "cache": false,
+      "persistent": true
+    },
+    "@paperstack/api#dev:worker": {
+      "dependsOn": [
+        "@paperstack/plugin-ai#build",
+        "@paperstack/plugin-auto-tag#build",
+        "@paperstack/plugin-hello#build",
+        "@paperstack/plugin-ocr#build",
+        "@paperstack/plugin-word-count#build"
+      ],
+      "cache": false,
+      "persistent": true
+    },
+    "//#format:check": {},
+    "//#jscpd": {},
+    "//#knip": {},
+    "//#links": {},
+    "//#lint": {},
+    "//#typecheck": {},
+    "//#test": {
+      "dependsOn": [
+        "@paperstack/plugin-auto-tag#build",
+        "@paperstack/plugin-hello#build",
+        "@paperstack/plugin-pdf-folder#build",
+        "@paperstack/plugin-word-count#build"
+      ],
+      "passThroughEnv": ["DOCKER_HOST"]
+    },
+    "//#api:types:check": { "dependsOn": ["@paperstack/api#build"], "cache": false },
+    "//#api-reports:check": {
+      "dependsOn": [
+        "@octabyte-io/paperstack-plugin-sdk#build",
+        "@octabyte-io/paperstack-api-client#build"
+      ],
+      "cache": false
+    },
+    "//#breaking-changes:check": { "cache": false },
+    "//#license:check": { "cache": false }
+  }
+}

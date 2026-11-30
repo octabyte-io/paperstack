@@ -1,0 +1,40 @@
+{
+  "name": "@paperstack/plugin-data",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "license": "FSL-1.1-ALv2",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./organization-database": {
+      "types": "./dist/organization-database.d.ts",
+      "default": "./dist/organization-database.js"
+    },
+    "./no-plugin-data": {
+      "types": "./dist/no-plugin-data.d.ts",
+      "default": "./dist/no-plugin-data.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@paperstack/config": "workspace:*",
+    "@types/node": "^24.19.1",
+    "@types/pg": "^8.23.1",
+    "eslint": "10.12.0",
+    "typescript": "6.0.3",
+    "vitest": "5.0.3"
+  }
+}

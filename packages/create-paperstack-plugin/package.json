@@ -1,0 +1,44 @@
+{
+  "name": "create-paperstack-plugin",
+  "version": "1.0.0-rc.1",
+  "license": "Apache-2.0",
+  "description": "Starts a PaperStack plugin project: npx create-paperstack-plugin my-plugin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/octabyte-io/paperstack.git",
+    "directory": "packages/create-paperstack-plugin"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "files": [
+    "dist",
+    "template",
+    "LICENSE-template"
+  ],
+  "bin": {
+    "create-paperstack-plugin": "./dist/main.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint . --max-warnings 0",
+    "package:check": "publint --strict",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@octabyte-io/paperstack-plugin-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@paperstack/config": "workspace:*",
+    "@types/node": "^24.19.1",
+    "eslint": "10.12.0",
+    "publint": "0.3.25",
+    "typescript": "6.0.3",
+    "vitest": "5.0.3"
+  }
+}
