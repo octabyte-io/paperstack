@@ -1,11 +1,6 @@
 import { textFile } from '@paperstack/config/test-files';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import {
-  startPluginStack,
-  type PluginStack,
-  postPlugin,
-  roomyPluginTimings,
-} from '../testing/plugin-stack.js';
+import { startPluginStack, type PluginStack, postPlugin } from '../testing/plugin-stack.js';
 import { TestPluginsFolder, testManifest } from '../testing/plugins-folder.js';
 import { RecordingLogger } from '../testing/recording-logger.js';
 import { uploadAndLookAtThumbnail } from '../testing/test-worker.js';
@@ -51,11 +46,7 @@ describe('a plugin that misbehaves harms only itself', () => {
     stack = await startPluginStack({
       folder,
       workerLogger: workerLog,
-      workerEnv: { PLUGIN_MEMORY_MB: '64' },
-      // These tests are about memory, crashes and processes, not time limits: with the short 2 seconds, a
-      // plugin process starting on a busy machine ran out of time before it could run out of memory. The
-      // hanging plugin is stopped all the same, only after 15 seconds.
-      timings: roomyPluginTimings(),
+      workerEnv: { PLUGIN_MEMORY_MB: '128' },
     });
   });
 
@@ -76,11 +67,11 @@ describe('a plugin that misbehaves harms only itself', () => {
       status: 422,
       body: {
         code: 'plugin_step_failed',
-        detail: expect.stringContaining('more than its 64 MB of memory') as unknown,
+        detail: expect.stringContaining('more than its 128 MB of memory') as unknown,
       },
     });
     expect(errorsOf('greedy')).toContainEqual(
-      expect.stringContaining('more than its 64 MB of memory'),
+      expect.stringContaining('more than its 128 MB of memory'),
     );
 
     // Hello runs fine in a process of its own with the same cap.
