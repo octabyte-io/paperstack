@@ -4,7 +4,7 @@ description: Build an approved spec's tickets onto `main`, one background agent 
 disable-model-invocation: true
 ---
 
-`/build` turns the tickets `/planning` published into commits on `main`. You orchestrate: implementer agents write the code, you land it, check it, push it and close the issues. Work goes straight to `main`: never open a pull request and never wait for a human review. CI runs only when a release is published, so the checks you run here are the only gate.
+`/build` turns the tickets `/planning` published into commits on `main`. You orchestrate: implementer agents write the code, you land it, check it, push it and close the issues. Work goes straight to `main`: never open a pull request and never wait for a human review. GitHub runs the checks only on pull requests and at release, never on a push to `main`, so the checks you run here are the only gate.
 
 GitHub reads and writes go through `gh`, or the GitHub MCP tools where the session has them.
 

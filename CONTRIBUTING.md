@@ -18,7 +18,8 @@ public issue.
 5. Run `pnpm check` and make it pass; the pre-push hook runs it too. On macOS it runs its checks in a
    Linux container, so it needs Docker Desktop running. The coding standards list what it needs on
    your computer.
-6. Open a pull request against `main` that says what the change does and why.
+6. Open a pull request against `main` that says what the change does and why. GitHub runs the same
+   checks on it (about 10 minutes); a failed one shows on the pull request.
 
 Building a plugin for your own PaperStack does not need any of this: the
 [Developer guide](docs/guide/developer/README.md) shows how.

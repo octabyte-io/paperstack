@@ -69,8 +69,24 @@ describe('pnpm check', () => {
       ]);
     });
 
-    it('all run in the release workflow, each slow part in every one of its shards', () => {
-      const { workflow } = releaseSteps();
+    it('all run on GitHub, for pull requests and the release, each slow part in every one of its shards', () => {
+      const workflow = readFileSync(
+        new URL('../.github/workflows/checks.yml', import.meta.url),
+        'utf8',
+      );
+      const { needs } = releaseSteps();
+      const release = readFileSync(
+        new URL('../.github/workflows/release.yml', import.meta.url),
+        'utf8',
+      );
+
+      expect(release).toMatch(
+        /^ {2}check:\n {4}name: Check\n {4}uses: \.\/\.github\/workflows\/checks\.yml$/m,
+      );
+      expect(needs.get('push')).toContain('check');
+      expect(workflow).toMatch(
+        /^on:\n {2}pull_request: \{\}\n {2}workflow_dispatch: \{\}\n {2}workflow_call: \{\}$/m,
+      );
       const entries = workflow.matchAll(
         /^ {10}- (?:part: (?<whole>\S+)|\{ part: (?<part>\S+), shard: (?<shard>\d+\/(?<of>\d+)) \})$/gm,
       );

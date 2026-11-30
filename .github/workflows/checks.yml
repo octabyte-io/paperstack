@@ -1,0 +1,64 @@
+# The checks of `pnpm check` on GitHub: on every pull request, by hand, and as the first jobs of the release
+# workflow, which calls this one. `pnpm check` still runs them on your own computer (and the pre-push hook before
+# each push); here they are cut into parts that run side by side, each on a runner of its own (the repo is public,
+# so GitHub-hosted runners cost nothing), and the run takes about as long as its slowest part.
+name: Checks
+
+on:
+  pull_request: {}
+  workflow_dispatch: {}
+  workflow_call: {}
+
+# A newer push to the same pull request replaces the checks still running for the older one; the release's own
+# run never shares a group.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # `pnpm check`, cut into parts (scripts/check.ts, `checkParts`): the checks that aren't tests, the tests of
+  # every package but the four slowest, and the tests of each of those four, split into shards by Vitest.
+  # Together the parts are exactly what `pnpm check` runs. Pinned, not ubuntu-latest: the OCR tests expect this
+  # Ubuntu's libvips and Tesseract, the same as scripts/check.Dockerfile. Two Vitest workers per job: with a
+  # worker per CPU the runner's 4 CPUs are so busy that timed steps and hooks run out of time.
+  check:
+    name: Check (${{ matrix.part }}${{ matrix.shard && format(' {0}', matrix.shard) || '' }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: static
+          - part: tests
+          - { part: api-tests, shard: 1/6 }
+          - { part: api-tests, shard: 2/6 }
+          - { part: api-tests, shard: 3/6 }
+          - { part: api-tests, shard: 4/6 }
+          - { part: api-tests, shard: 5/6 }
+          - { part: api-tests, shard: 6/6 }
+          - { part: web-tests, shard: 1/2 }
+          - { part: web-tests, shard: 2/2 }
+          - { part: ai-tests, shard: 1/2 }
+          - { part: ai-tests, shard: 2/2 }
+          - { part: ocr-tests, shard: 1/2 }
+          - { part: ocr-tests, shard: 2/2 }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the compatibility checks compare with the last release's tag
+          fetch-tags: true
+
+      - uses: ./.github/actions/setup
+        with:
+          test-programs: true
+
+      - name: Check
+        env:
+          VITEST_MAX_WORKERS: 2
+          PART: ${{ matrix.part }}
+          SHARD: ${{ matrix.shard }}
+        run: pnpm check --part "$PART" ${SHARD:+--shard "$SHARD"}

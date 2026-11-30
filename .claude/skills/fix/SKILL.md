@@ -61,7 +61,7 @@ Refs #<n>
 
 Leave the `Refs` line out when there is no issue. Issue numbers belong in commit messages only, never in a repo file.
 
-Land it straight on `main`, never through a pull request: `git push origin main`. The pre-push hook runs the whole `pnpm check`, the only gate (CI runs only when a release is published), so run it in the background and let it finish. Fix a real failure and push again; if `main` moved, pull with rebase and push again. Never `--no-verify`, never force-push `main`.
+Land it straight on `main`, never through a pull request: `git push origin main`. The pre-push hook runs the whole `pnpm check`, the only gate for a push to `main` (GitHub runs the checks only on pull requests and at release), so run it in the background and let it finish. Fix a real failure and push again; if `main` moved, pull with rebase and push again. Never `--no-verify`, never force-push `main`.
 
 Once the push has landed, close the issue as completed with a comment naming the commit, the cause in a sentence, and the test that now guards it, and announce it: `✅ TICKET COMPLETE: <name> (#n)`. End with the same three facts for the user.
 

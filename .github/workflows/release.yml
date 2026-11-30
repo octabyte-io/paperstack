@@ -1,5 +1,6 @@
-# Release workflow. Runs only when a GitHub Release is published (made by `pnpm release`) or by hand; never on
-# push, to keep the Actions budget. A manual run is a dry run: every check and build, but nothing is pushed.
+# Release workflow. Runs only when a GitHub Release is published (made by `pnpm release`) or by hand; a pull
+# request runs only the checks (checks.yml). A manual run is a dry run: every check and build, but nothing is
+# pushed.
 # The checks run side by side as separate jobs, each on a runner of its own (the repo is public, so GitHub-hosted
 # runners cost nothing). The push job needs every check job, so the images are pushed, and the release files and
 # npm packages published after them, only after everything passed; `fail-fast: false` lets every check finish
@@ -63,48 +64,11 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "Version $version, publish: $PUBLISH"
 
-  # `pnpm check`, cut into parts that run side by side (scripts/check.ts, `checkParts`): the checks that aren't
-  # tests, the tests of every package but the four slowest, and the tests of each of those four, split into
-  # shards by Vitest. Together the parts are exactly what `pnpm check` runs. Two Vitest workers per job: with a
-  # worker per CPU the runner's 4 CPUs are so busy that timed steps and hooks run out of time.
+  # `pnpm check`, cut into parts that run side by side (.github/workflows/checks.yml, the same jobs every pull
+  # request runs).
   check:
-    name: Check (${{ matrix.part }}${{ matrix.shard && format(' {0}', matrix.shard) || '' }})
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - part: static
-          - part: tests
-          - { part: api-tests, shard: 1/6 }
-          - { part: api-tests, shard: 2/6 }
-          - { part: api-tests, shard: 3/6 }
-          - { part: api-tests, shard: 4/6 }
-          - { part: api-tests, shard: 5/6 }
-          - { part: api-tests, shard: 6/6 }
-          - { part: web-tests, shard: 1/2 }
-          - { part: web-tests, shard: 2/2 }
-          - { part: ai-tests, shard: 1/2 }
-          - { part: ai-tests, shard: 2/2 }
-          - { part: ocr-tests, shard: 1/2 }
-          - { part: ocr-tests, shard: 2/2 }
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # the compatibility checks compare with the last release's tag
-          fetch-tags: true
-
-      - uses: ./.github/actions/setup
-        with:
-          test-programs: true
-
-      - name: Check
-        env:
-          VITEST_MAX_WORKERS: 2
-          PART: ${{ matrix.part }}
-          SHARD: ${{ matrix.shard }}
-        run: pnpm check --part "$PART" ${SHARD:+--shard "$SHARD"}
+    name: Check
+    uses: ./.github/workflows/checks.yml
 
   packages:
     name: Breaking changes, build and SDK test utilities
