@@ -25,7 +25,8 @@ npm create paperstack-plugin@latest invoice-checker
 ```
 
 This makes the folder `invoice-checker` with a working plugin in it, installs its packages and
-makes its first git commit. It asks for the "Display name", the name people see, and suggests
+makes its first git commit. If npm warns that esbuild's install script was not run ("not yet covered
+by allowScripts"), leave it: the build doesn't need it. It asks for the "Display name", the name people see, and suggests
 `Invoice Checker`; type `Invoice checker`.
 
 The starter plugin writes a log line for each new document and has a "Say hello" button. You will
@@ -167,6 +168,9 @@ Install React (the scaffold's `tsconfig.json` already sets `"jsx": "react-jsx"` 
 npm install --save-dev react @types/react
 ```
 
+If `npm run dev` is running, it says meanwhile that there is no `src/ui.tsx` to build the section
+from; that is expected, and it reloads on its own once the file exists.
+
 Then draw the section in a new file `src/ui.tsx`. `Pill` is one of PaperStack's own components,
 so the section looks like the rest of the page in light and dark mode:
 
@@ -253,7 +257,8 @@ it('leaves every other document alone', async () => {
 ```
 
 The example's file goes on with two more tests: one makes the tag `Invoice` first and checks the
-plugin uses it, and one runs the call as the section does:
+plugin uses it (not shown here; skip it or write it the same way), and one runs the call as the
+section does:
 
 <!-- copied from packages/plugin-sdk/src/testing/guide/invoice-checker/src/index.test.ts -->
 

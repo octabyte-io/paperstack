@@ -67,7 +67,7 @@ PaperStack means for your plugin.
 ## Choose a license
 
 A new plugin has no license (`"license": "UNLICENSED"` in `package.json`): nobody else may use it
-yet. Before you share it, pick a license, add a `LICENSE` file with its text and name it in
+yet. A plugin only for your own organization's PaperStack can stay `UNLICENSED`. Before you share it, pick a license, add a `LICENSE` file with its text and name it in
 `package.json`, for example `"license": "MIT"`. Any license is fine, closed source and paid
 included; the [Licensing](../licensing.md#plugins) page has the few rules that apply to plugins.
 
