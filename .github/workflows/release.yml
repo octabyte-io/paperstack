@@ -56,6 +56,14 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "Version $version, publish: $PUBLISH"
 
+      # The PDF thumbnail, file text and OCR tests run the real programs, which the runner lacks (see "Tools" in
+      # CODING_STANDARDS.md): without them `pnpm check` fails, saying what to install.
+      - name: Install Poppler, Tesseract and vips for the tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-eng \
+            tesseract-ocr-deu tesseract-ocr-fra libvips-tools
+
       - name: Clean install
         run: pnpm install --frozen-lockfile
 
