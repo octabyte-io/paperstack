@@ -11,7 +11,13 @@ interface Service {
   build?: { context: string; dockerfile: string };
   command?: string[];
   environment?: Record<string, string>;
-  volumes?: { type: string; source?: string; target: string; read_only?: boolean }[];
+  volumes?: {
+    type: string;
+    source?: string;
+    target: string;
+    read_only?: boolean;
+    bind?: { create_host_path?: boolean };
+  }[];
   depends_on?: Record<string, { condition: string }>;
   healthcheck?: { test: string[]; start_period?: string };
   ports?: { target: number; published?: string; host_ip?: string }[];
@@ -43,7 +49,13 @@ function installConfig(files: readonly string[] = ['compose.yaml']): Record<stri
     },
   );
   if (result.status !== 0) throw new Error(`docker compose config: ${result.stderr}`);
-  return (JSON.parse(result.stdout) as { services: Record<string, Service> }).services;
+  const { services } = JSON.parse(result.stdout) as { services: Record<string, Service> };
+  // Newer Compose versions write out a bind mount's default, `create_host_path: true` (make the folder when
+  // it's missing), which older ones leave out: it is dropped so both read the same.
+  for (const service of Object.values(services))
+    for (const volume of service.volumes ?? [])
+      if (volume.bind?.create_host_path === true) delete volume.bind.create_host_path;
+  return services;
 }
 
 describe('the install compose.yaml', () => {
