@@ -14,8 +14,9 @@ export default mergeConfig(
     test: {
       // Each worker loads the api's modules once for all its test files, not again for each file: about
       // a third of the run's time. The files share nothing else (each has its own database, folders and
-      // queue prefix), and none mocks a module.
-      isolate: false,
+      // queue prefix), and none mocks a module. GitHub Actions (CI=true) keeps one per file: on its 4-CPU
+      // runners, two timing-sensitive files failed in a shared worker that pass on their own.
+      isolate: process.env.CI !== 'true',
       hookTimeout: 60_000,
       testTimeout: 30_000,
       globalSetup: [
