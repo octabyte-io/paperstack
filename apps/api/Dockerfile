@@ -48,7 +48,8 @@ RUN mkdir -p /var/lib/paperstack/plugins
 WORKDIR /app
 
 # What the runtime's Alpine packages are licensed under, for the notices (ADR 0155): the license of
-# every installed package as `apk info --license` states it, and the license files their `-doc`
+# every installed package as `apk info --installed --license` states it (`--installed`: the node image
+# keeps an older package index, whose other versions would otherwise be listed too), and the license files their `-doc`
 # packages install (all pulled in by `docs`). Only this stage installs those, so the image doesn't
 # grow by the whole docs; the files are copied out to the notices. Also what the Node.js image itself
 # ships outside Alpine: Node.js (its LICENSE, which holds the licenses of what it bundles; newer
@@ -56,7 +57,7 @@ WORKDIR /app
 # the package managers beside it (npm, corepack and yarn, read as the npm packages they are).
 FROM runtime AS os-licenses
 RUN mkdir -p /os /usr/share/licenses \
- && apk info --license $(apk info | sort) > /os/packages.txt \
+ && apk info --installed --license $(apk info | sort) > /os/packages.txt \
  && apk add --no-cache docs \
  && cp -R /usr/share/licenses /os/licenses
 RUN mkdir -p /os/node/node_modules \
