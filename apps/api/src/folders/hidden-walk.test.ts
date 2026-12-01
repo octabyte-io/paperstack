@@ -59,7 +59,9 @@ describe('the hidden walk: every signed-in route, as Ali outside HR, a plugin, a
   }
 
   beforeAll(async () => {
-    harness = await startUploadHarness();
+    // The walk sends well over a thousand requests as the same people and plugin, more than a minute's
+    // flood limit on a fast computer; it checks access, not the flood limit, so the limit is off.
+    harness = await startUploadHarness({ env: { RATE_LIMIT_PER_MINUTE: '0' } });
     people = await addHrPeople(harness);
     await build();
   });
