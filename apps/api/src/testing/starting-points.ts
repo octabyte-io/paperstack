@@ -59,6 +59,15 @@ export const startingPoints: readonly StartingPoint[] = [
       ai: '0008_runs_of_list_actions',
     },
   },
+  {
+    name: 'v1.0.0',
+    core: '0071_unfinished_upgrades',
+    plugins: {
+      autoTag: '0001_file_version',
+      ocr: '0004_missing_languages',
+      ai: '0008_runs_of_list_actions',
+    },
+  },
 ];
 
 /**

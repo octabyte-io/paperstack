@@ -212,4 +212,6 @@ export const pluginStages: Record<string, PluginStage> = {
       }),
     ],
   },
+  // 1.0.0 added no table or column: its fill only records that it started, so nothing new survives.
+  'v1.0.0': {},
 };
