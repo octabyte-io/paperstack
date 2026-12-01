@@ -10,6 +10,14 @@ import type { AiProvider, AskRequest } from './ai-provider.js';
 import { fitsSchema } from './fits-schema.js';
 import { ProviderError, type ProviderProblem } from './provider-error.js';
 
+/**
+ * The most tokens an answer may use, its reasoning included. Without a cap a server may hold back
+ * credit for the model's whole output limit before answering (OpenRouter does), so a key with a
+ * small spending limit is refused as out of credit, though a real answer is a few hundred tokens.
+ * A reasoning model thinks about 2,500 tokens over a short invoice: this leaves room to spare.
+ */
+const answerTokenCap = 8000;
+
 /** Where to send, which model to ask, with which key. */
 interface Connection {
   /** The address up to `/v1`. */
@@ -154,6 +162,7 @@ export function createOpenAiCompatibleProvider(connection: Connection): AiProvid
         { role: 'system', content: instructions },
         { role: 'user', content: text },
       ],
+      max_completion_tokens: answerTokenCap,
       response_format: {
         type: 'json_schema',
         json_schema: { name: 'answer', strict: true, schema },

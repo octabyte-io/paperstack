@@ -70,10 +70,19 @@ describe('the OpenAI-compatible provider', () => {
         { role: 'system', content: 'Suggest a title and a description.' },
         { role: 'user', content: 'invoice-1042.pdf\n\nInvoice #1042 from Acme Corporation' },
       ],
+      max_completion_tokens: 8000,
       response_format: {
         type: 'json_schema',
         json_schema: { name: 'answer', strict: true, schema },
       },
+    });
+  });
+
+  it('caps the answer at 8,000 tokens, so a server holds back credit for no more than that', async () => {
+    await ask();
+
+    expect(JSON.parse(fake.received[0]?.body ?? '')).toMatchObject({
+      max_completion_tokens: 8000,
     });
   });
 
