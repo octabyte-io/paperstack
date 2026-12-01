@@ -31,21 +31,21 @@ editor shows them as you type.
 
 How to write a plugin, step by step and in full, is in PaperStack's Developer guide:
 
-- [Build your first plugin](https://github.com/octabyte-io/paperstack/blob/v1.0.0/docs/guide/developer/first-plugin.md):
+- [Build your first plugin](https://github.com/octabyte-io/paperstack/blob/v1.0.1/docs/guide/developer/first-plugin.md):
   from an empty folder to a tested, built plugin.
-- [How a plugin works](https://github.com/octabyte-io/paperstack/blob/v1.0.0/docs/guide/developer/how-a-plugin-works.md):
+- [How a plugin works](https://github.com/octabyte-io/paperstack/blob/v1.0.1/docs/guide/developer/how-a-plugin-works.md):
   the manifest, where your code runs, scopes, calls, jobs, commands, settings, secrets and plugin
   data.
-- [Events](https://github.com/octabyte-io/paperstack/blob/v1.0.0/docs/guide/developer/events.md):
+- [Events](https://github.com/octabyte-io/paperstack/blob/v1.0.1/docs/guide/developer/events.md):
   hearing events, their versions, delivery and order, and giving up.
-- [Calling the API](https://github.com/octabyte-io/paperstack/blob/v1.0.0/docs/guide/developer/calling-the-api.md)
-  and [Authentication](https://github.com/octabyte-io/paperstack/blob/v1.0.0/docs/guide/developer/authentication.md).
-- [UI extensions](https://github.com/octabyte-io/paperstack/blob/v1.0.0/docs/guide/developer/ui-extensions.md):
+- [Calling the API](https://github.com/octabyte-io/paperstack/blob/v1.0.1/docs/guide/developer/calling-the-api.md)
+  and [Authentication](https://github.com/octabyte-io/paperstack/blob/v1.0.1/docs/guide/developer/authentication.md).
+- [UI extensions](https://github.com/octabyte-io/paperstack/blob/v1.0.1/docs/guide/developer/ui-extensions.md):
   buttons, menu items, sections, tabs and the Frost components.
-- [Testing your plugin](https://github.com/octabyte-io/paperstack/blob/v1.0.0/docs/guide/developer/testing.md):
+- [Testing your plugin](https://github.com/octabyte-io/paperstack/blob/v1.0.1/docs/guide/developer/testing.md):
   the test environment and everything it can do.
-- [Publishing](https://github.com/octabyte-io/paperstack/blob/v1.0.0/docs/guide/developer/publishing.md)
-  and [New PaperStack versions](https://github.com/octabyte-io/paperstack/blob/v1.0.0/docs/guide/developer/new-paperstack-versions.md).
+- [Publishing](https://github.com/octabyte-io/paperstack/blob/v1.0.1/docs/guide/developer/publishing.md)
+  and [New PaperStack versions](https://github.com/octabyte-io/paperstack/blob/v1.0.1/docs/guide/developer/new-paperstack-versions.md).
 
 ## License
 

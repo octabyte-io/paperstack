@@ -1,6 +1,6 @@
 {
   "name": "@octabyte-io/paperstack-plugin-sdk",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "Apache-2.0",
   "description": "Build a PaperStack plugin: definePlugin, the plugin context and manifest types, the plugin data column helper, the manifest JSON Schema, plugin sections with the shared Frost components, and test helpers",
   "repository": {
