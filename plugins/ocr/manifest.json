@@ -1,10 +1,10 @@
 {
   "$schema": "./node_modules/@octabyte-io/paperstack-plugin-sdk/manifest.schema.json",
   "name": "ocr",
-  "version": "1.0.0-rc.2",
+  "version": "1.0.0",
   "displayName": "OCR",
   "description": "Reads the words in each new JPG, PNG and TIFF image and on each scanned PDF page, so search finds scans, photos and screenshots by the words in them.",
-  "paperstack": "1.0.0-rc.2",
+  "paperstack": "1.0.0",
   "scopes": ["documents:write"],
   "events": ["document.created", "version.created", "document.deleted"],
   "jobs": [

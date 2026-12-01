@@ -38,8 +38,8 @@ handles a refusal.
 
 ## More
 
-- [Calling the API](https://github.com/octabyte-io/paperstack/blob/v1.0.0-rc.2/docs/guide/developer/calling-the-api.md)
-  and [Authentication](https://github.com/octabyte-io/paperstack/blob/v1.0.0-rc.2/docs/guide/developer/authentication.md),
+- [Calling the API](https://github.com/octabyte-io/paperstack/blob/v1.0.0/docs/guide/developer/calling-the-api.md)
+  and [Authentication](https://github.com/octabyte-io/paperstack/blob/v1.0.0/docs/guide/developer/authentication.md),
   in PaperStack's Developer guide.
 - Your PaperStack's API docs, at `/api/docs` on your own PaperStack: every endpoint and event, and
   pages on paging, errors, files and rate limits.

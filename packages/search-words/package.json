@@ -1,6 +1,6 @@
 {
   "name": "@paperstack/search-words",
-  "version": "1.0.0-rc.2",
+  "version": "1.0.0",
   "private": true,
   "license": "FSL-1.1-ALv2",
   "type": "module",

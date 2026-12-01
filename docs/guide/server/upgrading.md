@@ -167,6 +167,10 @@ notes list that version's steps too. A release candidate (such as 1.0.0-rc.1) ha
   Next release goes above it. The rule is also in docs/releasing.md.
 -->
 
+### 1.0.0
+
+Nothing to do by hand.
+
 ### 0.12.0
 
 - **Before you start:** the PaperStack you have now has no `paperstack backup` yet, so back up its
