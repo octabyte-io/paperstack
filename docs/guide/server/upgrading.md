@@ -31,7 +31,9 @@ Do this in the folder that holds `compose.yaml` and `.env`, for example `/srv/pa
    lines instead (`ghcr.io/octabyte-io/paperstack-api:<version>` and
    `ghcr.io/octabyte-io/paperstack-web:<version>`). Versions before 1.0.0 have no GitHub release,
    only images: to install one (for example to try an upgrade from 0.12.0, the newest), take a newer
-   release's `compose.yaml` and end its two `image:` lines with that version.
+   release's `compose.yaml` and end its two `image:` lines with that version. Trying it next to a
+   running PaperStack? Give it its own `COMPOSE_PROJECT_NAME` and `WEB_PORT` in `.env`, as in
+   [Restore onto a new server](backups.md#restore-onto-a-new-server).
 4. **Start it**:
 
    ```sh

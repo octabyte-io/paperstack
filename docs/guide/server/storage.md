@@ -128,6 +128,7 @@ Then add these lines to `.env`. Make the three secrets with `openssl`: the acces
 `openssl rand -hex 12`; the secret key and `GARAGE_RPC_SECRET` are each `openssl rand -hex 32`.
 
 ```sh
+# Keep local for now if PaperStack already holds documents; see below.
 STORAGE_PROVIDER=s3
 STORAGE_S3_ENDPOINT=http://garage:3900
 STORAGE_S3_BUCKET=paperstack

@@ -177,7 +177,7 @@ on a USB disk, plus the `compose.yaml` and `.env` she kept apart:
    Trying this on the same machine as a running PaperStack? Every install's `compose.yaml` is named
    `paperstack`, so a second one would take over the first one's containers and volumes. Give the
    spare install a name and port of its own in its `.env`, for example `COMPOSE_PROJECT_NAME=paperstack-spare`
-   and `WEB_PORT=3001`, and open it at `http://localhost:3001`.
+   and `WEB_PORT=3001` (change the `WEB_PORT` line already there rather than add a second one), and open it at `http://localhost:3001`.
 
 3. Make the folders PaperStack writes and give them to uid 1000:
 

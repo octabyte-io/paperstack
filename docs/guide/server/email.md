@@ -10,6 +10,11 @@ up, and everything else works without it. To turn it on, put your mail server's 
 the commented email block from the release's `env.example`), then restart: `docker compose up -d`. Settings are read
 only at start, so restart after every change to `.env`.
 
+`SMTP_HOST` is looked up from inside PaperStack's containers, so `localhost` is the api itself, not
+this machine. For a mail server in another container on the same machine, attach it to
+PaperStack's network (`docker network connect paperstack_default <its container>`) and use its
+container name, with whatever port and `SMTP_SECURITY` it serves (often `none` on a test server).
+
 | Setting                | What it means                                                                                                                                 |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SMTP_HOST`            | Your mail server, such as `smtp.gmail.com`. Setting it turns email on; while it is empty, the other `SMTP_*` lines are ignored.               |
@@ -71,8 +76,8 @@ Nothing is locked: every page works the same either way.
 
 To verify:
 
-1. Set up email in **Settings › Email**. Until then, the strip's button reads **Set up email** and
-   takes you there.
+1. Set up email in **Settings › Email**. Until then, the strip offers **Send verify email**; pressing
+   it changes the strip to **Email isn't set up yet**, with **Set up email**, which takes you there.
 2. Press **Send verify email**. It's on the strip, in the avatar menu, and on your **Profile** under
    **Email address**.
 3. Open the email "Verify your email for PaperStack" and press **Verify email address**. The link
