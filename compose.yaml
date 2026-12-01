@@ -7,7 +7,7 @@ name: paperstack
 # The api's image, run by both the api and the worker (the worker is the api started another way). Both carry
 # the same build, so `docker compose up --build` from a clone builds it for them.
 x-api-image: &api-image
-  image: ghcr.io/octabyte-io/paperstack-api:1.0.0-rc.1
+  image: ghcr.io/octabyte-io/paperstack-api:1.0.0-rc.2
   build:
     context: .
     dockerfile: apps/api/Dockerfile
@@ -201,7 +201,7 @@ services:
     restart: unless-stopped
 
   web:
-    image: ghcr.io/octabyte-io/paperstack-web:1.0.0-rc.1
+    image: ghcr.io/octabyte-io/paperstack-web:1.0.0-rc.2
     build:
       context: .
       dockerfile: apps/web/Dockerfile

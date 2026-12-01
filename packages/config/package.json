@@ -1,6 +1,6 @@
 {
   "name": "@paperstack/config",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "private": true,
   "license": "FSL-1.1-ALv2",
   "type": "module",

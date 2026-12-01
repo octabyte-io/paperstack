@@ -1,6 +1,6 @@
 {
   "name": "@paperstack/plugin-ocr",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "private": true,
   "license": "FSL-1.1-ALv2",
   "description": "The official OCR plugin: reads the words in new JPG, PNG and TIFF uploads and scanned PDF pages with Tesseract, page by page, and hands them to PaperStack as plugin text, so search finds them",
