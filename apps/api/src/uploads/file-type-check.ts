@@ -16,7 +16,11 @@ const sampleSize = 64 * 1024;
  */
 const compoundFileReach = 16 * 1024 * 1024;
 
-const parser = new FileTypeParser({ customDetectors: [detectCfbf] });
+/**
+ * A parser for one file: a `FileTypeParser` keeps the file it is reading on itself, so two uploads
+ * typed at the same moment through one parser could each be given the other's type.
+ */
+const newParser = () => new FileTypeParser({ customDetectors: [detectCfbf] });
 
 /** The file name's last extension, lowercase, without the dot; none for `scan`, `.env` or `scan.`. */
 function extensionOf(fileName: string): string | undefined {
@@ -91,6 +95,7 @@ export async function checkFileType(
   if (start.whole && start.sample.length === 0) {
     throw validationFailed([{ field: 'file', message: 'Must not be empty.' }]);
   }
+  const parser = newParser();
   let signature = await parser.fromBuffer(start.sample);
   if (signature?.ext === 'cfb' && !start.whole) {
     start = await firstBytes(start.stream, compoundFileReach);
