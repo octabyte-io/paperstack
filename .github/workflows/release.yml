@@ -187,17 +187,22 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.image }}-arm64
           cache-to: type=gha,scope=${{ matrix.image }}-arm64,mode=max
 
-  # Two halves on two machines, each on a fresh stack of its own (scripts/smoke-part.ts): core runs the API,
-  # restart, other-install and S3 passes, browser the Playwright browser tests and the email pass.
+  # Four machines, each on a fresh stack of its own (scripts/smoke-part.ts): core runs the API, restart,
+  # other-install and S3 passes; the browser half's Playwright tests are cut into three shares of whole
+  # files, and the last share also runs the email pass and the @deactivate test.
   smoke:
-    name: Smoke test (${{ matrix.part }})
+    name: Smoke test (${{ matrix.name }})
     needs: [version, amd64]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        part: [core, browser]
+        include:
+          - { name: core, part: core }
+          - { name: browser 1/3, part: browser, shard: 1/3 }
+          - { name: browser 2/3, part: browser, shard: 2/3 }
+          - { name: browser 3/3, part: browser, shard: 3/3 }
     steps:
       - uses: actions/checkout@v7
 
@@ -216,7 +221,20 @@ jobs:
       # Local disk first, then an S3 pass on a Garage it pulls (compose.smoke.yaml). On the way it packs
       # the api client and runs its example from the tarball on Node, Bun and Deno (pinned images it pulls).
       - name: Smoke test
-        run: pnpm smoke --no-build --part ${{ matrix.part }}
+        env:
+          PART: ${{ matrix.part }}
+          SHARD: ${{ matrix.shard }}
+        run: pnpm smoke --no-build --part "$PART" ${SHARD:+--shard "$SHARD"}
+
+      # A failed browser test's trace and screenshot, to see what the page and the requests held.
+      - name: Keep the failed browser tests' results
+        if: failure() && matrix.part == 'browser'
+        uses: actions/upload-artifact@v5
+        with:
+          name: browser-test-results-${{ strategy.job-index }}
+          path: apps/web/.browser-tests/results
+          if-no-files-found: ignore
+          retention-days: 7
 
   # An outside developer's start with only Node and npm (ADR 0095): packs the api client, the SDK, the dev
   # package and the scaffold, fails if any names a private @paperstack package, publishes them to a private

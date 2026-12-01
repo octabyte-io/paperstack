@@ -155,9 +155,7 @@
 // Each browser run comes from its own made-up IP, so the sign-ins of the script and of the earlier
 // runs never use up the sign-in brake (30 per IP in 15 minutes) of a later one.
 // `pnpm smoke --no-build` uses images already loaded (the release workflow builds them first).
-// `--part core` or `--part browser` runs half of it (scripts/smoke-part.ts).
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
+// `--part core` or `--part browser` runs half of it, and `--shard <i>/<n>` a share of the browser half (scripts/smoke-part.ts).
 import { readFileSync } from 'node:fs';
 import { realPdf } from '@paperstack/config/test-files';
 import {
@@ -191,13 +189,13 @@ import {
   compose,
   envSettings,
   inApi,
-  rootDir,
   setupCodesInApiLog,
   storageFolder,
   waitSeconds,
 } from './smoke-compose.ts';
 import { s3Pass } from './smoke-s3.ts';
-import { otherInstallPasses, smokePart } from './smoke-part.ts';
+import { type Owner, runBrowserTests } from './smoke-browser.ts';
+import { otherInstallPasses, smokeRun } from './smoke-part.ts';
 import { metricsAreServedPrivately } from './smoke-metrics.ts';
 import { errorReportsReachTheTracker } from './smoke-error-reports.ts';
 import { imageNoticesAreServed, licensesAreServed } from './smoke-notices.ts';
@@ -240,67 +238,13 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
 /** A file put straight into the api's storage folder, to prove the folder outlives restarts. */
 const restartProbe = { path: `${storageFolder}/smoke-restart-probe`, content: 'kept' };
 
-interface Owner {
-  email: string;
-  password: string;
-  ownerName: string;
-  organizationName: string;
-}
-
-/**
- * The made-up IP (a documentation address) each browser run comes from, by its tag: web trusts
- * forwarded headers from the script's private address, so each run gets its own sign-in brake.
- */
-const browserRunIps: Record<string, string> = {
-  all: '203.0.113.80',
-  '@email': '203.0.113.81',
-  '@deactivate': '203.0.113.82',
-};
-
-/**
- * Runs the Playwright browser tests on the smoke stack, signing in as `owner`, and as `viewer` for
- * the Viewer's tests; throws when any fails. `tag` limits them to the tests with that tag (such as
- * `@email`), or leaves out the `@deactivate` one, which runs on its own last; `env` adds settings
- * (such as the Mailpit's address for the email flows). Each run comes from its own made-up IP
- * (`browserRunIps`).
- */
-async function runBrowserTests(
-  owner: Owner,
-  viewer: Viewer,
-  { tag, env = {} }: { tag?: string; env?: Record<string, string> } = {},
-): Promise<void> {
-  console.log(`\nRunning the browser tests${tag === undefined ? '' : ` (${tag})`} in Chromium`);
-  // Not spawnSync: while the tests run, web closes this script's idle keep-alive connections, and
-  // a blocked event loop would not notice, so the next fetch would go out on a closed connection.
-  const filter = tag === undefined ? ['--grep-invert', '@deactivate'] : ['--grep', tag];
-  const tests = spawn('pnpm', ['--filter', '@paperstack/web', 'test:browser', ...filter], {
-    cwd: rootDir,
-    env: {
-      ...process.env,
-      BROWSER_TESTS_URL: webUrl,
-      BROWSER_TESTS_EMAIL: owner.email,
-      BROWSER_TESTS_PASSWORD: owner.password,
-      BROWSER_TESTS_NAME: owner.ownerName,
-      BROWSER_TESTS_ORGANIZATION: owner.organizationName,
-      BROWSER_TESTS_VIEWER_EMAIL: viewer.email,
-      BROWSER_TESTS_VIEWER_PASSWORD: viewer.password,
-      BROWSER_TESTS_FORWARDED_FOR: browserRunIps[tag ?? 'all'] ?? '',
-      ...env,
-    },
-    stdio: 'inherit',
-  });
-  const [status] = (await once(tests, 'exit')) as [number | null];
-  if (status !== 0) {
-    throw new Error(`the browser tests exited with ${String(status)}`);
-  }
-  console.log('ok - the browser tests pass');
-}
-
 async function smoke(): Promise<void> {
   const noBuild = process.argv.includes('--no-build');
-  const part = smokePart(process.argv);
+  const { part, shard } = smokeRun(process.argv);
   const core = part !== 'browser';
   const browser = part !== 'core';
+  // The email pass and the `@deactivate` test run once: on the last share of the browser tests.
+  const lastShare = shard === undefined || shard.index === shard.total;
   await compose(
     'up',
     noBuild ? '--no-build' : '--build',
@@ -443,8 +387,9 @@ async function smoke(): Promise<void> {
 
   // The browser tests start from an organization with no documents, so they run before the upload below.
   // The `@email`-tagged flows among them are skipped: they only run in the email pass.
-  if (browser) await runBrowserTests(finishSetup, viewer);
+  if (browser) await runBrowserTests(finishSetup, viewer, { shard });
   if (!core) {
+    if (!lastShare) return;
     await emailPass(finishSetup, viewer);
     await runBrowserTests(finishSetup, viewer, { tag: '@deactivate' });
     return;
