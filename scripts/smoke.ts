@@ -155,7 +155,7 @@
 // Each browser run comes from its own made-up IP, so the sign-ins of the script and of the earlier
 // runs never use up the sign-in brake (30 per IP in 15 minutes) of a later one.
 // `pnpm smoke --no-build` uses images already loaded (the release workflow builds them first).
-// `--part core` or `--part browser` runs half of it, and `--shard <i>/<n>` a share of the browser half (scripts/smoke-part.ts).
+// `--part core` or `--part browser` runs half of it, and `--share <n>` a share of the browser half (scripts/smoke-part.ts).
 import { readFileSync } from 'node:fs';
 import { realPdf } from '@paperstack/config/test-files';
 import {
@@ -195,7 +195,7 @@ import {
 } from './smoke-compose.ts';
 import { s3Pass } from './smoke-s3.ts';
 import { type Owner, runBrowserTests } from './smoke-browser.ts';
-import { otherInstallPasses, smokeRun } from './smoke-part.ts';
+import { browserShareCount, otherInstallPasses, smokeRun } from './smoke-part.ts';
 import { metricsAreServedPrivately } from './smoke-metrics.ts';
 import { errorReportsReachTheTracker } from './smoke-error-reports.ts';
 import { imageNoticesAreServed, licensesAreServed } from './smoke-notices.ts';
@@ -240,11 +240,11 @@ const restartProbe = { path: `${storageFolder}/smoke-restart-probe`, content: 'k
 
 async function smoke(): Promise<void> {
   const noBuild = process.argv.includes('--no-build');
-  const { part, shard } = smokeRun(process.argv);
+  const { part, share } = smokeRun(process.argv);
   const core = part !== 'browser';
   const browser = part !== 'core';
   // The email pass and the `@deactivate` test run once: on the last share of the browser tests.
-  const lastShare = shard === undefined || shard.index === shard.total;
+  const lastShare = share === undefined || share === browserShareCount;
   await compose(
     'up',
     noBuild ? '--no-build' : '--build',
@@ -387,7 +387,7 @@ async function smoke(): Promise<void> {
 
   // The browser tests start from an organization with no documents, so they run before the upload below.
   // The `@email`-tagged flows among them are skipped: they only run in the email pass.
-  if (browser) await runBrowserTests(finishSetup, viewer, { shard });
+  if (browser) await runBrowserTests(finishSetup, viewer, { share });
   if (!core) {
     if (!lastShare) return;
     await emailPass(finishSetup, viewer);

@@ -4,7 +4,7 @@ import { once } from 'node:events';
 
 import { rootDir } from './smoke-compose.ts';
 import { type Viewer, webUrl } from './smoke-http.ts';
-import type { SmokeRun } from './smoke-part.ts';
+import { browserTestFiles, shareFiles } from './smoke-part.ts';
 
 /** The organization's owner the browser tests sign in as. */
 export interface Owner {
@@ -34,21 +34,18 @@ const browserRunIps: Record<string, string> = {
 export async function runBrowserTests(
   owner: Owner,
   viewer: Viewer,
-  {
-    tag,
-    env = {},
-    shard,
-  }: { tag?: string; env?: Record<string, string>; shard?: SmokeRun['shard'] } = {},
+  { tag, env = {}, share }: { tag?: string; env?: Record<string, string>; share?: number } = {},
 ): Promise<void> {
-  const share = shard && `${String(shard.index)}/${String(shard.total)}`;
   console.log(
-    `\nRunning the browser tests${tag === undefined ? '' : ` (${tag})`}${share ? ` (share ${share})` : ''} in Chromium`,
+    `\nRunning the browser tests${tag === undefined ? '' : ` (${tag})`}${share === undefined ? '' : ` (share ${String(share)})`} in Chromium`,
   );
   // Not spawnSync: while the tests run, web closes this script's idle keep-alive connections, and
   // a blocked event loop would not notice, so the next fetch would go out on a closed connection.
   const filter = [
     ...(tag === undefined ? ['--grep-invert', '@deactivate'] : ['--grep', tag]),
-    ...(share ? ['--shard', share] : []),
+    ...(share === undefined
+      ? []
+      : shareFiles(browserTestFiles(), share).map((file) => `browser-tests/${file}`)),
   ];
   const tests = spawn('pnpm', ['--filter', '@paperstack/web', 'test:browser', ...filter], {
     cwd: rootDir,

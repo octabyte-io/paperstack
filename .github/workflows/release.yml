@@ -189,7 +189,8 @@ jobs:
 
   # Four machines, each on a fresh stack of its own (scripts/smoke-part.ts): core runs the API, restart,
   # other-install and S3 passes; the browser half's Playwright tests are cut into three shares of whole
-  # files, and the last share also runs the email pass and the @deactivate test.
+  # files, each starting where nothing earlier is needed (browserShareStarts), and the last share also
+  # runs the email pass and the @deactivate test.
   smoke:
     name: Smoke test (${{ matrix.name }})
     needs: [version, amd64]
@@ -200,9 +201,9 @@ jobs:
       matrix:
         include:
           - { name: core, part: core }
-          - { name: browser 1/3, part: browser, shard: 1/3 }
-          - { name: browser 2/3, part: browser, shard: 2/3 }
-          - { name: browser 3/3, part: browser, shard: 3/3 }
+          - { name: browser 1, part: browser, share: 1 }
+          - { name: browser 2, part: browser, share: 2 }
+          - { name: browser 3, part: browser, share: 3 }
     steps:
       - uses: actions/checkout@v7
 
@@ -223,8 +224,8 @@ jobs:
       - name: Smoke test
         env:
           PART: ${{ matrix.part }}
-          SHARD: ${{ matrix.shard }}
-        run: pnpm smoke --no-build --part "$PART" ${SHARD:+--shard "$SHARD"}
+          SHARE: ${{ matrix.share }}
+        run: pnpm smoke --no-build --part "$PART" ${SHARE:+--share "$SHARE"}
 
       # A failed browser test's trace and screenshot, to see what the page and the requests held.
       - name: Keep the failed browser tests' results
