@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  documentPageLink,
   linkAddress,
   linkedDocumentId,
   linkedVersion,
   linksPreview,
   panelAddress,
-  panelLink,
   readAddressLink,
   showPanelAddress,
   showsPreview,
@@ -97,12 +97,12 @@ describe('showing the open panel in the address bar', () => {
 });
 
 describe('the link Copy link puts on the clipboard', () => {
-  it('is the full address of the Documents list with the panel open', () => {
-    expect(panelLink('https://docs.acme.com/', invoice)).toBe(
-      `https://docs.acme.com/?document=${invoice}`,
+  it('is the full address of the document page, whatever page it is copied from', () => {
+    expect(documentPageLink('https://docs.acme.com/', invoice)).toBe(
+      `https://docs.acme.com/documents/${invoice}`,
     );
-    expect(panelLink(`https://docs.acme.com/?document=${contract}`, invoice)).toBe(
-      `https://docs.acme.com/?document=${invoice}`,
+    expect(documentPageLink(`https://docs.acme.com/?document=${contract}`, invoice)).toBe(
+      `https://docs.acme.com/documents/${invoice}`,
     );
   });
 });

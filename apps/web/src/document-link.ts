@@ -103,11 +103,6 @@ export function documentPageLink(href: string, id: string): string {
   return new URL(documentPageAddress(id), href).href;
 }
 
-/** The full address of `href` with the details panel of document `id` open: what Copy link copies. */
-export function panelLink(href: string, id: string): string {
-  return new URL(panelAddress(href, id), href).href;
-}
-
 /** The browser's address bar, as far as the details panel's address cares. */
 interface AddressBar {
   location: { href: string };

@@ -35,7 +35,7 @@ import {
 import { usePhone } from '@/components/use-phone';
 import { copyToClipboard } from '@/clipboard';
 import { downloadAddress } from '@/document-download';
-import { documentPageAddress, panelLink } from '@/document-link';
+import { documentPageAddress, documentPageLink } from '@/document-link';
 import type { Document } from '@/document-list';
 import type { MoveToTrashOutcome } from '@/document-trash';
 import type { Place } from '@/folder-picker';
@@ -140,7 +140,7 @@ export function useRowMenu(setup: RowMenuSetup) {
     if (item === 'open') router.push(documentPageAddress(on.id));
     else if (item === 'preview') setup.openViewer(on);
     else if (item === 'copyLink')
-      void copyToClipboard(panelLink(window.location.href, on.id)).then((copied) => {
+      void copyToClipboard(documentPageLink(window.location.href, on.id)).then((copied) => {
         setNote(
           copied
             ? { text: 'Link copied', tone: 'success' }

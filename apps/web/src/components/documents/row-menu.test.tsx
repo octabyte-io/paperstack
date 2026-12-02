@@ -386,7 +386,7 @@ describe('the row menu’s actions', () => {
     expect(await screen.findByRole('dialog', { name: 'Preview of Invoice A' })).toBeTruthy();
   });
 
-  it('Copy link copies the address of the list with its panel open', async () => {
+  it('Copy link copies the address of the document page, as the panel and the page do', async () => {
     const events = showList();
     const copied: string[] = [];
     Object.defineProperty(navigator, 'clipboard', {
@@ -402,7 +402,7 @@ describe('the row menu’s actions', () => {
     await pickFromMenu(events, 'Copy link');
 
     expect(await screen.findByText('Link copied')).toBeTruthy();
-    expect(copied).toEqual(['http://localhost:3000/?document=d1']);
+    expect(copied).toEqual(['http://localhost:3000/documents/d1']);
   });
 });
 
