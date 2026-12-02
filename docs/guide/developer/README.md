@@ -6,7 +6,7 @@ API.
 ## Pick your starting point
 
 - **Write a plugin.** A plugin runs inside PaperStack: it hears **Events** (such as a document
-  being added), calls the API, and can add buttons and side-panel sections to the app. Start with
+  being added), calls the API, and can add buttons and sections on the document page to the app. Start with
   Build your first plugin: it takes you from an empty folder to a tested, built plugin.
 - **Write a script.** A script runs anywhere and calls PaperStack's API with an access token, for
   example to file every invoice from a scanner folder. Start with Calling the API, then

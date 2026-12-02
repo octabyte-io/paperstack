@@ -106,7 +106,7 @@ export class PluginCalls {
   }
 
   /**
-   * The fact lines of the manifest on `documentId`, as the document panel asks them for `person`:
+   * The fact lines of the manifest on `documentId`, as the document page asks them for `person`:
    * each line's text, or null when hidden, every call the lines name run once. Rejects with the
    * real api's `PaperStackError` when a call is refused or fails, and with an Error naming each
    * line PaperStack would show as "couldn't answer", and why, when the answer doesn't fit it.

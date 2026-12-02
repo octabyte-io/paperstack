@@ -1,5 +1,5 @@
-// What the Invoice checker's side-panel section asks: whether the document it sits on is an
-// invoice, by the same rule the event handler tags with.
+// What the Invoice checker's section on the document page asks: whether the document it sits on
+// is an invoice, by the same rule the event handler tags with.
 import type { PluginCalls } from '@octabyte-io/paperstack-plugin-sdk';
 
 import { isInvoice } from './invoice.js';

@@ -822,7 +822,7 @@
             ],
             "additionalProperties": false
           },
-          "description": "The button in the document panel’s header and the viewer’s top bar."
+          "description": "The button in the header of the document page and details panel, and the viewer’s top bar."
         },
         "actions": {
           "maxItems": 5,
@@ -911,7 +911,7 @@
             ],
             "additionalProperties": false
           },
-          "description": "The items in the document panel’s ⋯ menu."
+          "description": "The items in the ⋯ menu of the document page and details panel."
         },
         "sections": {
           "maxItems": 1,
@@ -942,7 +942,7 @@
             ],
             "additionalProperties": false
           },
-          "description": "The section in the document panel, under Tags."
+          "description": "The section on the document page’s Details tab, under Tags."
         },
         "tabs": {
           "maxItems": 1,
@@ -973,7 +973,7 @@
             ],
             "additionalProperties": false
           },
-          "description": "The tab in the document panel, after Details and Versions."
+          "description": "The tab on the document page, under More after its own tabs."
         },
         "facts": {
           "maxItems": 3,
@@ -1005,7 +1005,7 @@
             ],
             "additionalProperties": false
           },
-          "description": "The lines at the end of the document panel’s Facts card."
+          "description": "The lines at the end of the Facts card on the document page and details panel."
         },
         "listActions": {
           "maxItems": 2,

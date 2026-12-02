@@ -39,8 +39,8 @@ export interface TestPerson extends SectionPerson {
 }
 
 /**
- * Where a plugin's screen is drawn: a section in the document's details panel, a tab of
- * that panel (given the same props), or its settings section on its page under Settings →
+ * Where a plugin's screen is drawn: a section on the document page, a tab of that page
+ * (given the same props), or its settings section on its page under Settings →
  * Plugins (given no document, and running only its settings calls).
  */
 export type ScreenPoint = 'section' | 'tab' | 'settings';

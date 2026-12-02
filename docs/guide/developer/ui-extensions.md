@@ -1,9 +1,10 @@
 # UI extensions
 
-A plugin can add to PaperStack's pages at fixed places, each an **Extension point**: a button in a
-document's details panel header (also shown, labelled, in the viewer's top bar), items in the
-details panel's ⋯ menu, a section in the details panel under Tags, a tab, lines in the Facts card,
-buttons in the documents list's selection bar, items in each row's menu of the documents list, and
+A plugin can add to PaperStack's pages at fixed places, each an **Extension point**: a button in
+the header of a document's page and details panel (also shown, labelled, in the viewer's top bar),
+items in their ⋯ menu, a section on the document page under Tags, a tab on the document page, lines
+in the Facts card of the document page and the details panel, buttons in the documents list's
+selection bar, items in each row's menu of the documents list, and
 a section on the plugin's own page under Settings → Plugins. PaperStack draws the buttons, menu
 items and fact lines itself, from the manifest alone, so a plugin with only buttons ships no
 browser code. A section or a tab is the plugin's own React component, from its **plugin UI file**.
@@ -21,16 +22,16 @@ field of its own.
 
 The manifest's `ui` block lists the entries at each extension point:
 
-| Point                   | Manifest list         | At most | What it is                                                                        |
-| ----------------------- | --------------------- | ------- | --------------------------------------------------------------------------------- |
-| `document.toolbar`      | `ui.toolbar`          | 1       | An icon button in the details panel's header, labelled in the viewer's top bar    |
-| `document.actions`      | `ui.actions`          | 5       | An item in the details panel's ⋯ menu, with your plugin's name in small grey text |
-| `document.sections`     | `ui.sections`         | 1       | A section in the details panel under Tags, titled with its `title`                |
-| `document.tabs`         | `ui.tabs`             | 1       | A tab in the details panel after Details and Versions, drawn by your component    |
-| `document.facts`        | `ui.facts`            | 3       | A line at the end of the Facts card, drawn by PaperStack from one `read` call     |
-| `document.list.actions` | `ui.listActions`      | 2       | A button in the documents list's selection bar, starting one of your jobs         |
-| `document.row-menu`     | `ui.rowMenu`          | 3       | An item in the menu of each row of the documents list, under your plugin's name   |
-| `settings.sections`     | `ui.settingsSections` | 1       | A section on your plugin's page under Settings → Plugins, below its settings form |
+| Point                   | Manifest list         | At most | What it is                                                                           |
+| ----------------------- | --------------------- | ------- | ------------------------------------------------------------------------------------ |
+| `document.toolbar`      | `ui.toolbar`          | 1       | A button in the document page's and details panel's header, and the viewer's top bar |
+| `document.actions`      | `ui.actions`          | 5       | An item in the document page's and details panel's ⋯ menu, under your plugin's name  |
+| `document.sections`     | `ui.sections`         | 1       | A section on the document page's Details tab under Tags, titled with its `title`     |
+| `document.tabs`         | `ui.tabs`             | 1       | A tab on the document page under "More", after its own tabs, drawn by your component |
+| `document.facts`        | `ui.facts`            | 3       | A line at the end of the Facts card on the page and the panel, from one `read` call  |
+| `document.list.actions` | `ui.listActions`      | 2       | A button in the documents list's selection bar, starting one of your jobs            |
+| `document.row-menu`     | `ui.rowMenu`          | 3       | An item in the menu of each row of the documents list, under your plugin's name      |
+| `settings.sections`     | `ui.settingsSections` | 1       | A section on your plugin's page under Settings → Plugins, below its settings form    |
 
 ```json
 "ui": {
@@ -61,7 +62,7 @@ The manifest's `ui` block lists the entries at each extension point:
 - A settings section has a `key`, a `title` and may name the `read` settings call it gets its data
   from. It is shown to the Owner and Admins only.
 - Keys follow the job-key rules and are unique across the whole `ui` block.
-- `file` is the plugin UI file, needed as soon as there is a details-panel section, a tab or a settings
+- `file` is the plugin UI file, needed as soon as there is a document section, a tab or a settings
   section (facts, list actions and row-menu items are drawn by PaperStack); `css` is an optional
   CSS file.
   Both are paths inside the plugin's folder. A file that is missing, empty, not UTF-8, over 2 MB or
@@ -199,7 +200,7 @@ Its limits:
   clipboard, as the frame itself has no clipboard rights. Each copy counts as one of those 3
   toasts per 10 seconds, as it shows "Copied"; one over that copies nothing.
 - The frame is as tall as its content, from 40 px to 640 px (on a phone at most 60% of the
-  panel's visible height, never below 160 px); past that it scrolls inside with a thin scrollbar.
+  visible height, never below 160 px); past that it scrolls inside with a thin scrollbar.
   Make the section work from 272 px wide: wider content scrolls sideways inside its own box.
 - `person.language` (such as `de-DE`) is the page's language: write numbers and dates with it,
   such as `new Intl.NumberFormat(person.language)`.

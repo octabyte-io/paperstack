@@ -174,9 +174,10 @@ Uninstalling doesn't take the plugin out of the plugins folder; whoever runs the
 
 ## What a plugin adds to PaperStack
 
-A plugin can add buttons, ⋯ menu items, a section or a tab in a document's details panel, and lines
-in its facts. Its page's **Overview** lists them under **Adds to PaperStack**: each entry, where it
-sits and who sees it, such as "Members and up" or "Everyone". None shows on limited documents.
+A plugin can add buttons and ⋯ menu items to a document's details panel and page, a section or a
+tab on its [document page](documents.md#document-page), and lines in its facts. Its page's
+**Overview** lists them under **Adds to PaperStack**: each entry, where it sits and who sees it, such
+as "Members and up" or "Everyone". None shows on limited documents.
 
 Buttons and menu items look the same for every plugin: PaperStack draws them itself. Sections show in
 one of two ways:

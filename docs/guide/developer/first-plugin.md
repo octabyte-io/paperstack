@@ -5,7 +5,7 @@ On this page Maya builds the **Invoice checker**, a small plugin that does three
 - When a document is added, it reads the document through the API.
 - When the document's title says "invoice" (such as "Invoice March" or "ACME invoice 42"), it tags
   the document `invoice`.
-- It shows a section in the document's side panel that says "Invoice" or "Not an invoice".
+- It shows a section on the document's page that says "Invoice" or "Not an invoice".
 
 You go from an empty folder to a tested, built plugin. Every code block on this page is a copy of
 part of a real example plugin that PaperStack's own checks type-check and test, so it works as
@@ -124,9 +124,9 @@ Save, and wait for `npm run dev` to restart. Then sign in at `http://127.0.0.1:3
 file named `Invoice March.pdf`. In a moment it carries the tag `invoice`, and the terminal shows
 your log line, tagged with the plugin's name.
 
-## Add a section to the side panel
+## Add a section to the document page
 
-A section is your own React component, shown in the document's side panel under Tags. It gets
+A section is your own React component, shown on the document's page under Tags. It gets
 its data through a **plugin call**: code in your plugin that the section runs.
 
 In `manifest.json`, replace `calls` and `ui` (the "Say hello" button goes) with:
@@ -147,8 +147,8 @@ call's code:
 <!-- copied from packages/plugin-sdk/src/testing/guide/invoice-checker/src/calls.ts -->
 
 ```ts
-// What the Invoice checker's side-panel section asks: whether the document it sits on is an
-// invoice, by the same rule the event handler tags with.
+// What the Invoice checker's section on the document page asks: whether the document it sits on
+// is an invoice, by the same rule the event handler tags with.
 import type { PluginCalls } from '@octabyte-io/paperstack-plugin-sdk';
 
 import { isInvoice } from './invoice.js';
@@ -177,7 +177,7 @@ so the section looks like the rest of the page in light and dark mode:
 <!-- copied from packages/plugin-sdk/src/testing/guide/invoice-checker/src/ui.tsx -->
 
 ```tsx
-// The Invoice checker's section in the document's side panel: it runs the plugin's `invoice` call
+// The Invoice checker's section on the document page: it runs the plugin's `invoice` call
 // and says what it answered.
 import { defineUI, Pill, type SectionProps } from '@octabyte-io/paperstack-plugin-sdk/ui';
 import { useEffect, useState } from 'react';
@@ -198,7 +198,7 @@ export default defineUI({ sections: { invoice: InvoiceSection } });
 ```
 
 Save. When `npm run dev` says "UI changed: refresh your browser.", reload the page and open your
-invoice: its side panel has the "Invoice checker" section.
+invoice's page (click its title): its Details tab has the "Invoice checker" section.
 
 ## Test it
 

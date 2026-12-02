@@ -1,8 +1,8 @@
 // The manifest's `ui` block (ADR 0101, ADR 0107): the plugin's entries at each extension point of
 // the document page, the documents list and its own settings page, as a Zod schema the manifest
 // check reads it with and the published JSON Schema is made from. PaperStack draws buttons, menu
-// items and fact lines itself; only a section (a details-panel section, a tab or a settings section) is
-// plugin code, a component the plugin's UI file exports under the section's key. Who sees an entry
+// items and fact lines itself; only a section (a section or a tab on the document page, or a settings
+// section) is plugin code, a component the plugin's UI file exports under the section's key. Who sees an entry
 // always follows its call (or a list action's `needs`): an entry has no "who sees it" field.
 import { z } from 'zod';
 
@@ -133,7 +133,7 @@ export const sectionSchema = z.strictObject({
     .optional(),
 });
 
-/** A plugin section (in the details panel, a tab or a settings section): a component of the UI file. */
+/** A plugin section (on the document page, a tab there or a settings section): a component of the UI file. */
 export interface PluginSection {
   /** The name its component is exported under in the UI file. */
   key: string;
@@ -216,35 +216,36 @@ const lists = {
     many: 'toolbar buttons',
     where: 'document',
     readsOnly: false,
-    description: 'The button in the document panel’s header and the viewer’s top bar.',
+    description:
+      'The button in the header of the document page and details panel, and the viewer’s top bar.',
   },
   actions: {
     one: 'actions-menu item',
     many: 'actions-menu items',
     where: 'document',
     readsOnly: false,
-    description: 'The items in the document panel’s ⋯ menu.',
+    description: 'The items in the ⋯ menu of the document page and details panel.',
   },
   sections: {
     one: 'details-panel section',
     many: 'details-panel sections',
     where: 'document',
     readsOnly: true,
-    description: 'The section in the document panel, under Tags.',
+    description: 'The section on the document page’s Details tab, under Tags.',
   },
   tabs: {
     one: 'tab',
     many: 'tabs',
     where: 'document',
     readsOnly: true,
-    description: 'The tab in the document panel, after Details and Versions.',
+    description: 'The tab on the document page, under More after its own tabs.',
   },
   facts: {
     one: 'fact line',
     many: 'fact lines',
     where: 'document',
     readsOnly: true,
-    description: 'The lines at the end of the document panel’s Facts card.',
+    description: 'The lines at the end of the Facts card on the document page and details panel.',
   },
   listActions: {
     one: 'list action',

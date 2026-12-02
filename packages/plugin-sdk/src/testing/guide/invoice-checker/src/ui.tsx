@@ -1,4 +1,4 @@
-// The Invoice checker's section in the document's side panel: it runs the plugin's `invoice` call
+// The Invoice checker's section on the document page: it runs the plugin's `invoice` call
 // and says what it answered.
 import { defineUI, Pill, type SectionProps } from '@octabyte-io/paperstack-plugin-sdk/ui';
 import { useEffect, useState } from 'react';

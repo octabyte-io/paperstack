@@ -8,8 +8,8 @@ they can't delete anything.
 
 ## Move a document to the trash
 
-Choose **Move to trash** in the document's row menu, or press **Move to trash** at the bottom of its
-details panel, which asks first. A note **Moved to trash** offers **Undo** to bring it straight back.
+Choose **Move to trash** in the document's row menu, or in the **⋯** menu of its details panel or
+its [document page](documents.md#document-page). A note **Moved to trash** offers **Undo** to bring it straight back.
 
 You need **Can delete** on the folder. Deleting a folder also moves every document inside it to the
 trash (see [Folders](folders.md#delete-a-folder)).

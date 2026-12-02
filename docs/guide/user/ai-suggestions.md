@@ -17,8 +17,8 @@ AI needs words to work on. A text PDF gets suggestions straight away from its ow
 or a copier scan gets them once OCR has read it (see [Scanned documents and OCR](ocr.md)). Until then
 the section says **No words yet**.
 
-The suggestions show in the **AI suggestions** section of the document's details panel, beside the
-current values. Everyone who may see the document sees the section; Viewers get no buttons. AI changes
+The suggestions show in the **AI suggestions** section on the **Details** tab of the
+[document page](documents.md#document-page), beside the current values. Everyone who may see the document sees the section; Viewers get no buttons. AI changes
 a document on its own only where your organization set it to **Fill in automatically** (see
 [AI settings](#ai-settings) below).
 

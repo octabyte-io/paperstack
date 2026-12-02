@@ -12,7 +12,9 @@ by tag, type, who uploaded it, when, and your custom fields.
 The results page shows the documents found, best first. A match in the title, file name or
 description always comes before a match found only in the file's words. Matched words are bold: under
 a result found in its file, short quotes show the words around the match; otherwise a note says
-**Found in the name**. Click a result to open its details panel.
+**Found in the name**. Click a result's name to open its
+[document page](documents.md#document-page) (Ctrl-click or middle-click opens it in a new tab), or
+anywhere else on the result to open its details panel.
 
 × in the box, or Esc, clears it. On a phone, the magnifier in the top bar opens the box.
 

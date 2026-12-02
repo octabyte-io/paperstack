@@ -15,7 +15,8 @@ little while after it is uploaded. Once a document is read, search finds it by i
 
 ## The OCR status
 
-Open a document's details: its **OCR** section shows where OCR stands with the current version.
+Open a document's [page](documents.md#document-page): on its **Details** tab, the **OCR** section
+shows where OCR stands with the current version.
 
 - **Not read yet**: OCR hasn't read this version.
 - **Waiting**: it is in line to be read.

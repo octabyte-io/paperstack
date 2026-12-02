@@ -163,7 +163,7 @@ export interface TestPlugin {
    */
   startListAction(key: string, options: ListActionOptions): Promise<TestJobRun>;
   /**
-   * The plugin's fact lines on document `documentId`, as the document panel asks them for
+   * The plugin's fact lines on document `documentId`, as the document page asks them for
    * `options.as`: each line's text by its key, or null when the plugin hides it. Each call the
    * lines name runs once, as `call` runs it. Rejects with the real api's `PaperStackError` when a
    * call is refused or fails, and with an Error naming every line PaperStack would show as
