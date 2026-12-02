@@ -3,6 +3,7 @@ import { readFile, truncate, writeFile } from 'node:fs/promises';
 import { realPdf, realProgram } from '@paperstack/config/test-files';
 import { expect, type Page, test } from '@playwright/test';
 import { chooseFiles } from './choose-files';
+import { besideTitle } from './plugins';
 import { owner, signInOncePerFile } from './stack';
 
 // These run after the sign-in tests, on an organization with no documents yet, and in order:
@@ -236,7 +237,7 @@ test('the row icon saves the file under its file name, and a row click opens the
   // The icon's click never reaches the row, so no panel opens.
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
-  await row.getByRole('cell').first().click();
+  await besideTitle(row).click();
   const panel = page.getByRole('dialog', { name: `Details for ${title}` });
   await expect(panel).toBeVisible();
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText(title);
@@ -269,13 +270,13 @@ test('the details panel opens with Enter, closes with Escape and its close butto
   await page.keyboard.press('Escape');
   await expect(panels).toHaveCount(0);
 
-  await row(newer).getByRole('cell').first().click();
+  await besideTitle(row(newer)).click();
   await panelFor(newer).getByRole('button', { name: 'Close details' }).click();
   await expect(panels).toHaveCount(0);
 
-  await row(newer).getByRole('cell').first().click();
+  await besideTitle(row(newer)).click();
   await expect(panelFor(newer)).toBeVisible();
-  await row(older).getByRole('cell').first().click();
+  await besideTitle(row(older)).click();
   await expect(panelFor(older)).toBeVisible();
   await expect(panels).toHaveCount(1);
 });
@@ -298,7 +299,7 @@ test('the owner moves a fresh document to the trash from its panel, takes it bac
   const panel = page.getByRole('dialog', { name: `Details for ${title}` });
   /** Opens the row's details panel and picks Move to trash in its ⋯ menu, which moves it at once. */
   const trashFromPanel = async () => {
-    await row.getByRole('cell').first().click();
+    await besideTitle(row).click();
     await panel.getByRole('button', { name: 'More', exact: true }).click();
     await page.getByRole('menuitem', { name: 'Move to trash' }).click();
   };

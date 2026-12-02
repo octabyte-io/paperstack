@@ -72,13 +72,16 @@ test('Sara points AI at another server with a key that never comes back, gets a 
     page.getByRole('status').filter({ hasText: `${ai.displayName} settings saved` }),
   ).toBeVisible();
 
-  // After a reload, the key shows only as set, in no page and no answer.
+  // After a reload, the key shows only as set, in no page and no answer. Every answer is read in
+  // full: the reload comes once the page is quiet (it would cut the answers still coming in, whose
+  // bodies then never arrive), and stays on the Settings tab.
+  form = await openPluginSettings(page, ai);
+  await page.waitForLoadState('networkidle');
   const bodies: Promise<string>[] = [];
   page.on('response', (response) => {
     bodies.push(response.text().catch(() => ''));
   });
   await page.reload();
-  form = await openPluginSettings(page, ai);
   await expect(
     form.getByTestId('secret-field-apiKey').getByRole('button', { name: 'Replace' }),
   ).toBeVisible();

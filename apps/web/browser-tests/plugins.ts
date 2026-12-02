@@ -29,6 +29,13 @@ export const rowOf = (page: Page, title: string) =>
   page.locator('[data-document]').filter({ has: page.getByTitle(title, { exact: true }) });
 
 /**
+ * Where a click on a document's row opens its details panel: its Type cell (shown from `md` up),
+ * away from its title, a link to its document page that a long title stretches under the middle of
+ * the first cell, its tile's select box and its icon buttons.
+ */
+export const besideTitle = (row: Locator) => row.getByRole('cell').nth(1);
+
+/**
  * Opens Documents afresh and the details panel of the document titled `title`; answers it. Loaded
  * afresh: the sidebar's Documents link on `/` keeps the list as it was, without the documents
  * uploaded through the api since.
@@ -36,7 +43,7 @@ export const rowOf = (page: Page, title: string) =>
 export async function openDetails(page: Page, title: string): Promise<Locator> {
   await page.goto('/');
   const panel = page.getByRole('dialog', { name: `Details for ${title}` });
-  await clickUntil(rowOf(page, title).getByRole('cell').first(), panel);
+  await clickUntil(besideTitle(rowOf(page, title)), panel);
   return panel;
 }
 

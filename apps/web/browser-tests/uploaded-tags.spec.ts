@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { clickUntil } from './click-until';
+import { besideTitle } from './plugins';
 import { sidebarLink, signInOncePerFile } from './stack';
 
 // Runs after the upload tests (files run in name order) on their "Water bill", and before the
@@ -45,7 +46,7 @@ test('the Owner makes "Invoice", adds it and a new "Acme" in the panel, renames,
   await sidebarLink(page, 'Documents').click();
   await expect(page).toHaveURL('/');
   const row = page.locator('[data-document]').filter({ hasText: documentTitle });
-  await row.getByRole('cell').first().click();
+  await besideTitle(row).click();
   const panel = page.getByRole('dialog', { name: `Details for ${documentTitle}` });
   const tags = panel.getByRole('region', { name: 'Tags' });
   const box = tags.getByRole('combobox', { name: 'Add a tag' });
@@ -78,7 +79,7 @@ test('the Owner makes "Invoice", adds it and a new "Acme" in the panel, renames,
   await expect(chipsOf(row)).toHaveText(['Acme Corp', 'Invoice']);
 
   // One Backspace in the empty box removes the last tag; Undo puts it back.
-  await row.getByRole('cell').first().click();
+  await besideTitle(row).click();
   await box.focus();
   await box.press('Backspace');
   await expect(chipsOf(row)).toHaveText(['Acme Corp']);

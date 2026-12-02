@@ -4,6 +4,7 @@ import { tagNamed } from './api';
 import { chooseFiles } from './choose-files';
 import { clickUntil } from './click-until';
 import { lineOf } from './fields';
+import { besideTitle } from './plugins';
 import { owner, sidebarLink, signInOncePerFile } from './stack';
 
 // Runs after the upload tests (files run in name order), in a folder "Old" of its own that it
@@ -85,7 +86,7 @@ test('the Owner uploads "Invoice March" into "Old", renames and tags it, reads i
   await chooseFiles(page.getByRole('button', { name: 'Upload to Old', exact: true }), file);
   const row = page.locator('[data-document]').filter({ hasText: 'Invoice March' });
   await expect(row).toBeVisible();
-  await row.getByRole('cell').first().click();
+  await besideTitle(row).click();
   const panel = page.getByRole('dialog', { name: /^Details for / });
   await panel.getByRole('button', { name: 'Edit title' }).click();
   const titleBox = panel.getByRole('textbox', { name: 'Title' });

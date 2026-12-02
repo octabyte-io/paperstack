@@ -3,6 +3,7 @@ import { type APIRequestContext, expect, type Page, test } from '@playwright/tes
 import { answer } from './api';
 import { clickUntil } from './click-until';
 import {
+  besideTitle,
   deleteLeftovers,
   installAndTurnOn,
   openDocumentPage,
@@ -53,7 +54,7 @@ async function uploadPdf(api: APIRequestContext, title: string): Promise<void> {
 async function openDetails(page: Page, title: string) {
   await page.goto('/');
   const panel = page.getByRole('dialog', { name: /^Details for / });
-  await clickUntil(rowOf(page, title).getByRole('cell').first(), panel);
+  await clickUntil(besideTitle(rowOf(page, title)), panel);
   return panel;
 }
 

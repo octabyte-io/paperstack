@@ -4,6 +4,7 @@ import { chooseFiles } from './choose-files';
 import { clickUntil } from './click-until';
 import { openNewTopFolder } from './folders';
 import { joinedMembers, stampedTeammate } from './join';
+import { besideTitle } from './plugins';
 import { signInOncePerFile } from './stack';
 
 // Runs after the audit log and bulk tagging flows and before the limited folder and Viewer flows
@@ -163,7 +164,7 @@ async function onFinance(
   // The panel then stays open: the list reads its rows again while thumbnails are being made, so a
   // row opened later could already carry the level the Owner gives next.
   const herPanel = detailsPanel(saraPage);
-  await clickUntil(documentRow(saraPage, title).getByRole('cell').first(), herPanel);
+  await clickUntil(besideTitle(documentRow(saraPage, title)), herPanel);
   const herMenu = saraPage.getByRole('menu');
   await clickUntil(herPanel.getByRole('button', { name: 'More', exact: true }), herMenu);
   await expect(herMenu.getByRole('menuitem', { name: 'Download' })).toBeVisible();

@@ -2,6 +2,7 @@ import { realPdf } from '@paperstack/config/test-files';
 import { expect, type Page, test } from '@playwright/test';
 import { chooseFiles } from './choose-files';
 import { clickUntil } from './click-until';
+import { besideTitle } from './plugins';
 import { signInOncePerFile } from './stack';
 
 // Runs after the upload tests (files run in name order) and before the Viewer tests, which find
@@ -66,7 +67,7 @@ test('the Owner makes "Invoices" and "2026" inside it, uploads into "2026", move
   await expect(page.getByText('1 document · uploads land in 2026')).toBeVisible();
 
   // To the top from the details panel's Folder field, then back with Undo.
-  await row.getByRole('cell').first().click();
+  await besideTitle(row).click();
   const panel = page.getByRole('dialog', { name: 'Details for Gas bill' });
   const folderField = panel.getByRole('region', { name: 'Folder' });
   // The › between the trail's steps is hidden from screen readers.

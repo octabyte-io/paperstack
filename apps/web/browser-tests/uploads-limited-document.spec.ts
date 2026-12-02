@@ -5,6 +5,7 @@ import { deleteTopFolder, openNewTopFolder } from './folders';
 import { pickTab } from './frames';
 import { joinedMembers, stampedTeammate } from './join';
 import { searchFor } from './search';
+import { besideTitle } from './plugins';
 import { signInOncePerFile } from './stack';
 
 // Runs after the other upload tests and before the Viewer's (files run in name order). The Owner
@@ -52,6 +53,9 @@ test('the Owner limits "Salary agreement" in Contracts to Sara: Ali loses it eve
   const lease = `Office lease ${run}`;
   await upload(page, 'Contracts', salary);
   await upload(page, 'Contracts', lease);
+  // The upload panel closes by itself on Documents; on the document page it would stay, over the
+  // Access tab's buttons.
+  await expect(page.getByRole('region', { name: 'Uploads' })).toHaveCount(0, { timeout: 10_000 });
   const documentId = (await documentRow(page, salary).getAttribute('data-document')) ?? '';
 
   // Ali sees both.
@@ -115,7 +119,7 @@ test('the Owner limits "Salary agreement" in Contracts to Sara: Ali loses it eve
   for (const { theirs } of joined) await theirs.close();
 
   // The Owner moves it to the trash and deletes Contracts, so later flows don't meet them.
-  await documentRow(page, salary).getByRole('cell').first().click();
+  await besideTitle(documentRow(page, salary)).click();
   const atTop = page.getByRole('dialog', { name: `Details for ${salary}` });
   await atTop.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Move to trash' }).click();

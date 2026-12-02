@@ -194,14 +194,17 @@ test('Sara renames Auto-tag’s PDF tag to Scans and switches tagging off, then 
   });
   await expect(checkRow).toContainText('Enabled');
 
-  // After a reload, the key shows only as set by her today, in no page and no answer.
+  // After a reload of its Settings tab, the key shows only as set by her today, in no page and
+  // no answer. Every answer is read in full: the reload comes once the page is quiet (it would cut
+  // the answers still coming in, whose bodies then never arrive), and nothing leaves it after.
+  ({ form } = await openSettings(page, settingsCheck));
+  await page.waitForLoadState('networkidle');
   const bodies: Promise<string>[] = [];
   const keep = (response: Response) => {
     bodies.push(response.text().catch(() => ''));
   };
   page.on('response', keep);
   await page.reload();
-  ({ form } = await openSettings(page, settingsCheck));
   const set = form.getByTestId('secret-field-apiKey');
   await expect(set).toContainText(`Set ${today()} by ${owner.name}`);
   await expect(set.getByRole('button', { name: 'Replace' })).toBeVisible();

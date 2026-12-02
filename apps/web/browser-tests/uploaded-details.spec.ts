@@ -2,6 +2,7 @@ import { realPdf } from '@paperstack/config/test-files';
 import { expect, test } from '@playwright/test';
 import { chooseFiles } from './choose-files';
 import { clickUntil } from './click-until';
+import { besideTitle } from './plugins';
 import { owner, signInOncePerFile } from './stack';
 
 // Runs after the upload tests (files run in name order), on its own freshly uploaded file, so the
@@ -20,7 +21,7 @@ test('the Owner edits the title in place in the details panel, then renames the 
   const rows = page.locator('[data-document]');
   const order = await rows.evaluateAll((all) => all.map((each) => each.dataset['document']));
 
-  await row.getByRole('cell').first().click();
+  await besideTitle(row).click();
   const panel = page.getByRole('dialog', { name: /^Details for / });
   await panel.getByRole('button', { name: 'Edit title' }).click();
   const titleBox = panel.getByRole('textbox', { name: 'Title' });

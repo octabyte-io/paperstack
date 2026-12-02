@@ -3,6 +3,7 @@
 // uploaded and clicks the plugin's "Say hello" toolbar button, which shows its answer as a toast.
 import { expect, test } from '@playwright/test';
 import { clickUntil } from './click-until';
+import { besideTitle } from './plugins';
 
 function setting(name: string): string {
   const value = process.env[name];
@@ -22,7 +23,7 @@ test('the Dev Owner clicks the scaffolded plugin’s "Say hello" and sees its to
 
   const row = page.locator('[data-document]').filter({ hasText: title });
   const panel = page.getByRole('dialog', { name: `Details for ${title}` });
-  await clickUntil(row.getByRole('cell').first(), panel);
+  await clickUntil(besideTitle(row), panel);
   await panel.getByRole('button', { name: 'Say hello' }).click();
   await expect(
     page.getByRole('status').filter({ hasText: setting('SCAFFOLD_CHECK_TOAST') }),

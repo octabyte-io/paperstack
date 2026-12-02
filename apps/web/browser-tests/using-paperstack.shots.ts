@@ -6,6 +6,7 @@ import { chooseFiles } from './choose-files';
 import { clickUntil } from './click-until';
 import { holdUploads, openFolder, photograph } from './guide-shots';
 import { pictured, sharedFolder } from './guide-sample-data';
+import { besideTitle } from './plugins';
 
 test('Getting started: the main window', async ({ page }) => {
   await photograph(page, { page: 'getting-started', name: 'main-window' }, async () => {
@@ -44,7 +45,7 @@ test('Documents: the details panel', async ({ page }) => {
       .locator('[data-document]')
       .filter({ has: page.getByTitle(pictured.title, { exact: true }) });
     const panel = page.getByRole('dialog', { name: `Details for ${pictured.title}` });
-    await clickUntil(row.getByRole('cell').first(), panel);
+    await clickUntil(besideTitle(row), panel);
     // The quick look, drawn in full: its first page and Open details.
     await expect(panel.getByRole('link', { name: 'Open details' })).toBeVisible();
   });

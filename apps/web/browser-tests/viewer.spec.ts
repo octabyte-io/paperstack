@@ -3,7 +3,7 @@ import { clickUntil } from './click-until';
 import { pickTab } from './frames';
 import { lineOf } from './fields';
 import { resultIds, searchFor } from './search';
-import { openDocumentPage } from './plugins';
+import { besideTitle, openDocumentPage } from './plugins';
 import { owner, signInOncePerFile, viewer } from './stack';
 
 // Runs after the upload tests (files run in name order), so the Viewer sees the owner's documents,
@@ -96,12 +96,7 @@ test('a Viewer sees the folder tree and opens "Receipts", an empty folder, with 
 test('a Viewer opens a document\'s details panel and finds no edit controls and no "Move to trash"', async ({
   page,
 }) => {
-  await page
-    .locator('[data-document]')
-    .filter({ hasText: 'Smoke survey' })
-    .getByRole('cell')
-    .first()
-    .click();
+  await besideTitle(page.locator('[data-document]').filter({ hasText: 'Smoke survey' })).click();
   const panel = page.getByRole('dialog', { name: 'Details for Smoke survey' });
 
   await expect(panel.getByRole('link', { name: 'Download Smoke survey' })).toBeVisible();
@@ -239,7 +234,7 @@ test('a Viewer sees the tags the Owner put on "Water bill" in its row and panel,
   // The row's chips carry their names as hover text.
   await expect(row.locator('span[title]:visible')).toHaveText(['Acme Corp', 'Invoice']);
 
-  await row.getByRole('cell').first().click();
+  await besideTitle(row).click();
   const tags = page.getByRole('dialog', { name: 'Details for Water bill' }).getByRole('region', {
     name: 'Tags',
   });
@@ -290,12 +285,7 @@ test("a Viewer filters the list by a row's tag and the filter field, and picks d
 test('a Viewer sees the fields the Owner filled on "Water bill", read-only with no "+ Add", calendar (with or without a time box), pencil, option menu, yes/no switch, user box, × or "Me", and no Fields in Settings', async ({
   page,
 }) => {
-  await page
-    .locator('[data-document]')
-    .filter({ hasText: 'Water bill' })
-    .getByRole('cell')
-    .first()
-    .click();
+  await besideTitle(page.locator('[data-document]').filter({ hasText: 'Water bill' })).click();
   const card = page.getByRole('dialog', { name: 'Details for Water bill' }).getByRole('region', {
     name: 'Fields',
   });

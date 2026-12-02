@@ -2,7 +2,7 @@ import { realPdf } from '@paperstack/config/test-files';
 import { expect, type Page, test } from '@playwright/test';
 import { chooseFiles } from './choose-files';
 import { pickTab } from './frames';
-import { openDocumentPage } from './plugins';
+import { besideTitle, openDocumentPage } from './plugins';
 import { signInOncePerFile } from './stack';
 
 // Runs after the upload tests (files run in name order), each on its own freshly uploaded files:
@@ -104,7 +104,7 @@ test('a file whose document is in the trash says so, and its link goes to the Tr
   await pick(page, [contract]);
   const row = rowsOf(page, 'Old contract');
   await expect(row).toHaveCount(1);
-  await row.getByRole('cell').first().click();
+  await besideTitle(row).click();
   const details = page.getByRole('dialog', { name: 'Details for Old contract' });
   await details.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Move to trash' }).click();
