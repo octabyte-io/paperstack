@@ -40,3 +40,7 @@ A tab and a settings section are drawn by the plugin. For a plugin that isn't of
 - **One shared frame per plugin, moved between places**: a tab and a settings section live on different screens, so it would buy nothing.
 - **A tab frame sized by `resize` within 40 to 640 px**: empty space under a short tab, or a box cut off inside a tall panel, and two scrollbars.
 - **Keeping a tab's frame alive, hidden, while another tab shows**: memory spent on a screen no one sees, and unlike native tabs.
+
+## Amendment: tabs draw on the document page, and a settings section on the plugin page
+
+A plugin's tab now shows among the document page's tabs, not in the details panel, and its settings section on the plugin page's Settings tab, under the generated form, not in the plugin's floating panel (see "A document's and a plugin's full details live on their own page, and the details panel is a quick look"). So where this record says "details panel" for a tab's frame, read the document page's tab area, and where it says the plugin's floating panel for a settings section's frame, read the plugin page. Fact lines are asked for each time the document page or the details panel shows a document, and show in both. A plugin stuck in a loop can still be turned off from its row menu in the plugins list, since its settings section's frame loads only on the plugin page's Settings tab.

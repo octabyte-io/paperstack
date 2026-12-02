@@ -28,3 +28,7 @@ A change call from the section writes the usual `plugin.call_run` entry with the
 - **One Save for the form and the section**: it would need all or nothing across PaperStack's form and the plugin's own code, which the section can't promise.
 - **Passing unsaved form values to the section for a live preview**: it would wire two separate parts of the page together and risk handing out secrets. It can be added later without breaking anything.
 - **A call with an optional document id and no `where`**: a Member could reach settings-page code by leaving the id out, and every call would have to handle both cases.
+
+## Amendment: the settings section sits on the plugin page's Settings tab
+
+"The plugin's page under Settings → Plugins" is now the plugin page at `/settings/plugins/<name>`, and the section sits on its Settings tab below the generated settings form (see "A document's and a plugin's full details live on their own page, and the details panel is a quick look"). A tab, fact line, row-menu item or document page entry may name only document calls. Everything else above is unchanged.

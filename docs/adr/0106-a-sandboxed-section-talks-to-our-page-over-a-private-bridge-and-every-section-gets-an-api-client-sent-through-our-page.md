@@ -32,3 +32,7 @@ Below the panel's own phone breakpoint, the details panel is a full-height sheet
 - **`api` for sandboxed sections only**: native and sandboxed sections would differ, and Word count, which has no plugin call, would only work sandboxed.
 - **Sending messages to the frame window without a private port**: every message would need the origin and sender checks again, and a frame that has no address of its own can only be sent to with `'*'`.
 - **Letting the frame go to other pages, open links or download**: nothing needs these yet, and each one is another way out to guard.
+
+## Amendment: sections draw on the document page
+
+Plugin sections now draw on the document page's Details tab, not in the details panel (see "A document's and a plugin's full details live on their own page, and the details panel is a quick look"). The page has no panel of its own, so "On a phone" applies to the page instead: below the phone breakpoint a sandboxed section's top height is the smaller of 640 px and 60% of the page's visible height, never below 160 px, and a swipe past a frame's end carries on to the page. Everything else above is unchanged.
