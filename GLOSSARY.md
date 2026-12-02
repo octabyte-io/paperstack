@@ -144,18 +144,6 @@ _Avoid_: Account, my settings, preferences
 A file someone keeps in PaperStack, known by its title. It always has at least one version. A document in the trash is out of use until restored.
 _Avoid_: File, item, record
 
-**Details panel**:
-The quick look that floats in from the right when someone clicks a document's row (or a plugin's row under Settings › Plugins): the few facts most visits need, quick changes such as tags, and an Open details button. Everything else lives on the document page or the plugin page.
-_Avoid_: Sidebar, drawer, inspector, info pane
-
-**Document page**:
-A document's own page, at its own address: the file on one side and every detail in tabs on the other (details, access, versions, activity and the plugins' tabs). Clicking a document's title opens it.
-_Avoid_: Document view, detail view, full details
-
-**Plugin page**:
-A plugin's own page under Settings › Plugins: who it is, its next step (install, turn on or turn off), and its overview, settings, commands and jobs, scopes and events in tabs. Clicking a plugin's name opens it.
-_Avoid_: Plugin details, plugin view, app page
-
 **Title**:
 The name people see for a document in the list and its details. It starts as the file name without its extension, can be changed, and is never empty. Changing it never changes the file name.
 _Avoid_: Name, label, subject
@@ -252,6 +240,14 @@ _Avoid_: Pick, picked, checked
 The menu of things to do with one document on the documents list, opened by right-clicking its row, its ⋯ button or the keyboard menu key; it always acts on that one document, never on the selection.
 _Avoid_: Context menu, right-click menu, kebab menu
 
+**Document page**:
+A document's own page, at `/documents/<id>`: its current file on the left and tabs on the right for Details (its description, folder, tags, plugin sections, fields and facts), Access, Versions, Activity (its audit entries, only for someone who may read the audit log) and the plugins' tabs. A document's title in the list or the results opens it, as does Open details in its details panel, and Copy link copies its address.
+_Avoid_: Document view, full view, full details, detail view, document screen
+
+**Details panel**:
+The floating panel that opens from the right when someone clicks a document's or a plugin's row anywhere but its name: a quick look with the few facts people check most and Open details, which opens the document page or the plugin page for everything else. A document's shows its first page, folder, tags, only the fields filled in, a short facts card and the plugin facts; a plugin's shows its state, what it needs, whether its settings are done, its last job run and its next step (Install, Turn on or Turn off).
+_Avoid_: Side panel, sidebar, drawer, inspector, info pane, preview
+
 **Field**:
 A named blank the organization defines once (for example "Invoice Number") so people can fill it in on documents; every document has every field, empty until someone fills it. Each field has one type, such as text or number, and an order set by the organization. No two fields in an organization share a name, ignoring upper and lower case. Renaming a field keeps every value; deleting it removes its values from every document for good, but never touches the documents.
 _Avoid_: Custom field, metadata, property, attribute
@@ -297,7 +293,7 @@ Who an audit entry says did it: a user, a plugin (through its plugin token), Sys
 _Avoid_: Actor, user, author
 
 **Activity**:
-What an audit entry says happened, such as "renamed a document" or "changed a role".
+What an audit entry says happened, such as "renamed a document" or "changed a role". A document page's Activity tab lists the audit entries about that document.
 _Avoid_: Action, event, operation, type
 
 **Event**:
@@ -323,6 +319,10 @@ _Avoid_: Trusted plugin, verified plugin, first-party plugin, core plugin
 **Built-in plugins place**:
 The second, read-only plugins place inside PaperStack's own image, holding the official plugins that are PaperStack features, such as OCR, read at start-up beside the plugins folder. A plugin there is only available, never installed by itself, and always carries PaperStack's version; a folder of the same name in the plugins folder can't replace it and is listed as "Can't be read". Running from the repo, there is no such place: OCR is read from the repo's plugins folder like the rest.
 _Avoid_: Bundled plugins folder, system plugins, core plugins folder
+
+**Plugin page**:
+A plugin's own page under Settings › Plugins, at `/settings/plugins/<name>`, for the Owner and Admins: its tabs Overview, Settings, Commands & jobs, and Scopes & events, where they set up and look after it. Its name in the plugins list opens it, as does Open details in its details panel.
+_Avoid_: Plugin settings page, plugin details, plugin screen, plugin view, app page
 
 **OCR status**:
 Where the OCR plugin stands with a document's current version: not read yet, waiting, reading, done, failed or skipped, with a reason from a fixed short list for failed and skipped. Done with no words found is still done, not failed. Earlier versions' status is never shown.

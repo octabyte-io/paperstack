@@ -115,14 +115,14 @@ export function DocumentActivity({ id }: { id: string }) {
       </Link>
       {page === null ? (
         <p className="mt-6 flex justify-center text-ink-3">
-          <LoaderCircle aria-label="Loading the activity" className="size-5 animate-spin" />
+          <LoaderCircle aria-label="Loading the audit entries" className="size-5 animate-spin" />
         </p>
       ) : typeof page === 'object' ? (
         <Entries id={id} firstPage={page} />
       ) : (
         <div className="mt-6 flex flex-col items-center gap-2">
           <p role="alert" className="text-sm text-danger">
-            The activity could not be loaded.{page === undefined ? '' : ` ${page}`}
+            The audit entries could not be loaded.{page === undefined ? '' : ` ${page}`}
           </p>
           <Button
             onClick={() => {

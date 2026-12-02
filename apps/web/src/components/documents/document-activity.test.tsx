@@ -180,4 +180,18 @@ describe("the document page's Activity tab", () => {
     expect(await screen.findByText('Nothing in the audit log for this document yet')).toBeDefined();
     expect(screen.queryByRole('list', { name: 'Audit entries' })).toBeNull();
   });
+
+  it('says the audit entries could not be loaded when the audit log does not answer', async () => {
+    pageApi.extra = (request) =>
+      new URL(request.url).pathname === '/api/v1/audit-entries'
+        ? Promise.resolve(new Response(null, { status: 500 }))
+        : undefined;
+    const events = showPage({ may: auditViewer });
+
+    await events.click(screen.getByRole('tab', { name: 'Activity' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'The audit entries could not be loaded.',
+    );
+  });
 });
