@@ -226,7 +226,8 @@ describe('the Documents page at / for a signed-in person', () => {
       ),
     ];
     const links = rows.map(([row, id]) => {
-      const link = /<a[^>]*>/.exec(row)?.[0] ?? '';
+      // The row's download link, not its first: the title before it links to the document page.
+      const link = /<a(?=[^>]*href="[^"]*\/download")[^>]*>/.exec(row)?.[0] ?? '';
       const attribute = (name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(link)?.[1];
       return {
         id,

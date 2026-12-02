@@ -3,6 +3,7 @@
 import { FloatingPanel } from '@paperstack/ui/components/floating-panel';
 import { type ReactNode, useState } from 'react';
 import { ShowMore } from '@/components/show-more';
+import { type MorePages } from '@/components/use-paged-list';
 
 /**
  * Which token of `tokens` has its details open in the floating panel: `open` opens one, `close`
@@ -52,17 +53,7 @@ export function TokenPanel({
 }
 
 /** "Show more" under a token list while it has more pages (`paged` as `usePagedList` gives it). */
-export function MoreTokens({
-  paged,
-}: {
-  paged: {
-    list: { nextCursor: string | null };
-    loading: boolean;
-    moreFailed: boolean;
-    whyMoreFailed: string | undefined;
-    showMore: () => void;
-  };
-}) {
+export function MoreTokens({ paged }: { paged: MorePages }) {
   if (paged.list.nextCursor === null) return null;
   return (
     <ShowMore

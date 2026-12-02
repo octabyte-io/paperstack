@@ -7,8 +7,8 @@ import { useEffect, useState } from 'react';
 import { type AuditEntry, type AuditEntryPage, entrySentence, viaText } from '@/audit-entry';
 import { auditFilterAddress } from '@/audit-log-filter';
 import { DoerAvatar } from '@/components/audit/doer-avatar';
+import { ShowOlderEntries } from '@/components/audit/show-older-entries';
 import { EmptyNote } from '@/components/empty-note';
-import { ShowMore } from '@/components/show-more';
 import { TeamMoment as When } from '@/components/team/membership-facts';
 import { usePagedList } from '@/components/use-paged-list';
 import { rateLimitedText } from '@/form-problem';
@@ -51,9 +51,8 @@ function Entry({ entry }: { entry: AuditEntry }) {
 
 /** The entries from `firstPage` on, with "Show older entries" while there are more. */
 function Entries({ id, firstPage }: { id: string; firstPage: AuditEntryPage }) {
-  const { list, loading, moreFailed, whyMoreFailed, showMore } = usePagedList(firstPage, (cursor) =>
-    loadEntries(id, cursor),
-  );
+  const paged = usePagedList(firstPage, (cursor) => loadEntries(id, cursor));
+  const { list } = paged;
   if (list.items.length === 0) {
     return (
       <EmptyNote icon={ShieldCheck} title="Nothing in the audit log for this document yet">
@@ -68,15 +67,7 @@ function Entries({ id, firstPage }: { id: string; firstPage: AuditEntryPage }) {
           <Entry key={entry.id} entry={entry} />
         ))}
       </ul>
-      {list.nextCursor !== null && (
-        <ShowMore
-          label="Show older entries"
-          loading={loading}
-          failed={moreFailed}
-          failedText={whyMoreFailed ?? 'Older entries could not be loaded. Try again.'}
-          onClick={showMore}
-        />
-      )}
+      <ShowOlderEntries paged={paged} />
     </>
   );
 }

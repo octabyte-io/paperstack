@@ -3,6 +3,15 @@
 import { useState } from 'react';
 import { type Page, withNextPage } from '@/all-pages';
 
+/** What a list's "Show more" foot needs from `usePagedList`. */
+export interface MorePages {
+  list: { nextCursor: string | null };
+  loading: boolean;
+  moreFailed: boolean;
+  whyMoreFailed: string | undefined;
+  showMore: () => void;
+}
+
 /**
  * A list shown a page at a time, starting from `firstPage`: `showMore` asks `loadPageAfter` for
  * the page after the last one shown and appends it (`undefined` means it couldn't, which sets

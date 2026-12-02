@@ -24,9 +24,9 @@ import { AuditEntryDetails } from '@/components/audit/audit-entry-details';
 import { AuditFilterBar } from '@/components/audit/audit-filter-bar';
 import { AuditFold } from '@/components/audit/audit-fold';
 import { AuditRow, AuditTableHead, type EntryOpening } from '@/components/audit/audit-row';
+import { ShowOlderEntries } from '@/components/audit/show-older-entries';
 import { EmptyNote } from '@/components/empty-note';
 import { LearnMore } from '@/components/learn-more';
-import { ShowMore } from '@/components/show-more';
 import { usePagedList } from '@/components/use-paged-list';
 import { rateLimitedText } from '@/form-problem';
 import { learnMore } from '@/learn-more';
@@ -114,9 +114,8 @@ function AuditEntries({
   opening: EntryOpening;
   onClear: () => void;
 }) {
-  const { list, loading, moreFailed, whyMoreFailed, showMore } = usePagedList(firstPage, (cursor) =>
-    loadPageAfter(filter, cursor),
-  );
+  const paged = usePagedList(firstPage, (cursor) => loadPageAfter(filter, cursor));
+  const { list } = paged;
   const [folds, setFolds] = useState<ReadonlySet<string>>(new Set());
   const toggle = (id: string) => {
     setFolds((open) => {
@@ -171,15 +170,7 @@ function AuditEntries({
           </Fragment>
         ))}
       </div>
-      {list.nextCursor !== null && (
-        <ShowMore
-          label="Show older entries"
-          loading={loading}
-          failed={moreFailed}
-          failedText={whyMoreFailed ?? 'Older entries could not be loaded. Try again.'}
-          onClick={showMore}
-        />
-      )}
+      <ShowOlderEntries paged={paged} />
     </>
   );
 }
