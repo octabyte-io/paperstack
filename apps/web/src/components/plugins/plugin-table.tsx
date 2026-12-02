@@ -4,9 +4,7 @@ import { FloatingPanel } from '@paperstack/ui/components/floating-panel';
 import { cn } from '@paperstack/ui/lib/cn';
 import { useState } from 'react';
 import { type Plugin, waitingOnPlugins } from '@/plugin-list';
-import type { PluginSettings } from '@/plugin-settings';
 import type { PluginStep } from '@/plugin-steps';
-import type { PersonLooking } from '@/signed-in';
 import { PluginDetails } from './plugin-details';
 import { WaitingOnPluginsStrip } from './plugin-notes';
 import { PluginRow, pluginColumns } from './plugin-row';
@@ -49,32 +47,25 @@ export interface OpenedFor {
 /**
  * Settings → Plugins' table: every readable plugin, by name, under the "Waiting on another plugin"
  * strip when a plugin is held off for one it needs; each ⋯ menu offering the steps its
- * state allows (`onStep`). Clicking a row (or Details in its ⋯ menu) opens its details in the
- * floating panel from the right; the panel keeps its last plugin while it slides away. Each new
- * `opening` opens that plugin's details, its `needed` settings marked on its form. A save of a
- * plugin's settings form is passed on to `onSettingsSaved`. Each plugin's settings section is drawn
- * for `person`.
+ * state allows (`onStep`). Each plugin's name links to its page; clicking elsewhere on its row
+ * (or Details in its ⋯ menu) opens its quick look in the floating panel from the right, whose
+ * next-step button is handed to `onStep` too; the panel keeps its last plugin while it slides away.
+ * Each new `opening` opens that plugin's quick look, its `needed` settings named there.
  */
 export function PluginTable({
   plugins,
   mayRunCommands,
   opening,
   onStep,
-  onSettingsSaved,
-  person,
 }: {
   plugins: Plugin[];
   opening?: OpenedFor | undefined;
   /** Whether the viewer may run plugins' commands (the Owner and Admins). */
   mayRunCommands: boolean;
-  /** A step picked in a plugin's ⋯ menu. */
+  /** A step picked in a plugin's ⋯ menu or on its next-step button. */
   onStep: (plugin: Plugin, step: PluginStep) => void;
-  /** A save of plugin `plugin`'s settings, with the api's answer. */
-  onSettingsSaved?: (plugin: Plugin, saved: PluginSettings) => void;
-  /** The person looking. */
-  person?: PersonLooking | undefined;
 }) {
-  // An `opening` given from the start (a link to a plugin's Jobs) opens its details at once.
+  // An `opening` given from the start (`?plugin=<name>`) opens its quick look at once.
   const [openName, setOpenName] = useState(opening?.name);
   const [panelOpen, setPanelOpen] = useState(opening !== undefined);
   const [needed, setNeeded] = useState<string[]>(opening?.needed ?? []);
@@ -125,16 +116,12 @@ export function PluginTable({
             plugin={opened}
             plugins={plugins}
             mayRunCommands={mayRunCommands}
-            person={person}
             needed={needed}
             onOpen={(name) => {
               setOpenName(name);
               setNeeded([]);
             }}
             onStep={onStep}
-            onSettingsSaved={(saved) => {
-              onSettingsSaved?.(opened, saved);
-            }}
           />
         )}
       </FloatingPanel>

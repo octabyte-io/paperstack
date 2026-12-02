@@ -6,12 +6,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { paths } from '@/lib/api/schema.gen';
 import type { PluginEventRunDay, PluginJobRun } from '@/plugin-commands';
 import type { Plugin } from '@/plugin-list';
-import { PluginDetails } from './plugin-details';
+import { PluginPageOn } from '@/testing/plugin-page-on';
 
 /** The calls the fake api got, and its answers: each address's list, the last one kept. */
 const api = vi.hoisted(() => ({
   calls: [] as string[],
   answers: new Map<string, { status: number; body: unknown }[]>(),
+}));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: () => undefined, refresh: () => undefined, replace: () => undefined }),
 }));
 
 vi.mock('@/lib/api/client', () => ({
@@ -175,7 +179,7 @@ describe('the Jobs section of a plugin’s page', () => {
         ],
       }),
     );
-    render(<PluginDetails plugin={chores} mayRunCommands />);
+    render(<PluginPageOn tab="jobs" plugin={chores} mayRunCommands />);
 
     expect(await screen.findByText('308 of 500 done · 4 failed')).toBeDefined();
     expect(within(jobs()).getByText('Waiting to start')).toBeDefined();
@@ -193,7 +197,7 @@ describe('the Jobs section of a plugin’s page', () => {
     });
     answer(listRuns, runs({ liveRuns: [runOf()] }));
     answer(stopLive, stopped);
-    render(<PluginDetails plugin={chores} mayRunCommands />);
+    render(<PluginPageOn tab="jobs" plugin={chores} mayRunCommands />);
 
     await userEvent.click(await within(jobs()).findByRole('button', { name: 'Stop' }));
     const dialog = screen.getByRole('alertdialog', { name: 'Stop this run of Sort?' });
@@ -227,7 +231,7 @@ describe('the Jobs section of a plugin’s page', () => {
         },
       },
     ]);
-    render(<PluginDetails plugin={chores} mayRunCommands />);
+    render(<PluginPageOn tab="jobs" plugin={chores} mayRunCommands />);
 
     await userEvent.click(await within(jobs()).findByRole('button', { name: 'Stop' }));
     await userEvent.click(screen.getByRole('button', { name: 'Stop run' }));
@@ -276,7 +280,7 @@ describe('the Jobs section of a plugin’s page', () => {
         ],
       }),
     );
-    render(<PluginDetails plugin={chores} mayRunCommands />);
+    render(<PluginPageOn tab="jobs" plugin={chores} mayRunCommands />);
 
     const table = await within(jobs()).findByRole('table', { name: 'Past runs' });
     const rows = within(table).getAllByRole('row').slice(1);
@@ -309,7 +313,7 @@ describe('the Jobs section of a plugin’s page', () => {
         ],
       }),
     );
-    render(<PluginDetails plugin={chores} mayRunCommands />);
+    render(<PluginPageOn tab="jobs" plugin={chores} mayRunCommands />);
 
     const table = await within(jobs()).findByRole('table', { name: 'Past runs' });
     const rows = () =>
@@ -343,7 +347,7 @@ describe('the Jobs section of a plugin’s page', () => {
   });
 
   it('says so when the plugin has no runs yet', async () => {
-    render(<PluginDetails plugin={chores} mayRunCommands />);
+    render(<PluginPageOn tab="jobs" plugin={chores} mayRunCommands />);
 
     expect(await within(jobs()).findByText('No job runs yet.')).toBeDefined();
   });
@@ -358,7 +362,7 @@ describe('the Jobs section of a plugin’s page', () => {
         ],
       }),
     );
-    render(<PluginDetails plugin={chores} mayRunCommands />);
+    render(<PluginPageOn tab="jobs" plugin={chores} mayRunCommands />);
 
     expect(await screen.findByText('308 of 500 done · 4 failed')).toBeDefined();
     expect(await screen.findByText('500 of 500 done', {}, { timeout: 5000 })).toBeDefined();
@@ -366,7 +370,7 @@ describe('the Jobs section of a plugin’s page', () => {
   });
 
   it('is hidden from a Member or Viewer', () => {
-    render(<PluginDetails plugin={chores} mayRunCommands={false} />);
+    render(<PluginPageOn tab="jobs" plugin={chores} mayRunCommands={false} />);
 
     expect(screen.queryByRole('region', { name: 'Jobs' })).toBeNull();
     expect(api.calls).not.toContain(listRuns);

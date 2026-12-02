@@ -3,11 +3,13 @@
 import { ListRow } from '@paperstack/ui/components/list-row';
 import { Pill } from '@paperstack/ui/components/pill';
 import { cn } from '@paperstack/ui/lib/cn';
+import Link from 'next/link';
 import {
   missingSettings,
   needsSettings,
   officialBadge,
   type Plugin,
+  pluginPageAddress,
   scopeCountLabel,
   scopeSentences,
   statePill,
@@ -45,7 +47,8 @@ function ScopeCount({ scopes }: { scopes: Plugin['scopes'] }) {
  * what it needs and what needs it), version, state pill (under a "Needs
  * settings" one, the settings to fill in), scope count
  * with the strong ones marked, and its ⋯ menu of the steps its state allows; on a phone the version and scopes sit under the
- * name. Clicking the row, or Enter on it, opens its details.
+ * name. Its name links to its page; clicking elsewhere on the row, or Enter on it, opens its quick
+ * look.
  */
 export function PluginRow({
   plugin,
@@ -76,9 +79,17 @@ export function PluginRow({
     >
       <span role="cell" className="min-w-0">
         <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate font-medium" title={plugin.displayName}>
+          <Link
+            href={pluginPageAddress(plugin.name)}
+            title={plugin.displayName}
+            className="truncate rounded-sm font-medium underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent/50"
+            onClick={(event) => {
+              // The name opens its page (Ctrl/Cmd-click a new tab), never the panel too.
+              event.stopPropagation();
+            }}
+          >
             {plugin.displayName}
-          </span>
+          </Link>
           {badge && (
             <span className="shrink-0">
               <Pill tone={badge.tone}>{badge.label}</Pill>

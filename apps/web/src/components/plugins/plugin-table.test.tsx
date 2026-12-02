@@ -137,33 +137,17 @@ describe("a plugin's details on Settings → Plugins", () => {
     const details = panel();
     expect(details.getAttribute('aria-label')).toBe('Details for Too New');
     expect(details.textContent).toContain('Tags new documents.');
-    expect(within(details).getByText('Version').nextSibling?.textContent).toBe('2.0.0');
-    expect(within(details).getByText('Fits PaperStack').nextSibling?.textContent).toBe('^1.2.0');
+    expect(within(details).getByText('Version 2.0.0')).toBeDefined();
     expect(within(details).getByText('Doesn’t fit')).toBeDefined();
     expect(
       within(within(details).getByRole('region', { name: 'Problems' })).getByText(
         'It needs PaperStack ^1.2.0, and this is 0.9.0.',
       ),
     ).toBeDefined();
-    const scopes = within(details).getByRole('region', { name: 'Scopes asked for' });
-    expect(
-      within(scopes)
-        .getAllByRole('listitem')
-        .map((item) => item.textContent),
-    ).toEqual([
-      'See and download documentsdocuments:read',
-      'Delete documents in the trash for goodtrash:deleteStrong',
-    ]);
-    const events = within(details).getByRole('region', { name: 'Events it hears' });
-    expect(
-      within(events)
-        .getAllByRole('listitem')
-        .map((item) => item.textContent),
-    ).toEqual(['document.created', 'version.created']);
     expect(rowOf('Too New').className).toContain('bg-selected');
   });
 
-  it('switch to another plugin, say when it hears no events, and close', async () => {
+  it('switch to another plugin, and close', async () => {
     const user = userEvent.setup();
     render(<PluginTable mayRunCommands plugins={[hello, tooNew]} onStep={vi.fn()} />);
 
@@ -171,8 +155,6 @@ describe("a plugin's details on Settings → Plugins", () => {
     await user.click(rowOf('Hello'));
 
     expect(panel().getAttribute('aria-label')).toBe('Details for Hello');
-    const events = within(panel()).getByRole('region', { name: 'Events it hears' });
-    expect(events.textContent).toBe('Events it hearsNone');
     expect(within(panel()).queryByRole('region', { name: 'Problems' })).toBeNull();
 
     await user.click(within(panel()).getByRole('button', { name: 'Close details' }));

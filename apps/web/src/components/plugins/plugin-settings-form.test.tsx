@@ -5,7 +5,7 @@ import createClient from 'openapi-fetch';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { components, paths } from '@/lib/api/schema.gen';
 import type { Plugin } from '@/plugin-list';
-import { PluginDetails } from './plugin-details';
+import { PluginPageOn } from '@/testing/plugin-page-on';
 import { PluginSettingsForm } from './plugin-settings-form';
 
 type PluginSettings = components['schemas']['PluginSettings'];
@@ -14,6 +14,10 @@ type PluginSettings = components['schemas']['PluginSettings'];
 const api = vi.hoisted(() => ({
   calls: [] as { call: string; body: unknown }[],
   answers: new Map<string, { status: number; body: unknown }>(),
+}));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: () => undefined, refresh: () => undefined, replace: () => undefined }),
 }));
 
 vi.mock('@/lib/api/client', () => ({
@@ -473,7 +477,7 @@ describe('a pick-several setting on the form', () => {
   );
 });
 
-describe('a plugin’s details', () => {
+describe('a plugin’s page', () => {
   const plugin: Plugin = {
     name: 'settings-check',
     displayName: 'Settings check',
@@ -497,7 +501,8 @@ describe('a plugin’s details', () => {
 
   it('hold the settings form once the plugin is installed', async () => {
     render(
-      <PluginDetails
+      <PluginPageOn
+        tab="settings"
         mayRunCommands
         plugin={{
           ...plugin,
@@ -527,7 +532,7 @@ describe('a plugin’s details', () => {
   });
 
   it('have no settings part before it is installed', () => {
-    render(<PluginDetails mayRunCommands plugin={plugin} />);
+    render(<PluginPageOn tab="settings" mayRunCommands plugin={plugin} />);
 
     expect(screen.queryByRole('region', { name: 'Settings' })).toBeNull();
     expect(api.calls).toEqual([]);

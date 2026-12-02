@@ -3,7 +3,7 @@
 import { type OverflowTab, OverflowTabs } from '@paperstack/ui/components/overflow-tabs';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { type Plugin, type PluginList, pluginPageAddress } from '@/plugin-list';
+import { type Plugin, type PluginList, type PluginPageTab, pluginPageAddress } from '@/plugin-list';
 import { withSavedSettings } from '@/plugin-settings';
 import { withPlugin } from '@/plugin-steps';
 import type { PersonLooking } from '@/signed-in';
@@ -22,13 +22,13 @@ import { ReadyToRun } from './ready-to-run';
 import { usePluginSteps } from './use-plugin-steps';
 
 /** The tabs of a plugin's page. */
-type PluginTab = 'overview' | 'settings' | 'work' | 'scopes';
+type PluginTab = 'overview' | PluginPageTab;
 
 /** The tabs `plugin`'s page shows: Settings once installed, Commands & jobs to `mayRunCommands`. */
 const tabsOf = (plugin: Plugin, mayRunCommands: boolean): OverflowTab<PluginTab>[] => [
   { value: 'overview', label: 'Overview' },
   ...(plugin.installed === null ? [] : [{ value: 'settings' as const, label: 'Settings' }]),
-  ...(mayRunCommands ? [{ value: 'work' as const, label: 'Commands & jobs' }] : []),
+  ...(mayRunCommands ? [{ value: 'jobs' as const, label: 'Commands & jobs' }] : []),
   { value: 'scopes', label: 'Scopes & events' },
 ];
 
@@ -64,25 +64,32 @@ function Overview({
  * installed: its settings form and settings section, drawn for `person`), Commands & jobs (for
  * one who may run commands, `mayRunCommands`) and Scopes & events. Every step runs the same pop-ups
  * as on the plugins list, and shows at once. Turning on refused for empty required settings opens
- * the Settings tab with them marked; a plugin a pop-up or a fact names opens its own page. A name
- * no plugin has (any more) shows the not-found state.
+ * the Settings tab with them marked; a plugin a pop-up or a fact names opens its own page. It opens
+ * on `tab` when given and shown (else Overview), with the `needed` settings marked on its form. A
+ * name no plugin has (any more) shows the not-found state.
  */
 export function PluginPage({
   list: loaded,
   name,
   mayRunCommands,
   person,
+  tab: opened = 'overview',
+  needed: openedNeeds = [],
 }: {
   list: PluginList;
   name: string;
   mayRunCommands: boolean;
   person?: PersonLooking | undefined;
+  /** The tab to open on, as its address names it. */
+  tab?: PluginTab | undefined;
+  /** The settings to mark on its form as needed, as its address names them. */
+  needed?: readonly string[] | undefined;
 }) {
   const router = useRouter();
   const [list, setList] = useState(loaded);
-  const [tab, setTab] = useState<PluginTab>('overview');
+  const [tab, setTab] = useState<PluginTab>(opened);
   // The settings to mark on the form, with a count that redraws it for each ask.
-  const [needed, setNeeded] = useState({ keys: [] as string[], count: 0 });
+  const [needed, setNeeded] = useState({ keys: openedNeeds, count: 0 });
   const openPlugin = (other: string) => {
     if (other === name) setTab('overview');
     else router.push(pluginPageAddress(other));
@@ -139,7 +146,7 @@ export function PluginPage({
             />
           </DetailsPart>
         )}
-        {shown?.value === 'work' && (
+        {shown?.value === 'jobs' && (
           <PluginWork
             key={plugin.name}
             plugin={plugin}

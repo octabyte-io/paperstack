@@ -6,12 +6,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { paths } from '@/lib/api/schema.gen';
 import type { PluginJobRun } from '@/plugin-commands';
 import type { Plugin } from '@/plugin-list';
-import { PluginDetails } from './plugin-details';
+import { PluginPageOn } from '@/testing/plugin-page-on';
 
 /** The calls the fake api got, and its answers: each address's list, the last one kept. */
 const api = vi.hoisted(() => ({
   calls: [] as string[],
   answers: new Map<string, { status: number; body: unknown }[]>(),
+}));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: () => undefined, refresh: () => undefined, replace: () => undefined }),
 }));
 
 vi.mock('@/lib/api/client', () => ({
@@ -116,7 +120,7 @@ describe('the Commands section of a plugin’s page', () => {
         runOf('forget', { state: 'finished_with_failures', failedCount: 1 }),
       ],
     });
-    render(<PluginDetails plugin={chores} mayRunCommands />);
+    render(<PluginPageOn tab="jobs" plugin={chores} mayRunCommands />);
 
     expect(screen.getByRole('region', { name: 'Commands' })).toBeDefined();
     expect(screen.getByText('Tidies every document once.')).toBeDefined();
@@ -136,7 +140,7 @@ describe('the Commands section of a plugin’s page', () => {
         }),
       ],
     });
-    render(<PluginDetails plugin={chores} mayRunCommands />);
+    render(<PluginPageOn tab="jobs" plugin={chores} mayRunCommands />);
 
     expect(await screen.findByText('Running… 312 of 500')).toBeDefined();
     expect(isDisabled('Tidy up')).toBe(true);
@@ -153,7 +157,7 @@ describe('the Commands section of a plugin’s page', () => {
         }),
       ],
     });
-    render(<PluginDetails plugin={chores} mayRunCommands />);
+    render(<PluginPageOn tab="jobs" plugin={chores} mayRunCommands />);
 
     expect(await screen.findByText('Last run: 6 failed, 2 hours ago')).toBeDefined();
   });
@@ -163,7 +167,7 @@ describe('the Commands section of a plugin’s page', () => {
     answer(runForget, waiting);
     // Read again once the click's run is live.
     answer(listRuns, { commandRuns: [] }, { commandRuns: [waiting] });
-    render(<PluginDetails plugin={chores} mayRunCommands />);
+    render(<PluginPageOn tab="jobs" plugin={chores} mayRunCommands />);
 
     await userEvent.click(button('Forget'));
 
@@ -178,7 +182,7 @@ describe('the Commands section of a plugin’s page', () => {
     answer(runTidy, waiting);
     // Read again once the click's run is live.
     answer(listRuns, { commandRuns: [] }, { commandRuns: [waiting] });
-    render(<PluginDetails plugin={chores} mayRunCommands />);
+    render(<PluginPageOn tab="jobs" plugin={chores} mayRunCommands />);
 
     await userEvent.click(button('Tidy up'));
     expect(screen.getByRole('alertdialog', { name: 'Tidy every document now?' })).toBeDefined();
@@ -206,7 +210,7 @@ describe('the Commands section of a plugin’s page', () => {
         },
       },
     ]);
-    render(<PluginDetails plugin={chores} mayRunCommands />);
+    render(<PluginPageOn tab="jobs" plugin={chores} mayRunCommands />);
 
     await userEvent.click(button('Forget'));
 
@@ -219,7 +223,7 @@ describe('the Commands section of a plugin’s page', () => {
       { commandRuns: [runOf('forget', { state: 'running', endedAt: null, ...notListedYet })] },
       { commandRuns: [runOf('forget', { endedAt: new Date().toISOString() })] },
     );
-    render(<PluginDetails plugin={chores} mayRunCommands />);
+    render(<PluginPageOn tab="jobs" plugin={chores} mayRunCommands />);
 
     expect(await screen.findByText('Running…')).toBeDefined();
     const ended = await screen.findByText('Last run: finished, just now', {}, { timeout: 5000 });
@@ -228,7 +232,7 @@ describe('the Commands section of a plugin’s page', () => {
   });
 
   it('greys every command out with “Turn the plugin on to use this.” while the plugin is off', async () => {
-    render(<PluginDetails plugin={{ ...chores, state: 'installed' }} mayRunCommands />);
+    render(<PluginPageOn tab="jobs" plugin={{ ...chores, state: 'installed' }} mayRunCommands />);
 
     expect(await screen.findAllByText('Turn the plugin on to use this.')).toHaveLength(2);
     expect(isDisabled('Tidy up')).toBe(true);
@@ -236,7 +240,7 @@ describe('the Commands section of a plugin’s page', () => {
   });
 
   it('is hidden from a Member or Viewer', () => {
-    render(<PluginDetails plugin={chores} mayRunCommands={false} />);
+    render(<PluginPageOn tab="jobs" plugin={chores} mayRunCommands={false} />);
 
     expect(screen.queryByRole('region', { name: 'Commands' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Forget' })).toBeNull();

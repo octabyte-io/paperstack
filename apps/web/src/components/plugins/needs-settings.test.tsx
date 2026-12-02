@@ -5,11 +5,16 @@ import createClient from 'openapi-fetch';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { paths } from '@/lib/api/schema.gen';
 import type { Plugin, PluginList } from '@/plugin-list';
+import { PluginPage } from './plugin-page';
 import { PluginsSettings } from './plugins-settings';
 
 /** What the fake api answers to each method and address. */
 const api = vi.hoisted(() => ({
   answers: new Map<string, { status: number; body?: unknown }>(),
+}));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: () => undefined, refresh: () => undefined, replace: () => undefined }),
 }));
 
 vi.mock('@/lib/api/client', () => ({
@@ -152,7 +157,7 @@ describe('a plugin with a required setting empty, on Settings → Plugins', () =
     ).toEqual(['Fill in Signature first', 'Fill in API key first']);
   });
 
-  it('opens the settings form with the empty fields marked when turning on is refused for them', async () => {
+  it('opens its quick look, linking to its settings with the empty fields named, when turning on is refused for them', async () => {
     api.answers.set('POST /api/v1/plugins/settings-check/enable', {
       status: 409,
       body: {
@@ -174,16 +179,40 @@ describe('a plugin with a required setting empty, on Settings → Plugins', () =
     const dialog = within(await turnOn(user));
     await user.click(dialog.getByRole('button', { name: 'Approve and turn on' }));
 
-    const panel = await screen.findByRole('dialog', { name: 'Details for Settings check' });
-    const form = within(panel);
-    expect(await form.findByText('Fill in API key to turn Settings check on.')).toBeDefined();
-    expect(within(form.getByTestId('needed-apiKey')).getByText('API key')).toBeDefined();
-    expect(form.queryByTestId('needed-signature')).toBeNull();
+    const panel = within(await screen.findByRole('dialog', { name: 'Details for Settings check' }));
+    expect(panel.getByText('Settings').nextSibling?.textContent).toBe('Not complete · Fill in');
+    expect(panel.getByRole('link', { name: 'Fill in' }).getAttribute('href')).toBe(
+      '/settings/plugins/settings-check?tab=settings&needs=apiKey',
+    );
     expect(screen.queryByRole('dialog', { name: 'Turn on Settings check?' })).toBeNull();
   });
 
-  /** Opens the plugin's details, types an API key and saves it, the api answering `missingRequired`. */
-  async function saveApiKey(user: ReturnType<typeof userEvent.setup>, missingRequired: string[]) {
+  it('marks the empty fields on the settings form its page opens on, from that link', async () => {
+    api.answers.set('GET /api/v1/plugins/settings-check/settings', {
+      status: 200,
+      body: settingsAnswer,
+    });
+    render(
+      <PluginPage
+        mayRunCommands
+        list={listOf([settingsCheck(false, [])])}
+        name="settings-check"
+        tab="settings"
+        needed={['apiKey']}
+      />,
+    );
+
+    const form = within(screen.getByRole('tabpanel', { name: 'Settings' }));
+    expect(await form.findByText('Fill in API key to turn Settings check on.')).toBeDefined();
+    expect(within(form.getByTestId('needed-apiKey')).getByText('API key')).toBeDefined();
+    expect(form.queryByTestId('needed-signature')).toBeNull();
+  });
+
+  /**
+   * Opens `plugin`'s page on its Settings tab, types an API key and saves it, the api answering
+   * `missingRequired`.
+   */
+  async function saveApiKey(plugin: Plugin, missingRequired: string[]) {
     api.answers.set('GET /api/v1/plugins/settings-check/settings', {
       status: 200,
       body: settingsAnswer,
@@ -197,31 +226,30 @@ describe('a plugin with a required setting empty, on Settings → Plugins', () =
         ),
       },
     });
-    await user.click(rowOf('Settings check'));
-    const panel = within(await screen.findByRole('dialog', { name: 'Details for Settings check' }));
-    await user.type(await panel.findByLabelText('API key'), 'sk-live-1234');
-    await user.click(panel.getByRole('button', { name: 'Save changes' }));
+    const user = userEvent.setup();
+    render(
+      <PluginPage mayRunCommands list={listOf([plugin])} name="settings-check" tab="settings" />,
+    );
+    const tab = within(screen.getByRole('tabpanel', { name: 'Settings' }));
+    await user.type(await tab.findByLabelText('API key'), 'sk-live-1234');
+    await user.click(tab.getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByText('Settings check settings saved')).toBeDefined();
+    return user;
   }
 
   it('shows a plugin that is on as Enabled again once its empty fields are saved, without a reload', async () => {
-    const user = show([settingsCheck(true, [apiKey])]);
+    await saveApiKey(settingsCheck(true, [apiKey]), []);
 
-    await saveApiKey(user, []);
-
-    const row = within(rowOf('Settings check'));
-    expect(row.getByText('Enabled')).toBeDefined();
-    expect(row.queryByText('Needs settings')).toBeNull();
-    expect(row.queryByText('API key')).toBeNull();
+    const header = within(screen.getByRole('banner', { name: 'Settings check' }));
+    expect(header.getByText('Enabled')).toBeDefined();
+    expect(header.queryByText('Needs settings')).toBeNull();
   });
 
   it('lists only what is still empty beside the turn-on button after a save', async () => {
-    const user = show([settingsCheck(false, [signature, apiKey])]);
+    const user = await saveApiKey(settingsCheck(false, [signature, apiKey]), ['signature']);
+    await user.click(screen.getByRole('button', { name: 'Turn on' }));
 
-    await saveApiKey(user, ['signature']);
-    await user.click(screen.getByRole('button', { name: 'Close details' }));
-
-    const dialog = within(await turnOn(user));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Turn on Settings check?' }));
     const checklist = dialog.getByRole('list', { name: 'Before turning it on' });
     expect(
       within(checklist)

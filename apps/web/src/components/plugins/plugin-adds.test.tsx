@@ -4,11 +4,15 @@ import createClient from 'openapi-fetch';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { paths } from '@/lib/api/schema.gen';
 import type { Plugin } from '@/plugin-list';
-import { PluginDetails } from './plugin-details';
+import { PluginPageOn } from '@/testing/plugin-page-on';
 
 // The plugin's page in Settings → Plugins lists what it "Adds to PaperStack" (ADR 0101, ADR 0111):
 // each entry at all eight points, where it sits and who sees it (role and level on the document),
 // read from its manifest, whether it is on or off.
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: () => undefined, refresh: () => undefined, replace: () => undefined }),
+}));
 
 vi.mock('@/lib/api/client', () => ({
   createApiClient: () =>
@@ -143,7 +147,7 @@ const words = [
 
 describe('the "Adds to PaperStack" list on a plugin’s page', () => {
   it('lists each entry at all eight points with where it sits and who sees it, worked out from its call or needs', () => {
-    render(<PluginDetails plugin={greeter} mayRunCommands={false} />);
+    render(<PluginPageOn plugin={greeter} mayRunCommands={false} />);
 
     const region = addsList();
     expect(region).not.toBeNull();
@@ -161,7 +165,7 @@ describe('the "Adds to PaperStack" list on a plugin’s page', () => {
   });
 
   it('says it is never shown on limited documents', () => {
-    render(<PluginDetails plugin={greeter} mayRunCommands={false} />);
+    render(<PluginPageOn plugin={greeter} mayRunCommands={false} />);
 
     expect(
       within(addsList() ?? document.body).getByText('Not shown on limited documents'),
@@ -174,13 +178,13 @@ describe('the "Adds to PaperStack" list on a plugin’s page', () => {
       state: 'enabled',
       installed: greeter.installed && { ...greeter.installed, enabled: true },
     };
-    render(<PluginDetails plugin={on} mayRunCommands={false} />);
+    render(<PluginPageOn plugin={on} mayRunCommands={false} />);
 
     expect(addsList()).not.toBeNull();
   });
 
   it('shows no list for a plugin that adds nothing', () => {
-    render(<PluginDetails plugin={{ ...greeter, adds: [] }} mayRunCommands={false} />);
+    render(<PluginPageOn plugin={{ ...greeter, adds: [] }} mayRunCommands={false} />);
 
     expect(addsList()).toBeNull();
     expect(screen.queryByText('Not shown on limited documents')).toBeNull();
@@ -188,7 +192,7 @@ describe('the "Adds to PaperStack" list on a plugin’s page', () => {
 
   it('shows no list for a plugin that isn’t installed', () => {
     render(
-      <PluginDetails
+      <PluginPageOn
         plugin={{ ...greeter, state: 'available', installed: null }}
         mayRunCommands={false}
       />,

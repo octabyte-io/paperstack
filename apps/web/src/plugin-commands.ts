@@ -61,6 +61,30 @@ export function commandLine(
   return `Last run: ${outcomeOf(run)}, ${formatAgo(run.endedAt ?? run.createdAt, now)}`;
 }
 
+/** When `run` ended, as a time to compare; a live one counts as not yet ended. */
+const endedTime = (run: PluginJobRun): number => new Date(run.endedAt ?? run.createdAt).getTime();
+
+/**
+ * A plugin's last job run in a line, for its details panel: the newest run still going ("Read new
+ * documents: running"), else the one that ended last, whether a command, an event or anything else
+ * started it ("Read new documents: 2 failed, 2 hours ago"); "None yet" when it never ran one.
+ */
+export function lastRunLine(runs: PluginJobRuns, now: Date): string {
+  const live = runs.liveRuns.at(-1);
+  if (live) return `${live.jobLabel}: running`;
+  const ended = [
+    ...runs.commandRuns,
+    ...runs.pastRuns,
+    ...runs.eventRunDays.flatMap((day) => day.runs),
+  ].filter((run) => !isLive(run));
+  const last = ended.reduce<PluginJobRun | undefined>(
+    (latest, run) => (latest && endedTime(latest) >= endedTime(run) ? latest : run),
+    undefined,
+  );
+  if (!last) return 'None yet';
+  return `${last.jobLabel}: ${outcomeOf(last)}, ${formatAgo(last.endedAt ?? last.createdAt, now)}`;
+}
+
 /** No runs at all, as the page shows a plugin's runs before (or without) the api's answer. */
 export const noRuns: PluginJobRuns = {
   commandRuns: [],

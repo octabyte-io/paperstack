@@ -5,12 +5,17 @@ import createClient from 'openapi-fetch';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { paths } from '@/lib/api/schema.gen';
 import type { Plugin, PluginList } from '@/plugin-list';
+import { PluginPage } from './plugin-page';
 import { PluginsSettings } from './plugins-settings';
 
 /** What the fake api is sent, and what it answers to each method and address. */
 const api = vi.hoisted(() => ({
   sent: [] as { method: string; path: string; body?: unknown }[],
   answers: new Map<string, { status: number; body?: unknown }>(),
+}));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: () => undefined, refresh: () => undefined, replace: () => undefined }),
 }));
 
 vi.mock('@/lib/api/client', () => ({
@@ -230,8 +235,15 @@ describe("a plugin's Requires and Needed by lines in its details", () => {
   });
 });
 
-/** The "Ready to run?" checklist in the panel. */
-const checklist = () => within(within(panel()).getByRole('region', { name: 'Ready to run?' }));
+/** The "Ready to run?" checklist on the Overview of a plugin’s page. */
+const checklist = () => within(screen.getByRole('region', { name: 'Ready to run?' }));
+
+/** The page of plugin `name` among `plugins`. */
+function showPage(plugins: Plugin[], name: string) {
+  const user = userEvent.setup();
+  render(<PluginPage mayRunCommands list={listOf(plugins)} name={name} />);
+  return user;
+}
 
 /** Each line of the checklist: met or not, then its text. */
 const checks = () =>
@@ -246,9 +258,9 @@ const dialog = (name: string) => screen.getByRole('dialog', { name });
 
 const posted = () => api.sent.filter(({ method }) => method === 'POST');
 
-describe('the "Ready to run?" checklist in a plugin’s details', () => {
-  it('ticks each need met and crosses each one not, saying what to do about it', async () => {
-    await openDetails(everyone, 'ai');
+describe('the "Ready to run?" checklist on a plugin’s page', () => {
+  it('ticks each need met and crosses each one not, saying what to do about it', () => {
+    showPage(everyone, 'ai');
 
     expect(checklist().getByRole('heading').textContent).toBe('Ready to run?1 of 5 ready');
     expect(checks()).toEqual([
@@ -261,20 +273,13 @@ describe('the "Ready to run?" checklist in a plugin’s details', () => {
     ]);
   });
 
-  it('offers no button where the page can’t fix the need', async () => {
-    await openDetails(everyone, 'ai');
+  it('offers no button where the page can’t fix the need', () => {
+    showPage(everyone, 'ai');
 
     const buttons = checklist()
       .getAllByRole('button')
       .map((button) => button.textContent);
-    expect(buttons).toEqual([
-      'OCR >=1.2.0',
-      'Image tools ^2.0.0',
-      'Install Image tools',
-      'Face blur >=1.0.0',
-      'Turn on Face blur',
-      'Redactor >=1.2.0',
-    ]);
+    expect(buttons).toEqual(['Install Image tools', 'Turn on Face blur']);
   });
 
   it('installs the needed plugin through the normal install pop-up, then shows what is left', async () => {
@@ -298,7 +303,7 @@ describe('the "Ready to run?" checklist in a plugin’s details', () => {
       status: 200,
       body: listOf([aiAfter, ocrNeeded, imageToolsIn, faceBlur, redactor, summaries]),
     });
-    const user = await openDetails(everyone, 'ai');
+    const user = showPage(everyone, 'ai');
 
     await user.click(checklist().getByRole('button', { name: 'Install Image tools' }));
     await user.click(
@@ -315,10 +320,7 @@ describe('the "Ready to run?" checklist in a plugin’s details', () => {
       status: 200,
       body: installed(faceBlurAsking, true),
     });
-    const user = await openDetails(
-      [ai, ocrNeeded, imageTools, faceBlurAsking, redactor, summaries],
-      'ai',
-    );
+    const user = showPage([ai, ocrNeeded, imageTools, faceBlurAsking, redactor, summaries], 'ai');
 
     await user.click(checklist().getByRole('button', { name: 'Turn on Face blur' }));
     const approval = dialog('Turn on Face blur?');
@@ -336,17 +338,17 @@ describe('the "Ready to run?" checklist in a plugin’s details', () => {
     });
   });
 
-  it('says a held-off plugin comes back by itself once every need is met', async () => {
+  it('says a held-off plugin comes back by itself once every need is met', () => {
     const waiting: Plugin = { ...installed(ai, true), unmetNeeds: ai.unmetNeeds };
-    await openDetails([waiting, ocrNeeded, imageTools, faceBlur, redactor, summaries], 'ai');
+    showPage([waiting, ocrNeeded, imageTools, faceBlur, redactor, summaries], 'ai');
 
-    expect(within(panel()).getByRole('region', { name: 'Ready to run?' }).textContent).toContain(
+    expect(screen.getByRole('region', { name: 'Ready to run?' }).textContent).toContain(
       'It is on but held off, and comes back by itself once everything above is ticked.',
     );
   });
 
-  it('ticks every need of a plugin whose needs are all met', async () => {
-    await openDetails(everyone, 'summaries');
+  it('ticks every need of a plugin whose needs are all met', () => {
+    showPage(everyone, 'summaries');
 
     expect(checklist().getByRole('heading').textContent).toBe('Ready to run?1 of 1 ready');
     expect(checks()).toEqual(['Met: OCR >=1.0.0On · 1.3.0']);

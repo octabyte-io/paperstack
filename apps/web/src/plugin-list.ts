@@ -28,9 +28,40 @@ export type KeptPluginData = components['schemas']['KeptPluginData'];
 export const installableAgain = (list: PluginList, kept: KeptPluginData): Plugin | undefined =>
   list.plugins.find(({ name, state }) => name === kept.name && state === 'available');
 
-/** The address of plugin `name`'s own page, under Settings › Plugins. */
-export const pluginPageAddress = (name: string): string =>
-  `/settings/plugins/${encodeURIComponent(name)}`;
+const pluginPageTabs = ['settings', 'jobs', 'scopes'] as const;
+
+/** A tab of a plugin's own page that an address can open it on. */
+export type PluginPageTab = (typeof pluginPageTabs)[number];
+
+/**
+ * Where an address's `tab` and `needs` open a plugin's page: the tab it names, if one, and the
+ * settings to mark as needed.
+ */
+export function pluginPageOpening(query: Record<string, string | string[] | undefined>): {
+  tab: PluginPageTab | undefined;
+  needs: string[];
+} {
+  const { tab, needs } = query;
+  return {
+    tab: pluginPageTabs.find((each) => each === tab),
+    needs: typeof needs === 'string' ? needs.split(',').filter((key) => key !== '') : [],
+  };
+}
+
+/**
+ * The address of plugin `name`'s own page, under Settings › Plugins; opened on `tab`, with the
+ * settings `needs` names marked on its settings form when given.
+ */
+export function pluginPageAddress(
+  name: string,
+  { tab, needs = [] }: { tab?: PluginPageTab; needs?: readonly string[] } = {},
+): string {
+  const query = new URLSearchParams();
+  if (tab) query.set('tab', tab);
+  if (needs.length > 0) query.set('needs', needs.join(','));
+  const search = query.toString();
+  return `/settings/plugins/${encodeURIComponent(name)}${search === '' ? '' : `?${search}`}`;
+}
 
 /** A folder in the plugins folder that isn't a working plugin ("Can't be read"). */
 export type UnreadablePluginFolder = components['schemas']['UnreadablePluginFolder'];

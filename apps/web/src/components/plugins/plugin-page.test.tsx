@@ -396,3 +396,59 @@ describe('the other tabs', () => {
     );
   });
 });
+
+describe('an address naming a tab', () => {
+  it('opens the Settings tab with the settings it names marked', async () => {
+    api.answers.set('GET /api/v1/plugins/ocr/settings', {
+      status: 200,
+      body: {
+        missingRequired: ['key'],
+        settings: [{ key: 'key', type: 'secret', label: 'Key', help: null, required: true }].map(
+          (setting) => ({ ...setting, state: 'notSet', setAt: null, setBy: null }),
+        ),
+      },
+    });
+    render(
+      <PluginPage
+        mayRunCommands
+        list={listOf([pluginOf('ocr', 'OCR', true)])}
+        name="ocr"
+        tab="settings"
+        needed={['key']}
+      />,
+    );
+
+    const settings = within(screen.getByRole('tabpanel', { name: 'Settings' }));
+    expect(await settings.findByTestId('needed-key')).toBeDefined();
+  });
+
+  it('opens the Commands & jobs tab', () => {
+    api.answers.set('GET /api/v1/plugins/ocr/runs', {
+      status: 200,
+      body: { liveRuns: [], pastRuns: [], eventRunDays: [], commandRuns: [] },
+    });
+    render(
+      <PluginPage
+        mayRunCommands
+        list={listOf([pluginOf('ocr', 'OCR', true)])}
+        name="ocr"
+        tab="jobs"
+      />,
+    );
+
+    expect(screen.getByRole('tabpanel', { name: 'Commands & jobs' })).toBeDefined();
+  });
+
+  it('opens on Overview when the tab it names isn’t shown', () => {
+    render(
+      <PluginPage
+        mayRunCommands
+        list={listOf([pluginOf('ocr', 'OCR', null)])}
+        name="ocr"
+        tab="settings"
+      />,
+    );
+
+    expect(screen.getByRole('tabpanel', { name: 'Overview' })).toBeDefined();
+  });
+});

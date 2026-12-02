@@ -15,21 +15,24 @@ const nextStepButtons: Record<NextStep, { label: string; Icon: LucideIcon; prima
 /**
  * One button for `plugin`'s next step (Install, Turn on or Turn off, as {@link nextStep} picks),
  * handing it to `onStep`, which opens the same pop-ups as the ⋯ menu's items. Nothing for a plugin
- * that can't take one of them.
+ * that can't take one of them. `secondary` gives every step the plain look, for a button beside
+ * another primary one.
  */
 export function PluginNextStep({
   plugin,
   onStep,
+  secondary = false,
 }: {
   plugin: Plugin;
   onStep: (step: NextStep) => void;
+  secondary?: boolean;
 }) {
   const step = nextStep(plugin);
   if (!step) return null;
   const { label, Icon, primary } = nextStepButtons[step];
   return (
     <Button
-      variant={primary ? 'primary' : 'secondary'}
+      variant={primary && !secondary ? 'primary' : 'secondary'}
       onClick={() => {
         onStep(step);
       }}

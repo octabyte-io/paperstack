@@ -198,7 +198,7 @@ describe('Settings → System at /settings/system', () => {
       'OCR Off 0 0 0',
       'AI Held off 0 0 0',
     ]);
-    expect(mainHtml).toMatch(/<a[^>]*href="\/settings\/plugins\?plugin=auto-tag"[^>]*>Auto-tag/);
+    expect(mainHtml).toMatch(/<a[^>]*href="\/settings\/plugins\/auto-tag\?tab=jobs"[^>]*>Auto-tag/);
     expect(mainHtml).toContain('aria-label="Auto-tag jobs"');
     expect(mainHtml).not.toContain('bg-danger/12');
   });
@@ -217,7 +217,7 @@ describe('Settings → System at /settings/system', () => {
     );
     expect(mainHtml).toMatch(/bg-danger\/12[^>]*>1</);
     expect(mainHtml).toMatch(
-      /<a[^>]*href="\/settings\/plugins\?plugin=auto-tag"[^>]*>Open its Jobs/,
+      /<a[^>]*href="\/settings\/plugins\/auto-tag\?tab=jobs"[^>]*>Open its Jobs/,
     );
   });
 

@@ -8,22 +8,26 @@ import type { paths } from '@/lib/api/schema.gen';
 import type { Plugin } from '@/plugin-list';
 import type { PersonLooking } from '@/signed-in';
 import { admin as omar, autoTag, fileAddress, savedOnInstall } from '@/testing/auto-tag-plugin';
+import { PluginPageOn } from '@/testing/plugin-page-on';
 import {
   answerInvoice,
   fakeScreenFetch,
   ReadingThroughApi,
   readThrough,
 } from '@/testing/screen-fetch';
-import { PluginDetails } from './plugin-details';
 import { PluginFileLoading } from './plugin-sections';
 
-// A plugin's settings section on its details under Settings → Plugins (ADR 0109): drawn natively
+// A plugin's settings section on its page under Settings → Plugins (ADR 0109): drawn natively
 // for an official plugin from the admin-only plugin read, under its settings form, in its own box.
 
 /** The calls the fake api got (with their bodies), and its answer to each address. */
 const api = vi.hoisted(() => ({
   calls: [] as { call: string; body: unknown }[],
   answers: new Map<string, { status: number; body: unknown }>(),
+}));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: () => undefined, refresh: () => undefined, replace: () => undefined }),
 }));
 
 vi.mock('@/lib/api/client', () => ({
@@ -138,12 +142,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** Auto-tag's details as `plugin`, for `person`. */
+/** Auto-tag's page on its Settings tab as `plugin`, for `person`. */
 function show(plugin: Plugin = autoTag(), person: PersonLooking = omar) {
   const user = userEvent.setup();
   render(
     <PluginFileLoading value={load}>
-      <PluginDetails mayRunCommands plugin={plugin} person={person} />
+      <PluginPageOn tab="settings" mayRunCommands plugin={plugin} person={person} />
     </PluginFileLoading>,
   );
   return user;

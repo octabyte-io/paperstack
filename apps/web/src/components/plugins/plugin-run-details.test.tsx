@@ -6,12 +6,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { paths } from '@/lib/api/schema.gen';
 import type { PluginJobRun } from '@/plugin-commands';
 import type { Plugin } from '@/plugin-list';
-import { PluginDetails } from './plugin-details';
+import { PluginPageOn } from '@/testing/plugin-page-on';
 
 /** The calls the fake api got, and its answers by address. */
 const api = vi.hoisted(() => ({
   calls: [] as string[],
   answers: new Map<string, { status: number; body: unknown }>(),
+}));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: () => undefined, refresh: () => undefined, replace: () => undefined }),
 }));
 
 vi.mock('@/lib/api/client', () => ({
@@ -99,11 +103,11 @@ const answer = (call: string, body: unknown, status = 200) => {
 
 const pastRuns = (...runs: PluginJobRun[]) => ({ commandRuns: [], liveRuns: [], pastRuns: runs });
 
-/** Renders Chores' page in `state` with `run` among its past runs, and opens its details. */
+/** Renders Chores' page in `state` with `run` among its past runs, and opens the run's details. */
 const openDetails = async (run: PluginJobRun, state: Plugin['state'] = 'enabled') => {
   answer(listRuns, pastRuns(run));
   answer(readRun, { ...run, failedItems: run.failedCount > 0 ? failedItems : [] });
-  render(<PluginDetails plugin={choresIn(state)} mayRunCommands />);
+  render(<PluginPageOn tab="jobs" plugin={choresIn(state)} mayRunCommands />);
   await userEvent.click(await screen.findByRole('button', { name: 'Details of this run of Sort' }));
   return screen.getByRole('dialog', { name: 'Details of this run of Sort' });
 };

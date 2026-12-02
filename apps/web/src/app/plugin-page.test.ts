@@ -186,6 +186,15 @@ describe("a plugin's page at /settings/plugins/:name", () => {
     ]);
   });
 
+  it('opens on the tab its address names, as Settings › System links to its jobs', async () => {
+    api.answerMe(signedInAs('owner'));
+
+    const { mainHtml } = await open('/settings/plugins/ocr?tab=jobs');
+
+    expect(mainHtml).toMatch(/role="tab"[^>]*aria-selected="true"[^>]*>Commands &amp; jobs/);
+    expect(mainHtml).toMatch(/role="tabpanel"[^>]*aria-label="Commands &amp; jobs"/);
+  });
+
   it('shows no next step for a plugin that can’t take one, and its problems on the Overview', async () => {
     api.answerMe(signedInAs('owner'));
 

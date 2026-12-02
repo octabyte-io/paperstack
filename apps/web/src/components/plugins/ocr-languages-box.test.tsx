@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { paths } from '@/lib/api/schema.gen';
 import { admin as omar, autoTag } from '@/testing/auto-tag-plugin';
-import { PluginDetails } from './plugin-details';
+import { PluginPageOn } from '@/testing/plugin-page-on';
 import { PluginFileLoading } from './plugin-sections';
 
 // OCR's "Languages on this server" box on its page under Settings → Plugins (ADR 0109), as the page
@@ -18,6 +18,10 @@ import { PluginFileLoading } from './plugin-sections';
 const api = vi.hoisted(() => ({
   calls: [] as { call: string; body: unknown }[],
   answers: new Map<string, { status: number; body: unknown }>(),
+}));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: () => undefined, refresh: () => undefined, replace: () => undefined }),
 }));
 
 vi.mock('@/lib/api/client', () => ({
@@ -116,14 +120,14 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-/** OCR's details, for Omar, an Admin. */
+/** OCR's page on its Settings tab, for Omar, an Admin. */
 function show() {
   const user = userEvent.setup();
   const load = () =>
     Promise.resolve({ default: { settingsSections: { languages: LanguagesBox } } });
   render(
     <PluginFileLoading value={load}>
-      <PluginDetails mayRunCommands plugin={ocr} person={omar} />
+      <PluginPageOn tab="settings" mayRunCommands plugin={ocr} person={omar} />
     </PluginFileLoading>,
   );
   return user;

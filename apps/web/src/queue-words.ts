@@ -1,4 +1,5 @@
 import type { components } from '@/lib/api/schema.gen';
+import { pluginPageAddress } from '@/plugin-list';
 
 // Words and links of Settings → System safe in the browser too (`system-queues.ts` asks the api
 // as the visitor, on the server only).
@@ -26,6 +27,5 @@ export const coreQueueWords: Record<CoreQueue, { name: string; help: string }> =
 export const queueName = (queue: string): string | undefined =>
   Object.hasOwn(coreQueueWords, queue) ? coreQueueWords[queue as CoreQueue].name : undefined;
 
-/** Where a plugin's Jobs section is: its details in Settings → Plugins. */
-export const pluginJobsHref = (name: string) =>
-  `/settings/plugins?plugin=${encodeURIComponent(name)}`;
+/** Where a plugin's jobs are: the Commands & jobs tab of its page in Settings → Plugins. */
+export const pluginJobsHref = (name: string) => pluginPageAddress(name, { tab: 'jobs' });
