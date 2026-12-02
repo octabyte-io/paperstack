@@ -224,7 +224,7 @@ describe('the five points: tabs, fact lines, list actions, row menu, settings se
       }),
     ).toEqual([
       '"ui" toolbar `clear`: a toolbar button may only name a document call, and "clear-history" is a settings call',
-      '"ui" sections `reason`: a details-panel section may only name a document call, and "rules" is a settings call',
+      '"ui" sections `reason`: a document page section may only name a document call, and "rules" is a settings call',
       '"ui" tabs `history`: a tab may only name a document call, and "rules" is a settings call',
       '"ui" facts `auto-tagged`: a fact line may only name a document call, and "rules" is a settings call',
       '"ui" rowMenu `retag-row`: a row-menu item may only name a document call, and "clear-history" is a settings call',
@@ -233,7 +233,7 @@ describe('the five points: tabs, fact lines, list actions, row menu, settings se
 
   it('needs the file for a tab or a settings section, and not for facts, list actions and row-menu items', () => {
     const fileNeeded =
-      '"ui": "file" is needed when there is a details-panel section, a tab or a settings section';
+      '"ui": "file" is needed when there is a document page section, a tab or a settings section';
 
     expect(problemsOf({ tabs: [tab] })).toEqual([fileNeeded]);
     expect(problemsOf({ settingsSections: [settingsSection] })).toEqual([fileNeeded]);

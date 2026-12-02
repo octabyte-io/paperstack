@@ -11,7 +11,7 @@ declare const History: ComponentType<SectionProps>;
 declare const Rules: ComponentType<SettingsSectionProps>;
 
 describe('defineUI', () => {
-  it('takes details-panel sections, tabs and settings sections under their keys', () => {
+  it('takes document page sections, tabs and settings sections under their keys', () => {
     const ui = defineUI({
       sections: { reason: Reason },
       tabs: { history: History },

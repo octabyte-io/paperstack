@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { definePlugin } from '../index.js';
 import { createTestEnvironment, sectionProps } from './index.js';
 
-// `sectionProps()` for each place a plugin draws a screen: a tab gets a details-panel section's
+// `sectionProps()` for each place a plugin draws a screen: a tab gets a document page section's
 // props, and a settings section gets none of the document and runs only settings calls, as
 // PaperStack's settings page runs them.
 

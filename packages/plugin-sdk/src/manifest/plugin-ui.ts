@@ -227,8 +227,8 @@ const lists = {
     description: 'The items in the ⋯ menu of the document page and details panel.',
   },
   sections: {
-    one: 'details-panel section',
-    many: 'details-panel sections',
+    one: 'document page section',
+    many: 'document page sections',
     where: 'document',
     readsOnly: true,
     description: 'The section on the document page’s Details tab, under Tags.',
@@ -450,7 +450,7 @@ function crossProblems(ui: Record<string, unknown>, manifest: Record<string, unk
   });
   if (hasSection && ui.file === undefined)
     problems.push(
-      '"ui": "file" is needed when there is a details-panel section, a tab or a settings section',
+      '"ui": "file" is needed when there is a document page section, a tab or a settings section',
     );
   return problems;
 }

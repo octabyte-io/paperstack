@@ -60,7 +60,7 @@ describe('the manifest’s ui block', () => {
     ).toEqual([
       'Auto-tag asks for 2 toolbar buttons; at most 1 is allowed',
       'Auto-tag asks for 6 actions-menu items; at most 5 are allowed',
-      'Auto-tag asks for 2 details-panel sections; at most 1 is allowed',
+      'Auto-tag asks for 2 document page sections; at most 1 is allowed',
     ]);
   });
 
@@ -79,7 +79,7 @@ describe('the manifest’s ui block', () => {
       }),
     ).toEqual([
       '"ui" actions `retag`: "call" names "tidy", which is not one of the plugin’s calls',
-      '"ui" sections `reason`: a details-panel section may only name a read call, and "retag" is a change call',
+      '"ui" sections `reason`: a document page section may only name a read call, and "retag" is a change call',
     ]);
   });
 
@@ -112,7 +112,7 @@ describe('the manifest’s ui block', () => {
 
   it('needs the file when there is a section', () => {
     expect(problemsOf({ sections: [{ key: 'reason', title: 'Auto-tag' }] })).toEqual([
-      '"ui": "file" is needed when there is a details-panel section, a tab or a settings section',
+      '"ui": "file" is needed when there is a document page section, a tab or a settings section',
     ]);
   });
 
