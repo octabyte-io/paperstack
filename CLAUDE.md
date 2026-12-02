@@ -36,6 +36,21 @@ The skills and the rules below are the maintainer's. They commit and push straig
 - In chat (not repo files), whenever you mention a GitHub issue, give its name and its number, e.g. "Code checks (#17)". When a ticket or question is finished, announce it loudly (e.g. "✅ TICKET COMPLETE: <name> (#n)") and always name the next one to take, with its number.
 - Every subagent or parallel agent (implementers, explorers, reviewers, workflow agents) runs on Opus 5.5: pass `model: "opus"` when starting it.
 
+## Design skills
+
+Turned on for everyone in `.claude/settings.json` (Claude Code offers to install them when you trust the folder); nothing is copied into `.claude/skills/`.
+
+| Plugin            | From                                   | Use it for                                                                |
+| ----------------- | -------------------------------------- | ------------------------------------------------------------------------- |
+| `frontend-design` | Anthropic's official marketplace       | Building distinctive, production-grade screens                            |
+| `ui-ux-pro-max`   | `nextlevelbuilder/ui-ux-pro-max-skill` | Looking up UI/UX styles, palettes, font pairings and patterns             |
+| `impeccable`      | `pbakaus/impeccable`                   | `/impeccable polish`, `audit`, `critique` and other design passes         |
+| `emil`            | `emilkowalski/skills`                  | Animation and design engineering: `animate`, `review-animations` and more |
+
+PaperStack's own design system wins over any skill: the Frost direction and styling rules under **Working with me**, and `docs/standards/web.md`. Use a skill's advice only where it fits them.
+
+`impeccable` adds session-start and after-edit hooks; turn them off with `/impeccable hooks off`.
+
 ## Memory
 
 Important memory lives in this repo so it travels to any computer; local memory (`~/.claude/projects/...`) is only for the rest. Choose carefully and keep repo memory short: no clutter, no unrelated changes.
