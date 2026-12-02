@@ -131,7 +131,7 @@ already ran is never run again.
 
 More: [how plugin data and its migrations work](https://github.com/octabyte-io/paperstack/blob/v{{version}}/docs/guide/developer/how-a-plugin-works.md#plugin-data).
 
-### Add a section to the document's side panel
+### Add a section to the document page
 
 A section is drawn by your own React code. Install React (`npm install -D react @types/react`;
 `tsconfig.json` already sets `"jsx": "react-jsx"` for it), add `src/ui.tsx`:

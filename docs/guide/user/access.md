@@ -90,7 +90,8 @@ again, pick the "Everyone…" choice under **Who can see it**.
 ## Limit one document
 
 A single document can be limited to fewer people than its folder, such as a salary agreement in a
-folder the whole team uses. Open the document's details and look at **Who has access**:
+folder the whole team uses. Open the [document page](documents.md#document-page), pick the **Access** tab
+and look at **Who has access**:
 
 - **Follows folder Contracts** means everyone who can see the folder can see the document, at the
   level the folder gives them; tap it to see them.

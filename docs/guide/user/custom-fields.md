@@ -7,7 +7,8 @@ them in and filters by them.
 
 ## Fill in a field
 
-1. Open the document's details. The **Fields** card lists every field, in your organization's order,
+1. Open the [document page](documents.md#document-page) (click the document's title). On its **Details**
+   tab the **Fields** card lists every field, in your organization's order,
    with its name on the left and its value on the right. An empty field shows a faint **+ Add**.
 2. Click the value (or **+ Add**) and fill it in. It is saved at once, with a small **Saved** tick.
 

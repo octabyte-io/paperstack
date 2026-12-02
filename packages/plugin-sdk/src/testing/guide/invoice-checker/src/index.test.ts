@@ -55,7 +55,7 @@ it('uses the tag there already, whatever its case', async () => {
   expect(await tagsOn(ps, second.id)).toEqual(['Invoice']);
 });
 
-it('tells the side panel whether the document is an invoice', async () => {
+it('tells the document page whether the document is an invoice', async () => {
   await using ps = await createTestEnvironment({ plugin, manifest });
   const invoice = await upload(ps, 'Invoice March.pdf');
   const photo = await upload(ps, 'Holiday photo.pdf');

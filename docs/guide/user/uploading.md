@@ -90,15 +90,15 @@ If the check couldn't run, the file is uploaded anyway and marked **This file al
 A document keeps every version of its file. When a contract comes back signed, upload the signed copy
 as a new version of the same document instead of a new document.
 
-1. Open the document's details (click its row).
-2. Press the upload-arrow button (**Upload new version**) at the top of the panel, next to the link and ⋯ buttons.
+1. Open the [document page](documents.md#document-page): click the document's title.
+2. Press **Upload new version** at the top of the page, next to **Copy link** and **Download**.
 3. Choose a file or drop it on the box.
 4. Type **What changed?** if you like, such as "Signed copy". This change note is optional and can't
    be changed later.
 5. Press **Upload**.
 
 The new file becomes the current version: the list shows it, search finds its words and it is what
-**Download** gives. A note says **Version 2 uploaded**, with **History** to see the Versions tab.
+**Download** gives. A note says **Version 2 uploaded**, with **History** to see the page's Versions tab.
 You need **Can edit** on the folder to upload a new version.
 
 If the file is the same as the current version, PaperStack stops you, since nothing would change. If
@@ -106,7 +106,7 @@ it is the same as an older version, it offers **Restore** that version instead (
 
 ## See every version
 
-Open the document's details and pick the **Versions** tab. It lists every version, newest first and
+Open the [document page](documents.md#document-page) and pick the **Versions** tab. It lists every version, newest first and
 grouped by month, the current one marked. Each shows its change note, who saved it and when, its size
 and a short checksum, with **Preview** and **Download** for that exact version.
 

@@ -372,7 +372,7 @@ it('counts the tagged PDFs for an Admin on the settings page, and refuses a Memb
 });
 ```
 
-`ps.plugin.facts(documentId, { as })` asks your fact lines as the document panel does, each call
+`ps.plugin.facts(documentId, { as })` asks your fact lines as the document page and the details panel do, each call
 they name once, and answers each line's text by its key (null when your call hides it). It rejects,
 naming the line and why, when PaperStack would show a line as "couldn't answer": a value that is
 missing, not text or null, over 200 characters or more than one line, or an answer that isn't an

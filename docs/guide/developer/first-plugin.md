@@ -263,7 +263,7 @@ section does:
 <!-- copied from packages/plugin-sdk/src/testing/guide/invoice-checker/src/index.test.ts -->
 
 ```ts
-it('tells the side panel whether the document is an invoice', async () => {
+it('tells the document page whether the document is an invoice', async () => {
   await using ps = await createTestEnvironment({ plugin, manifest });
   const invoice = await upload(ps, 'Invoice March.pdf');
   const photo = await upload(ps, 'Holiday photo.pdf');

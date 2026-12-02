@@ -81,7 +81,7 @@ documents in the middle.
   has no Trash, for example. On a phone, the ☰ button opens the sidebar.
 - **The middle** shows the documents and folders of the place you opened, newest first, with their
   **Title**, **Type**, **Size**, **Uploaded by** and **Uploaded** date. Click a row to open its details.
-- **Side panels** float in from the right, such as a document's details or **Who has access**. Close
+- **Panels** float in from the right, such as a document's details panel or **Who has access**. Close
   them with their × or Esc.
 - **The upload panel** sits in the bottom-right corner while files upload (see
   [Uploading and versions](uploading.md)), and the export tray beside it while an export builds (see

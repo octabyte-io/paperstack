@@ -225,7 +225,7 @@ tags or switch tagging off), asking for the
 Auto-tag by file type 1.0.0 or later: it moves each document tagged "PDF" into a "PDFs" folder
 (both names are its own settings), asking for `documents:write` and `folders:write`; it can't be
 turned on until that Auto-tag is on. "Word count" (`plugins/word-count`), a community plugin
-rather than an official one, counts the open document's words in a section of its details panel,
+rather than an official one, counts the open document's words in a section on its document page,
 asking only for `documents:read`. Build it, then copy its `manifest.json`, `package.json`
 and `dist` folder into a folder of the same name in your plugins folder, restart as above, and
 install and turn it on in Settings → Plugins:
