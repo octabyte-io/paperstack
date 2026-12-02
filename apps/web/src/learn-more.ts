@@ -36,7 +36,7 @@ export const learnMore = {
   email: { page: 'user/email.md', topic: 'email' },
 } as const satisfies Record<string, GuideTarget>;
 
-/** The official plugins' details-panel sections with a "Learn more", by plugin and section key. */
+/** The official plugins' document page sections with a "Learn more", by plugin and section key. */
 const officialSections: Readonly<Record<string, Readonly<Record<string, GuideTarget>>>> = {
   ocr: { ocr: learnMore.ocrStatus },
   ai: { suggestions: learnMore.aiSuggestions },

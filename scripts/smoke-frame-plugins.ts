@@ -1,6 +1,6 @@
 // The test-only plugins `pnpm smoke` writes into its plugins folder (scripts/smoke-plugins.ts) for
 // the browser tests of sandboxed plugin frames: never in the repo's `plugins/` folder. Neither is
-// official, so PaperStack draws each one's details-panel section (and Escape check's tab and
+// official, so PaperStack draws each one's document page section (and Escape check's tab and
 // settings section) in a sandboxed frame. Their UI files are plain JavaScript, read from the shared
 // object the frame starter code fills, as a built UI file does.
 import type { SmokePlugin } from './smoke-plugins.ts';
