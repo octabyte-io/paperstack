@@ -9,8 +9,3 @@ pre-commit:
       glob: '*.{js,jsx,ts,tsx}'
       run: pnpm exec eslint --fix --max-warnings 0 --no-warn-ignored {staged_files}
       stage_fixed: true
-
-pre-push:
-  jobs:
-    - name: pnpm check
-      run: pnpm check

@@ -172,7 +172,7 @@ if (renamesNextRelease) writeFileSync(upgradingPage, upgrading.page);
 git('add', '--', upgradingPage, ...changed.map(([path]) => path));
 git('commit', '--quiet', '--message', `Release ${tag}`);
 git('tag', '--annotate', tag, '--message', `PaperStack ${version}`);
-// One atomic push: either main and the tag both land, or neither does. The pre-push hook runs `pnpm check`.
+// One atomic push: either main and the tag both land, or neither does.
 // If the push fails, the release commit and tag are undone so the next attempt starts clean.
 try {
   execFileSync('git', ['push', '--atomic', 'origin', 'main', tag], { stdio: 'inherit' });

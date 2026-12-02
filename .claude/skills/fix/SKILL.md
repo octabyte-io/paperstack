@@ -1,6 +1,6 @@
 ---
 name: fix
-description: "PaperStack's bug workflow: reproduce with a failing test, fix, push to `main`, close the issue. Load this skill BEFORE you investigate, read code or answer, whenever the user describes PaperStack misbehaving, even casually or as a \"why does…\" question. That covers a 500 or stack trace, a crash, a wrong or `undefined` value, a setting that won't save, a missing or wrong search result, a plugin or job that fails, a regression (\"worked last week\", \"broke after the release\"), or a page or command that got slow. It also covers any `bug` issue number. Don't diagnose it inline; this skill does the diagnosis. Don't use it for new features, polish or taste requests, or questions about behaviour that was chosen on purpose. Those go to `/planning`. Explanations of how something works get answered directly. Security holes go to `SECURITY.md`, never a public issue."
+description: "PaperStack's bug workflow: reproduce with a failing test, fix, merge to `main` through a pull request, close the issue. Load this skill BEFORE you investigate, read code or answer, whenever the user describes PaperStack misbehaving, even casually or as a \"why does…\" question. That covers a 500 or stack trace, a crash, a wrong or `undefined` value, a setting that won't save, a missing or wrong search result, a plugin or job that fails, a regression (\"worked last week\", \"broke after the release\"), or a page or command that got slow. It also covers any `bug` issue number. Don't diagnose it inline; this skill does the diagnosis. Don't use it for new features, polish or taste requests, or questions about behaviour that was chosen on purpose. Those go to `/planning`. Explanations of how something works get answered directly. Security holes go to `SECURITY.md`, never a public issue."
 ---
 
 `/fix` turns a bug into a tested fix on `main` and a closed issue. The order is fixed: **red first** (a test that fails because of the bug), then the fix, then green. A fix without a test that was red is a guess.
@@ -49,7 +49,7 @@ Done when the new test is green, the touched files' tests and the type check pas
 
 Check the diff against `CODING_STANDARDS.md`, the area file in `docs/standards/` and the ADRs that cover the files you changed, and remove any debug logging. A fix someone can see updates its guide page, and a fix to a security check keeps its line in `docs/security-checks.md`.
 
-Commit on `main`, on top of the latest `origin/main` (`git pull --rebase origin main`), one commit for the fix and its test, with a message that names the cause, not only the symptom:
+Commit on a fix branch made from the latest `origin/main` (`fix/<issue-number>-<short-name>`, as [`PULL-REQUEST.md`](../build/PULL-REQUEST.md) says), one commit for the fix and its test, with a message that names the cause, not only the symptom:
 
 ```
 <what was wrong, or is now true, as a fact>
@@ -61,8 +61,8 @@ Refs #<n>
 
 Leave the `Refs` line out when there is no issue. Issue numbers belong in commit messages only, never in a repo file.
 
-Land it straight on `main`, never through a pull request: `git push origin main`. The pre-push hook runs the whole `pnpm check`, the only gate for a push to `main` (GitHub runs the checks only on pull requests and at release), so run it in the background and let it finish. Fix a real failure and push again; if `main` moved, pull with rebase and push again. Never `--no-verify`, never force-push `main`.
+Land it through a pull request, as [`PULL-REQUEST.md`](../build/PULL-REQUEST.md) says: push the branch, open the pull request (`Refs #<n>` in its body), let GitHub's checks run the whole `pnpm check`, fix a real failure on the same branch, and merge it yourself once every check is green. No human review. Never `--no-verify`, never push to `main` directly.
 
-Once the push has landed, close the issue as completed with a comment naming the commit, the cause in a sentence, and the test that now guards it, and announce it: `✅ TICKET COMPLETE: <name> (#n)`. End with the same three facts for the user.
+Once the pull request has merged, close the issue as completed with a comment naming the commit, the cause in a sentence, and the test that now guards it, and announce it: `✅ TICKET COMPLETE: <name> (#n)`. End with the same three facts for the user.
 
-If the fix turned out to change behaviour beyond the bug, contradicts an ADR, or breaks something a 1.x release promises (`docs/guide/developer/new-paperstack-versions.md`), stop before pushing: show the user what changes and why, and wait.
+If the fix turned out to change behaviour beyond the bug, contradicts an ADR, or breaks something a 1.x release promises (`docs/guide/developer/new-paperstack-versions.md`), stop before opening the pull request: show the user what changes and why, and wait.

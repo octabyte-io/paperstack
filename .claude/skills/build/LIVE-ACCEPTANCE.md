@@ -1,6 +1,6 @@
 # Live acceptance on a throwaway install
 
-A spec's live acceptance runs on **this computer**, against a real install built from local `main`: `compose.yaml` under a Compose project of its own. `pnpm smoke` already proves the install in general; this walk proves the spec's own criteria.
+A spec's live acceptance runs on **this computer**, against a real install built from the build branch: `compose.yaml` under a Compose project of its own. `pnpm smoke` already proves the install in general; this walk proves the spec's own criteria.
 
 Write every setting, credential and log for the walk to the scratchpad directory, never the repo. Never touch the dev stack (`paperstack-dev`), the smoke stack (`paperstack-smoke`) or any other project on the computer.
 

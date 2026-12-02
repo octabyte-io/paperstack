@@ -12,3 +12,7 @@ GitHub ran the checks only at release, to stay within a small Actions budget. Th
 - An outside contributor's pull request shows whether the checks pass before anyone reviews it.
 - A newer push to a pull request stops the checks still running for the older one.
 - A test checks that the release calls `checks.yml` and that the push job needs it.
+
+## Amendment: every change goes through a pull request
+
+The maintainer's work no longer goes straight to `main`: it goes through a pull request too, and the pre-push hook no longer runs `pnpm check`. These checks are now the gate for every change, as "Every change reaches `main` through a pull request, gated by the GitHub checks" (ADR 0163) records.

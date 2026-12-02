@@ -15,7 +15,7 @@ public issue.
    for the behaviour it adds, changes or fixes.
 4. Run the app while you work: `pnpm install`, then `pnpm dev` (it starts Postgres, Valkey and
    Mailpit in Docker, then the api, the worker and the web app).
-5. Run `pnpm check` and make it pass; the pre-push hook runs it too. On macOS it runs its checks in a
+5. Run `pnpm check` and make it pass. On macOS it runs its checks in a
    Linux container, so it needs Docker Desktop running. The coding standards list what it needs on
    your computer.
 6. Open a pull request against `main` that says what the change does and why. GitHub runs the same
