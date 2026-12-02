@@ -63,6 +63,37 @@ don't fit go under **More ▾**.
 
 A document marked **Limited** next to its title is seen only by the people chosen for it.
 
+## Document page
+
+Every document also has a page of its own, at `/documents/<id>` in PaperStack's address, with the
+file beside all its details. Only people who may see the document can open it; anyone else, and anyone
+opening a document that is in the trash or gone, sees **Document not found**. If you are signed out,
+PaperStack asks you to sign in and then brings you back to the page.
+
+The top of the page shows where the document sits (its folders, each a link), its **title** (click it
+to change it, if you may edit), its version (**v3**), **Limited** when it is, and who last changed it.
+Beside them:
+
+- **Copy link** copies the page's address, to send to a teammate;
+- **Upload new version**, if you may edit (see [Uploading and versions](uploading.md));
+- **Download**, with the file's size, if you may download;
+- the **⋯** menu, with the plugins' actions and **Move to trash**, if you may delete. The page then says
+  the document is in the trash, with **Undo** to bring it back.
+
+The file fills the left side, drawn as the viewer draws it: PDF pages, a picture or a text file, or
+**No preview yet** for other kinds of file. On a phone it sits on top, taking part of the screen, with
+the tabs under it. On the right are the tabs:
+
+- **Details**: the description, **Folder**, **Tags**, the plugins' sections, every **Field** (an empty
+  one offers **Add** if you may edit) and the facts card, ending with the plugins' own lines. You change
+  each in place, as in the details panel.
+- **Access**: who has access (see [Who can see what](access.md)). With **Can manage access** you change
+  it here; if a change means you can't see the document any more, the page says so and offers a way
+  back to Documents.
+- **Versions**: every version of the file, to download or restore. **Preview** on a version shows it
+  on the left, marked as an older version; **Show the current version** goes back.
+- **More ▾**: the tabs plugins add, which work as in the details panel.
+
 ## Change the title
 
 The title is the name everyone sees in the list. It starts as the file name without its extension.

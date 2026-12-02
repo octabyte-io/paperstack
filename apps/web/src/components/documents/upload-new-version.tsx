@@ -137,7 +137,8 @@ function Contents({
  * shows when trying again could help. Once saved, the pop-up closes and `onUploaded` gets the
  * document with its toast's words. A file the same as an older version offers Restore vN, which
  * closes the pop-up and hands that version's number to `onRestore`. Glass on the frame only; its
- * contents stay solid.
+ * contents stay solid. `labelled` names the button in words beside its icon (the icon alone on
+ * phones), as the document page's header shows it.
  */
 export function UploadNewVersion({
   document,
@@ -145,6 +146,7 @@ export function UploadNewVersion({
   onUploaded,
   onRestore,
   disabled = false,
+  labelled = false,
 }: {
   document: Document;
   limits: UploadLimits;
@@ -153,6 +155,7 @@ export function UploadNewVersion({
   onRestore: (number: number) => void;
   /** Greys the button out, such as while a version is being restored. */
   disabled?: boolean;
+  labelled?: boolean;
 }) {
   const { upload, act, canHandOver } = useVersionUpload(onUploaded, onRestore);
   const sending = upload.state === 'sending';
@@ -164,16 +167,18 @@ export function UploadNewVersion({
   return (
     <>
       <Button
-        variant="ghost"
-        size="icon"
+        variant={labelled ? 'secondary' : 'ghost'}
+        size={labelled ? 'md' : 'icon'}
         aria-label={label}
         title={label}
         disabled={disabled}
+        className={labelled ? 'max-sm:size-10 max-sm:px-0' : undefined}
         onClick={() => {
           act({ type: 'opened', documentId: document.id, limits });
         }}
       >
-        <Upload strokeWidth={1.75} />
+        <Upload aria-hidden strokeWidth={1.75} />
+        {labelled && <span className="max-sm:hidden">{label}</span>}
       </Button>
       <SheetDialog
         open={upload.state !== 'closed'}

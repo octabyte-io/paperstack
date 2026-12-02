@@ -93,6 +93,11 @@ export function viewerAddress(current: string, id: string, version?: number | st
   return url.pathname + url.search + url.hash;
 }
 
+/** The document page of document `id`: its own address, the file beside all its details. */
+export function documentPageAddress(id: string): string {
+  return `/documents/${encodeURIComponent(id)}`;
+}
+
 /** The full address of `href` with the details panel of document `id` open: what Copy link copies. */
 export function panelLink(href: string, id: string): string {
   return new URL(panelAddress(href, id), href).href;

@@ -25,11 +25,13 @@ export interface OverflowTab<Value extends string> {
  * holding the rest in a menu, the first `kept` tabs always showing. A tab picked from "More ▾"
  * marks "More ▾" as the chosen tab, and its menu checks it. An invisible copy of every tab is
  * measured to decide, again whenever the strip's width changes, so a narrow panel shows fewer.
+ * With `folded`, the tabs from that position on always sit under "More ▾", fitting or not.
  */
 export function OverflowTabs<Value extends string>({
   label,
   tabs,
   kept = 0,
+  folded,
   value,
   onChange,
 }: {
@@ -37,6 +39,8 @@ export function OverflowTabs<Value extends string>({
   label: string;
   tabs: readonly OverflowTab<Value>[];
   kept?: number;
+  /** Where the tabs that always sit under "More ▾" start; none when every tab may show. */
+  folded?: number | undefined;
   value: Value;
   onChange: (value: Value) => void;
 }) {
@@ -65,8 +69,14 @@ export function OverflowTabs<Value extends string>({
     };
   }, [measuredLabels]);
 
-  // Until the strip is measured (as on the server) every tab shows and the strip clips the rest.
-  const shownCount = sizes ? howManyFit(sizes, kept) : tabs.length;
+  // The tabs that may show; an endless last one stands for those folded, so "More ▾" keeps its room.
+  const open = Math.min(folded ?? tabs.length, tabs.length);
+  const openSizes = sizes && {
+    ...sizes,
+    widths: open < tabs.length ? [...sizes.widths.slice(0, open), Infinity] : sizes.widths,
+  };
+  // Until the strip is measured (as on the server) every open tab shows and the strip clips the rest.
+  const shownCount = openSizes ? Math.min(howManyFit(openSizes, kept), open) : open;
   const shown = tabs.slice(0, shownCount);
   const more = tabs.slice(shownCount);
   const moreChosen = more.some((tab) => tab.value === value);
