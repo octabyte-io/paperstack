@@ -74,6 +74,13 @@ The bottom of an entry's details offers ways on from it:
 From [Organization access tokens](organization-access-tokens.md), **See its activity** opens the log
 filtered to one token the same way.
 
+## One document's entries
+
+A document's own page has an **Activity** tab with just that document's entries, newest first, each
+saying who did what and when (see [Document page](documents.md#document-page)). **See all in the
+audit log** there opens this page filtered to the document, with every column and each entry's
+details.
+
 ## How long entries are kept
 
 The audit log keeps every entry forever, unless whoever runs the server sets it to keep only so many

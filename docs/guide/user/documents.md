@@ -92,6 +92,10 @@ the tabs under it. On the right are the tabs:
   back to Documents.
 - **Versions**: every version of the file, to download or restore. **Preview** on a version shows it
   on the left, marked as an older version; **Show the current version** goes back.
+- **Activity**, for the Owner and Admins only: the document's entries in the [audit log](audit-log.md),
+  newest first, each saying who did what and when. **Show older entries** loads more, and **See all in
+  the audit log** opens the audit log filtered to this document. A document nothing has happened to
+  yet says so.
 - **More ▾**: the tabs plugins add, which work as in the details panel.
 
 ## Change the title
