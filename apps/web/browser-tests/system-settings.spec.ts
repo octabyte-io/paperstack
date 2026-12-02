@@ -92,12 +92,12 @@ test('Sara sees the failed thumbnail on Settings → System, retries it from the
     )
     .toBe(true);
 
-  // The Auto-tag row links to its Jobs section in Settings → Plugins.
+  // The Auto-tag row links to the Commands & jobs tab of its page in Settings → Plugins.
   const autoTagRow = page.locator(`[data-plugin="${autoTag.name}"]`);
   await autoTagRow.getByRole('link', { name: autoTag.displayName, exact: true }).click();
-  await expect(page).toHaveURL(`/settings/plugins?plugin=${autoTag.name}`);
+  await expect(page).toHaveURL(`/settings/plugins/${autoTag.name}?tab=jobs`);
   await expect(
-    page.getByRole('dialog', { name: `Details for ${autoTag.displayName}` }),
+    page.getByRole('main').getByRole('tabpanel', { name: 'Commands & jobs' }),
   ).toContainText('Jobs');
 
   // Ali, a Member, keeps the open status page and has no System item.

@@ -1,6 +1,7 @@
 import { plainZip, solidPng, twoPagePdf } from '@paperstack/config/test-files';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { chooseFiles } from './choose-files';
+import { openDocumentPage } from './plugins';
 import { signInOncePerFile } from './stack';
 
 // Runs after the upload tests (files run in name order), as the Owner on freshly uploaded files of
@@ -92,9 +93,9 @@ test('a PNG and a 2-page PDF get their thumbnail without a reload, a new version
   // The worker has had its turn: the ZIP still has only its icon.
   await expectIconOnly(tileOf(zip));
 
-  // A new version in another colour: the row goes back to the icon, then shows the new picture.
-  await png.getByRole('cell').first().click();
-  const panel = page.getByRole('dialog', { name: 'Details for Green square' });
+  // A new version in another colour, from the document page: back on the list, the row shows the
+  // new picture.
+  const panel = await openDocumentPage(page, 'Green square');
   const popUp = page.getByRole('dialog', { name: 'Upload new version' });
   await panel.getByRole('button', { name: 'Upload new version' }).click();
   await chooseFiles(popUp.getByRole('button', { name: /Choose a file/ }), [
@@ -102,8 +103,9 @@ test('a PNG and a 2-page PDF get their thumbnail without a reload, a new version
   ]);
   await popUp.getByRole('button', { name: 'Upload' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Version 2 uploaded' })).toBeVisible();
+  await expect(panel.locator('header').getByText('v2', { exact: true })).toBeVisible();
+  await page.goto('/');
   await expect(png.getByText('v2', { exact: true })).toBeVisible();
-  await expectIconOnly(tileOf(png));
   await expectPicture(tileOf(png), 2, 'blue');
   await expectIconOnly(tileOf(zip));
 });

@@ -1,7 +1,9 @@
 import { expect, type Locator, test } from '@playwright/test';
 import { clickUntil } from './click-until';
+import { pickTab } from './frames';
 import { lineOf } from './fields';
 import { resultIds, searchFor } from './search';
+import { openDocumentPage } from './plugins';
 import { owner, signInOncePerFile, viewer } from './stack';
 
 // Runs after the upload tests (files run in name order), so the Viewer sees the owner's documents,
@@ -113,16 +115,11 @@ test('a Viewer opens a document\'s details panel and finds no edit controls and 
 });
 
 test("a Viewer opens a document's Versions tab and downloads version 1", async ({ page }) => {
-  await page
-    .locator('[data-document]')
-    .filter({ hasText: 'Smoke survey' })
-    .getByRole('cell')
-    .first()
-    .click();
-  const panel = page.getByRole('dialog', { name: 'Details for Smoke survey' });
+  const main = await openDocumentPage(page, 'Smoke survey');
 
-  await panel.getByRole('tab', { name: 'Versions' }).click();
-  const history = panel.getByRole('region', { name: 'Version history' });
+  const history = (await pickTab(page, main, 'Versions')).getByRole('region', {
+    name: 'Version history',
+  });
   await expect(history.getByRole('listitem')).toHaveCount(1);
   await expect(history.getByRole('listitem')).toContainText('Version 1');
   await expect(history.getByRole('listitem')).toContainText('Current');
@@ -153,16 +150,11 @@ test('a Viewer previews "Red and blue pages" with its eye, and both pages are dr
 test('a Viewer sees the restored versions of "Tenancy agreement" but no Restore button', async ({
   page,
 }) => {
-  await page
-    .locator('[data-document]')
-    .filter({ hasText: 'Tenancy agreement' })
-    .getByRole('cell')
-    .first()
-    .click();
-  const panel = page.getByRole('dialog', { name: 'Details for Tenancy agreement' });
+  const main = await openDocumentPage(page, 'Tenancy agreement');
 
-  await panel.getByRole('tab', { name: 'Versions' }).click();
-  const history = panel.getByRole('region', { name: 'Version history' });
+  const history = (await pickTab(page, main, 'Versions')).getByRole('region', {
+    name: 'Version history',
+  });
   await expect(history.getByRole('listitem')).toHaveCount(7);
   await expect(history.getByRole('link', { name: 'Restored from v1' })).toBeVisible();
   await expect(history.getByRole('link', { name: 'Download version 1' })).toBeVisible();

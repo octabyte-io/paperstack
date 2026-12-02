@@ -13,7 +13,13 @@ import {
 import { answer, type Named } from './api';
 import { chooseFiles } from './choose-files';
 import { lineOf } from './fields';
-import { deleteLeftovers, openDetails, openPluginSettings, rowOf, workerTimeout } from './plugins';
+import {
+  deleteLeftovers,
+  openDocumentPage,
+  openPluginSettings,
+  rowOf,
+  workerTimeout,
+} from './plugins';
 import { sidebarLink, signInOncePerFile } from './stack';
 
 // The AI settings demo, on the same stack as the AI demo (plugin-ai.spec.ts): 20 older tiny text
@@ -165,12 +171,13 @@ test('Sara sets Title, Tags and Fields to Fill in automatically: Ali’s scanned
   ]);
   await expect(rowOf(page, uploadedTitle)).toHaveCount(1);
   const invoice = (await rowOf(page, uploadedTitle).getAttribute('data-document')) ?? '';
-  await openDetails(page, uploadedTitle);
+  await openDocumentPage(page, uploadedTitle);
   const filled = page.getByRole('list', { name: 'Filled in automatically' });
   await expect(filled.getByRole('listitem')).toHaveCount(8, { timeout: readingTimeout });
 
-  // Opened afresh, named by the AI's title: the tags, the five values and the card.
-  const panel = await openDetails(page, full.title);
+  // Its document page opened afresh, named by the AI's title: the tags, the five values and the
+  // card.
+  const panel = await openDocumentPage(page, full.title);
   const tags = panel.getByRole('region', { name: 'Tags', exact: true });
   await expect(tags).toContainText('invoice');
   await expect(tags).toContainText('acme');

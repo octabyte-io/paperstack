@@ -1,6 +1,7 @@
 import { realPdf } from '@paperstack/config/test-files';
 import { expect, test } from '@playwright/test';
 import { chooseFiles } from './choose-files';
+import { clickUntil } from './click-until';
 import { owner, signInOncePerFile } from './stack';
 
 // Runs after the upload tests (files run in name order), on its own freshly uploaded file, so the
@@ -8,7 +9,7 @@ import { owner, signInOncePerFile } from './stack';
 
 signInOncePerFile();
 
-test('the Owner edits the title in place, then renames the file name and downloads it under the new name', async ({
+test('the Owner edits the title in place in the details panel, then renames the file name on the document page and downloads it under the new name', async ({
   page,
 }) => {
   const file = { name: 'scan_0042.pdf', mimeType: 'application/pdf', buffer: realPdf(2048) };
@@ -46,18 +47,25 @@ test('the Owner edits the title in place, then renames the file name and downloa
     order,
   );
 
-  await panel.getByRole('button', { name: 'Edit file name' }).click();
-  const fileNameBox = panel.getByRole('textbox', { name: 'File name' });
+  // The file name is on the document page, which Open details opens.
+  await panel.getByRole('link', { name: 'Open details' }).click();
+  await expect(page).toHaveURL(`/documents/${documentId ?? ''}`);
+  const main = page.getByRole('main');
+  const details = main.getByRole('tabpanel', { name: 'Details' });
+  const fileNameBox = details.getByRole('textbox', { name: 'File name' });
+  await clickUntil(details.getByRole('button', { name: 'Edit file name' }), fileNameBox);
   await expect(fileNameBox).toHaveValue('scan_0042');
   await expect(fileNameBox.locator('..')).toContainText('.pdf');
   await fileNameBox.fill('Electricity March');
-  // Clicking away saves, as Enter does.
-  // (the panel's header, the first "Details" in it).
-  await panel.getByText('Details', { exact: true }).first().click();
+  // Clicking away saves, as Enter does (the header's version pill, which does nothing).
+  await main.locator('header').getByText('v1', { exact: true }).click();
   await expect(fileNameBox).toHaveCount(0);
-  await expect(panel.getByRole('definition').first()).toHaveText('Electricity March.pdf');
+  await expect(details.getByText('Electricity March.pdf', { exact: true })).toBeVisible();
 
   const saving = page.waitForEvent('download');
-  await panel.getByRole('link', { name: 'Download March electricity bill' }).click();
+  await main
+    .locator('header')
+    .getByRole('link', { name: 'Download March electricity bill' })
+    .click();
   expect((await saving).suggestedFilename()).toBe('Electricity March.pdf');
 });

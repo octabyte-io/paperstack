@@ -3,6 +3,7 @@ import { type APIRequestContext, expect, type Locator, type Page, test } from '@
 import { answer } from './api';
 import {
   openPluginMenu,
+  openPluginPage,
   openPlugins,
   pluginRow,
   stepTimeout,
@@ -57,14 +58,7 @@ test.afterEach(async ({ page }) => {
   await tidyUp(page.request);
 });
 
-/** Opens `plugin`'s details from its ⋯ menu and answers the panel. */
-async function openDetails(page: Page, plugin: ShownPlugin): Promise<Locator> {
-  await (await openPluginMenu(page, plugin)).getByRole('menuitem', { name: 'Details' }).click();
-  const panel = page.getByRole('dialog', { name: `Details for ${plugin.displayName}` });
-  await expect(panel).toBeVisible();
-  return panel;
-}
-
+/** Closes the plugin's details panel open on Settings → Plugins. */
 async function closeDetails(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Close details' }).click();
   await expect(page.getByRole('dialog', { name: /^Details for / })).toHaveCount(0);
@@ -84,8 +78,8 @@ async function done(refused: Locator): Promise<void> {
   await expect(refused).toHaveCount(0);
 }
 
-/** The "Ready to run?" checklist in `panel`. */
-const readyToRun = (panel: Locator) => panel.getByRole('region', { name: 'Ready to run?' });
+/** The "Ready to run?" checklist on a plugin page's Overview tab (`overview`). */
+const readyToRun = (overview: Locator) => overview.getByRole('region', { name: 'Ready to run?' });
 
 test('Sara is told File PDFs into a folder needs a newer Auto-tag, and walks Needs Hello through Hello being installed, turned on, off, kept and back on', async ({
   page,
@@ -116,7 +110,7 @@ test('Sara is told File PDFs into a folder needs a newer Auto-tag, and walks Nee
   await closeDetails(page);
   await expect(pluginRow(page, pdfFolder.name)).toContainText('Installed');
 
-  // Needs Hello: installed, its checklist says Hello isn't, and installs it in one click.
+  // Needs Hello: installed, its page's checklist says Hello isn't, and installs it in one click.
   await takePluginStep(page, needsHello, {
     step: 'Install…',
     title: `Install ${needsHello.displayName}?`,
@@ -124,7 +118,7 @@ test('Sara is told File PDFs into a folder needs a newer Auto-tag, and walks Nee
   });
   const needsHelloRow = pluginRow(page, needsHello.name);
   await expect(needsHelloRow).toContainText('Installed');
-  let panel = await openDetails(page, needsHello);
+  let panel = await openPluginPage(page, needsHello);
   let checklist = readyToRun(panel);
   await expect(checklist).toContainText('0 of 1 ready');
   await expect(checklist).toContainText('Not installed yet.');
@@ -134,7 +128,7 @@ test('Sara is told File PDFs into a folder needs a newer Auto-tag, and walks Nee
   await expect(install).toHaveCount(0, { timeout: stepTimeout });
   await expect(checklist).toContainText('Installed but off.');
   await expect(checklist).toContainText('0 of 1 ready');
-  await closeDetails(page);
+  await openPlugins(page);
   await expect(pluginRow(page, hello.name)).toContainText('Installed');
 
   // Turning Needs Hello on is refused while Hello is off.
@@ -148,14 +142,14 @@ test('Sara is told File PDFs into a folder needs a newer Auto-tag, and walks Nee
   await expect(needsHelloRow).toContainText('Installed');
 
   // The checklist turns Hello on through its approval pop-up; then Needs Hello turns on.
-  panel = await openDetails(page, needsHello);
+  panel = await openPluginPage(page, needsHello);
   checklist = readyToRun(panel);
   await checklist.getByRole('button', { name: `Turn on ${hello.displayName}` }).click();
   const approval = page.getByRole('dialog', { name: `Turn on ${hello.displayName}?` });
   await approval.getByRole('button', { name: 'Approve and turn on' }).click();
   await expect(approval).toHaveCount(0, { timeout: stepTimeout });
   await expect(checklist).toContainText('1 of 1 ready');
-  await closeDetails(page);
+  await openPlugins(page);
   await expect(pluginRow(page, hello.name)).toContainText('Enabled');
   await takePluginStep(page, needsHello, {
     step: 'Turn on…',
@@ -181,11 +175,11 @@ test('Sara is told File PDFs into a folder needs a newer Auto-tag, and walks Nee
     .filter({ hasNot: page.getByRole('note') })
     .getByText(`Needs ${hello.displayName} >=1.0.0`, { exact: true });
   await expect(heldOff).toBeVisible();
-  panel = await openDetails(page, needsHello);
+  panel = await openPluginPage(page, needsHello);
   checklist = readyToRun(panel);
   await expect(checklist).toContainText('0 of 1 ready');
   await expect(checklist).toContainText('It is on but held off');
-  await closeDetails(page);
+  await openPlugins(page);
 
   // Uninstalling Hello is refused while Needs Hello is installed.
   await (await openPluginMenu(page, hello)).getByRole('menuitem', { name: 'Uninstall…' }).click();

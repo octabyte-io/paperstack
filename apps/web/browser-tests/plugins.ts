@@ -40,6 +40,19 @@ export async function openDetails(page: Page, title: string): Promise<Locator> {
   return panel;
 }
 
+/**
+ * Opens Documents afresh and the document page of the document titled `title`, through the title's
+ * link on its row; answers the page's main part (its header, file and tabs).
+ */
+export async function openDocumentPage(page: Page, title: string): Promise<Locator> {
+  await page.goto('/');
+  await rowOf(page, title).getByRole('link', { name: title, exact: true }).click();
+  await expect(page).toHaveURL(/\/documents\/[^/?]+$/);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('tablist', { name: 'Show' })).toBeVisible();
+  return main;
+}
+
 /** The tag chips the row shows (each chip carries its name as its hover text). */
 export const chipsOf = (row: Locator) => row.locator('span[title]:visible');
 
@@ -71,13 +84,32 @@ export async function openPluginMenu(page: Page, plugin: ShownPlugin): Promise<L
   return menu(page);
 }
 
-/** Opens `plugin`'s details from its ⋯ menu on Settings → Plugins; answers its settings form. */
+/** A tab of a plugin's page, as its address names it: Settings, Commands & jobs, or Scopes & events. */
+const pluginPageTabs = {
+  Overview: undefined,
+  Settings: 'settings',
+  'Commands & jobs': 'jobs',
+  'Scopes & events': 'scopes',
+} as const;
+
+/** Opens `plugin`'s page under Settings → Plugins on its tab `tab`; answers that tab's body. */
+export async function openPluginPage(
+  page: Page,
+  plugin: ShownPlugin,
+  tab: keyof typeof pluginPageTabs = 'Overview',
+): Promise<Locator> {
+  const query = pluginPageTabs[tab];
+  await page.goto(`/settings/plugins/${plugin.name}${query === undefined ? '' : `?tab=${query}`}`);
+  const body = page.getByRole('main').getByRole('tabpanel', { name: tab });
+  await expect(body).toBeVisible();
+  return body;
+}
+
+/** Opens `plugin`'s page on its Settings tab; answers its settings form. */
 export async function openPluginSettings(page: Page, plugin: ShownPlugin): Promise<Locator> {
-  await openPlugins(page);
-  await (await openPluginMenu(page, plugin)).getByRole('menuitem', { name: 'Details' }).click();
-  const form = page
-    .getByRole('dialog', { name: `Details for ${plugin.displayName}` })
-    .getByRole('form', { name: `${plugin.displayName} settings` });
+  const form = (await openPluginPage(page, plugin, 'Settings')).getByRole('form', {
+    name: `${plugin.displayName} settings`,
+  });
   await expect(form).toBeVisible();
   return form;
 }

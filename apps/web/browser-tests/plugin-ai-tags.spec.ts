@@ -11,7 +11,7 @@ import {
 } from './ai';
 import { answer, type Named } from './api';
 import { chooseFiles } from './choose-files';
-import { deleteLeftovers, openDetails, rowOf, workerTimeout } from './plugins';
+import { deleteLeftovers, openDocumentPage, rowOf, workerTimeout } from './plugins';
 import { sidebarLink, signInOncePerFile } from './stack';
 
 // The AI tags demo, on the same stack as the AI demo (plugin-ai.spec.ts): with OCR on and Auto
@@ -70,7 +70,7 @@ test('Ali’s new invoice gets the existing tags “invoice” and “acme” in
     { name: `${title}.pdf`, mimeType: 'application/pdf', buffer: invoicePdf() },
   ]);
   await expect(rowOf(page, title)).toHaveCount(1);
-  const section = aiSectionIn(await openDetails(page, title));
+  const section = aiSectionIn(await openDocumentPage(page, title));
 
   // "invoice" and "acme" in their own colours; "Q3-2026" dashed and marked new.
   const tags = suggestionRow(section, 'Tags');

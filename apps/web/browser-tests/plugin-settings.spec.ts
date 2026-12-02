@@ -8,6 +8,7 @@ import {
   expectTags,
   openPluginMenu,
   openPlugins,
+  openPluginSettings,
   pluginRow,
   rowOf,
   stepTimeout,
@@ -50,13 +51,9 @@ const autoTagLabels = [
   'Text tag',
 ];
 
-/** Opens `plugin`'s details from its ⋯ menu, answering its settings form. */
+/** Opens `plugin`'s page on its Settings tab, answering its settings form. */
 async function openSettings(page: Page, plugin: ShownPlugin) {
-  await (await openPluginMenu(page, plugin)).getByRole('menuitem', { name: 'Details' }).click();
-  const panel = page.getByRole('dialog', { name: `Details for ${plugin.displayName}` });
-  const form = panel.getByRole('form', { name: `${plugin.displayName} settings` });
-  await expect(form).toBeVisible();
-  return { panel, form };
+  return { form: await openPluginSettings(page, plugin) };
 }
 
 /** Saves the form, waiting for its toast. */
@@ -65,11 +62,6 @@ async function saveSettings(page: Page, plugin: ShownPlugin, form: ReturnType<Pa
   await expect(
     page.getByRole('status').filter({ hasText: `${plugin.displayName} settings saved` }),
   ).toBeVisible();
-}
-
-async function closeDetails(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Close details' }).click();
-  await expect(page.getByRole('dialog', { name: /^Details for / })).toHaveCount(0);
 }
 
 /**
@@ -134,7 +126,6 @@ test('Sara renames Auto-tag’s PDF tag to Scans and switches tagging off, then 
   await pdfTag.fill('Scans');
   await saveSettings(page, autoTag, form);
   await expect(form.getByTestId('setting-tag-PDF tag')).toHaveText('Changed');
-  await closeDetails(page);
 
   const scanned = await uploadPdf(page, titles.scans, realPdf(3072));
   await expectTags(page, scanned, ['Scans']);
@@ -147,7 +138,6 @@ test('Sara renames Auto-tag’s PDF tag to Scans and switches tagging off, then 
   await expect(form.getByTestId('setting-tag-Tag new documents by file type')).toHaveText(
     'Changed',
   );
-  await closeDetails(page);
   // One a PDF reader can draw, so its thumbnail shows its event was delivered.
   const untagged = await uploadPdf(page, titles.untagged, twoPagePdf());
   await expect(untagged.locator('[data-page-tile] img')).toHaveCount(1, { timeout: workerTimeout });
@@ -168,9 +158,9 @@ test('Sara renames Auto-tag’s PDF tag to Scans and switches tagging off, then 
   ({ form } = await openSettings(page, settingsCheck));
   await form.getByLabel('Signature', { exact: true }).fill(`Kind regards, ${owner.name}`);
   await saveSettings(page, settingsCheck, form);
-  await closeDetails(page);
 
-  // The save shows in the list at once: only the API key is still to fill in.
+  // The save shows in the list: only the API key is still to fill in.
+  await openPlugins(page);
   await (
     await openPluginMenu(page, settingsCheck)
   )
@@ -180,18 +170,23 @@ test('Sara renames Auto-tag’s PDF tag to Scans and switches tagging off, then 
   await expect(
     approval.getByRole('list', { name: 'Before turning it on' }).getByRole('listitem'),
   ).toHaveText(['Fill in API key first']);
-  // Trying anyway opens its form with the API key marked.
+  // Trying anyway opens its quick look saying the API key is empty; Fill in opens its form on its
+  // page with the API key marked.
   await approval.getByRole('button', { name: 'Approve and turn on' }).click();
   await expect(approval).toHaveCount(0, { timeout: stepTimeout });
   const panel = page.getByRole('dialog', { name: `Details for ${settingsCheck.displayName}` });
-  form = panel.getByRole('form', { name: `${settingsCheck.displayName} settings` });
+  await panel.getByRole('link', { name: 'Fill in' }).click();
+  await expect(page).toHaveURL(/\/settings\/plugins\/settings-check\?tab=settings&needs=apiKey$/);
+  form = page
+    .getByRole('main')
+    .getByRole('form', { name: `${settingsCheck.displayName} settings` });
   await expect(form).toContainText(`Fill in API key to turn ${settingsCheck.displayName} on.`);
   const keyField = form.getByTestId('secret-field-apiKey');
   await expect(form.getByTestId('needed-apiKey')).toBeVisible();
   await keyField.getByLabel('API key', { exact: true }).fill(apiKey);
   await saveSettings(page, settingsCheck, form);
-  await closeDetails(page);
 
+  await openPlugins(page);
   await takePluginStep(page, settingsCheck, {
     step: 'Turn on…',
     title: `Turn on ${settingsCheck.displayName}?`,
@@ -215,7 +210,6 @@ test('Sara renames Auto-tag’s PDF tag to Scans and switches tagging off, then 
   const seen = await Promise.all(bodies);
   expect(seen.length).toBeGreaterThan(0);
   expect(seen.filter((body) => body.includes(apiKey))).toEqual([]);
-  await closeDetails(page);
 
   // The audit log says the API key was set, and never what it is.
   await page

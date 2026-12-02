@@ -2,7 +2,7 @@ import { contractScanPdf, orderTiff, textPdf } from '@paperstack/config/test-fil
 import { expect, test } from '@playwright/test';
 import { answer } from './api';
 import { chooseFiles } from './choose-files';
-import { deleteLeftovers, openDetails, rowOf, workerTimeout } from './plugins';
+import { deleteLeftovers, openDocumentPage, rowOf, workerTimeout } from './plugins';
 import { findsAfterReading, leavesOut } from './search';
 import { sidebarLink, signInOncePerFile } from './stack';
 
@@ -10,7 +10,7 @@ import { sidebarLink, signInOncePerFile } from './stack';
 // (scripts/smoke-ocr.ts). With OCR on, Ali uploads the scanned Contract-scan.pdf, the fax Order.tiff
 // and a typed PDF. Search finds the contract by "Harrowgate", a word only in the picture of its page
 // 4, quoted with the word in bold; the order by "4471", on page 2 of the fax; and the typed PDF by
-// its own words. Ali uploads version 2 of the contract from its details panel: "Glasgow" now finds
+// its own words. Ali uploads version 2 of the contract from its document page: "Glasgow" now finds
 // it and "Bristol", only in version 1, no longer does. Restores and limits stay in the plugin's own
 // tests. Runs before the other OCR demos and the upload tests (files run in name order), which start
 // with OCR not installed and no documents, so at the end it deletes its documents for good and
@@ -63,8 +63,8 @@ test('Ali’s scanned contract is found by "Harrowgate" in bold, the fax by "447
   await findsAfterReading(page, 'harbourmaster', ids.typed, workerTimeout);
   await findsAfterReading(page, 'Bristol', ids.contract, workerTimeout);
 
-  // Version 2 of the contract, from its details panel: Glasgow instead of Bristol on page 2.
-  const panel = await openDetails(page, titles.contract);
+  // Version 2 of the contract, from its document page: Glasgow instead of Bristol on page 2.
+  const panel = await openDocumentPage(page, titles.contract);
   const popUp = page.getByRole('dialog', { name: 'Upload new version' });
   await panel.getByRole('button', { name: 'Upload new version' }).click();
   await chooseFiles(popUp.getByRole('button', { name: /Choose a file/ }), [

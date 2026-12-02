@@ -15,7 +15,7 @@ import { chooseFiles } from './choose-files';
 import {
   deleteLeftovers,
   installAndTurnOn,
-  openDetails,
+  openDocumentPage,
   openPlugins,
   openPluginSettings,
   rowOf,
@@ -95,7 +95,7 @@ test('Sara points AI at another server with a key that never comes back, gets a 
     { name: `${titles.uploaded}.pdf`, mimeType: 'application/pdf', buffer: invoicePdf() },
   ]);
   await expect(rowOf(page, titles.uploaded)).toHaveCount(1);
-  const section = aiSectionIn(await openDetails(page, titles.uploaded));
+  const section = aiSectionIn(await openDocumentPage(page, titles.uploaded));
   await expect(suggestionRow(section, 'Title')).toContainText(suggested.title, {
     timeout: workerTimeout,
   });
@@ -107,7 +107,7 @@ test('Sara points AI at another server with a key that never comes back, gets a 
   await vera.goto('/sign-in');
   await signIn(vera, viewer);
   await expect(vera).toHaveURL('/');
-  const hers = aiSectionIn(await openDetails(vera, titles.uploaded));
+  const hers = aiSectionIn(await openDocumentPage(vera, titles.uploaded));
   await expect(suggestionRow(hers, 'Title')).toContainText(suggested.title);
   await expect(suggestionRow(hers, 'Description')).toContainText(suggested.description);
   await expect(
@@ -121,24 +121,22 @@ test('Sara points AI at another server with a key that never comes back, gets a 
   await title.getByRole('button', { name: 'Edit' }).click();
   await title.getByRole('textbox', { name: 'Title' }).fill(titles.accepted);
   await title.getByRole('button', { name: 'Accept' }).click();
-  // The details panel is named after the document's title, so it now goes by the new one.
-  const renamed = aiSectionIn(page.getByRole('dialog', { name: `Details for ${titles.accepted}` }));
-  await expect(suggestionRow(renamed, 'Title')).toContainText('Accepted by you');
-  await expect(suggestionRow(renamed, 'Title')).toContainText('edited before accepting');
+  await expect(suggestionRow(section, 'Title')).toContainText('Accepted by you');
+  await expect(suggestionRow(section, 'Title')).toContainText('edited before accepting');
+  await expect(page.getByRole('heading', { level: 1, name: titles.accepted })).toBeVisible();
   await page.goto('/');
   await expect(rowOf(page, titles.accepted)).toHaveCount(1);
 
   // And Rejects the description: struck through, the document's description left empty.
-  const reopened = aiSectionIn(await openDetails(page, titles.accepted));
+  const reopened = aiSectionIn(await openDocumentPage(page, titles.accepted));
   await expect(suggestionRow(reopened, 'Title')).toContainText('Accepted by you');
   const description = suggestionRow(reopened, 'Description');
   await description.getByRole('button', { name: 'Reject' }).click();
   await expect(description).toContainText('Rejected by you');
   await expect(description.locator('del')).toHaveText(suggested.description);
+  const documentId = new URL(page.url()).pathname.split('/').at(-1) ?? '';
   const { description: kept } = await answer<{ description: string }>(
-    await page.request.get(
-      `/api/v1/documents/${(await rowOf(page, titles.accepted).getAttribute('data-document')) ?? ''}`,
-    ),
+    await page.request.get(`/api/v1/documents/${documentId}`),
   );
   expect(kept).toBe('');
 

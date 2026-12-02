@@ -45,6 +45,8 @@ test('Documents: the details panel', async ({ page }) => {
       .filter({ has: page.getByTitle(pictured.title, { exact: true }) });
     const panel = page.getByRole('dialog', { name: `Details for ${pictured.title}` });
     await clickUntil(row.getByRole('cell').first(), panel);
+    // The quick look, drawn in full: its first page and Open details.
+    await expect(panel.getByRole('link', { name: 'Open details' })).toBeVisible();
   });
 });
 

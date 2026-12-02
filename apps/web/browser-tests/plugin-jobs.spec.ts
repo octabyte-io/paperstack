@@ -6,7 +6,7 @@ import {
   deleteLeftovers,
   installAndTurnOn,
   expectTags,
-  openPluginMenu,
+  openPluginPage,
   openPlugins,
   pluginRow,
   rowOf,
@@ -98,9 +98,8 @@ test('Sara turns Auto-tag on late and clicks Tag existing documents: after the a
   await expect(row).toContainText('Not installed');
   await installAndTurnOn(page, autoTag);
 
-  // Its details: the command under Commands, asking before it runs.
-  await (await openPluginMenu(page, autoTag)).getByRole('menuitem', { name: 'Details' }).click();
-  const details = page.getByRole('dialog', { name: `Details for ${autoTag.displayName}` });
+  // Its page's Commands & jobs tab: the command under Commands, asking before it runs.
+  const details = await openPluginPage(page, autoTag, 'Commands & jobs');
   await expect(details).toContainText('Commands');
   await expect(details).toContainText('Tags every document already here by its file type');
   const button = details.getByRole('button', { name: command, exact: true });

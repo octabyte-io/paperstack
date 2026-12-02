@@ -6,7 +6,7 @@ import { clickUntil } from './click-until';
 import { joinedMember } from './join';
 import {
   deleteLeftovers,
-  openDetails,
+  openDocumentPage,
   openPluginMenu,
   openPlugins,
   pluginRow,
@@ -206,7 +206,7 @@ test('Omar, a Member, watches a receipt go Waiting, Reading… and Done in its O
 
   // He opens it at once: even before OCR has its upload, the section checks every 3 seconds by
   // itself, so it moves on to Waiting with no reopening.
-  const section = sectionIn(await openDetails(omar.page, titles.sheet));
+  const section = sectionIn(await openDocumentPage(omar.page, titles.sheet));
   await expect(pill(section, 'Waiting')).toBeVisible({ timeout: workerTimeout });
   await expect(pill(section, 'Reading…')).toBeVisible({ timeout: workerTimeout });
   await expect(pill(section, 'Done')).toBeVisible({ timeout: workerTimeout });
@@ -230,7 +230,7 @@ test('Omar, a Member, watches a receipt go Waiting, Reading… and Done in its O
   await vera.goto('/sign-in');
   await signIn(vera, viewer);
   await expect(vera).toHaveURL('/');
-  const hers = sectionIn(await openDetails(vera, titles.sheet));
+  const hers = sectionIn(await openDocumentPage(vera, titles.sheet));
   await expect(pill(hers, 'Done')).toBeVisible({ timeout: workerTimeout });
   await expect(hers.getByRole('region', { name: 'Words OCR read' })).toContainText(word);
   await expect(hers.getByRole('button', { name: 'Copy text' })).toBeVisible();

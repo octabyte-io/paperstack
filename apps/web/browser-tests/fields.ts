@@ -1,7 +1,8 @@
 // What the fields browser tests share: the Fields settings page, a field's options page, and the
-// Fields card of "Water bill".
+// Fields card on "Water bill"'s document page.
 import { expect, type Locator, type Page } from '@playwright/test';
 import { clickUntil } from './click-until';
+import { openDocumentPage } from './plugins';
 import { sidebarLink } from './stack';
 
 /** The upload tests' document the fields tests fill in. */
@@ -53,17 +54,16 @@ export async function newField(
 export const fieldNames = (page: Page) =>
   page.getByRole('table', { name: 'Fields' }).locator('[data-field-name]');
 
-/** Opens "Water bill"'s details panel from the documents list and answers its Fields card. */
+/**
+ * Opens "Water bill"'s document page from the documents list and answers the Fields card on its
+ * Details tab, which lists every field (the details panel shows only the filled-in ones).
+ */
 export async function openFieldsCard(page: Page): Promise<Locator> {
-  await page
-    .locator('[data-document]')
-    .filter({ hasText: documentTitle })
-    .getByRole('cell')
-    .first()
-    .click();
-  return page
-    .getByRole('dialog', { name: `Details for ${documentTitle}` })
+  const card = (await openDocumentPage(page, documentTitle))
+    .getByRole('tabpanel', { name: 'Details' })
     .getByRole('region', { name: 'Fields' });
+  await expect(card).toBeVisible();
+  return card;
 }
 
 /** The Fields card's line for the field `name` (its name, then its value). */

@@ -6,6 +6,7 @@ import {
   installAndTurnOn,
   expectTags,
   openPluginMenu,
+  openPluginPage,
   openPlugins,
   pluginRow,
   rowOf,
@@ -53,18 +54,19 @@ async function uploadDocuments(api: APIRequestContext): Promise<void> {
     await answer(await api.post('/api/v1/documents', { multipart: { file } }));
 }
 
-/** Opens Auto-tag's details and checks they say it keeps 2 records, then closes them. */
+/**
+ * Opens Auto-tag's page and checks its Overview says it keeps 2 records, then goes back to
+ * Settings → Plugins.
+ */
 async function expectTwoRecords(page: Page): Promise<void> {
-  await (await openPluginMenu(page, autoTag)).getByRole('menuitem', { name: 'Details' }).click();
-  const details = page.getByRole('dialog', { name: `Details for ${autoTag.displayName}` });
-  const kept = details.getByTestId('plugin-data');
+  const overview = await openPluginPage(page, autoTag);
+  const kept = overview.getByTestId('plugin-data');
   await expect(kept).toHaveText(/^2 records/);
-  await details.getByRole('button', { name: 'What’s counted' }).click();
-  await expect(details.getByRole('listitem').filter({ hasText: 'Tagged documents' })).toHaveText(
+  await overview.getByRole('button', { name: 'What’s counted' }).click();
+  await expect(overview.getByRole('listitem').filter({ hasText: 'Tagged documents' })).toHaveText(
     /^Tagged documents2/,
   );
-  await details.getByRole('button', { name: 'Close details' }).click();
-  await expect(details).toHaveCount(0);
+  await openPlugins(page);
 }
 
 /** The tags the api lists named one of the demo's. */

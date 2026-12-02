@@ -1,7 +1,7 @@
 import { expect, type FrameLocator, type Request, test } from '@playwright/test';
 import { answer } from './api';
 import { frameOnPdf, openFrame, openTab, tidyFrame } from './frames';
-import { openPluginMenu, openPlugins, workerTimeout } from './plugins';
+import { openPluginPage, workerTimeout } from './plugins';
 import { signInOncePerFile } from './stack';
 
 // The walls of a sandboxed plugin frame, on a stack whose plugins folder holds the test-only
@@ -164,15 +164,9 @@ test('Escape check’s sandboxed settings section, on its page under Settings �
       data: { approvedScopes: [] },
     }),
   );
-  await openPlugins(page);
-  await (
-    await openPluginMenu(page, escapeCheck)
-  )
-    .getByRole('menuitem', { name: 'Details' })
-    .click();
-  const section = page
-    .getByRole('dialog', { name: `Details for ${escapeCheck.displayName}` })
-    .getByRole('region', { name: 'Escape check settings' });
+  const section = (await openPluginPage(page, escapeCheck, 'Settings')).getByRole('region', {
+    name: 'Escape check settings',
+  });
 
   await expect(section.getByText('Not official · sandboxed')).toBeVisible();
   await expect(section.locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts allow-forms');

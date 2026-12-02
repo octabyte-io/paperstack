@@ -5,9 +5,9 @@ import { chooseFiles } from './choose-files';
 import {
   deleteLeftovers,
   installAndTurnOn,
-  openDetails,
-  openPluginMenu,
+  openDocumentPage,
   openPlugins,
+  openPluginSettings,
   rowOf,
   stepTimeout,
   workerTimeout,
@@ -32,24 +32,15 @@ const ocr = { name: 'ocr', displayName: 'OCR' };
 
 const titles = { letter: 'OCR settings letter', receipt: 'OCR settings receipt' };
 
-/** Opens OCR's details from its ⋯ menu, answering its settings form. */
-async function openSettings(page: Page): Promise<Locator> {
-  await openPlugins(page);
-  await (await openPluginMenu(page, ocr)).getByRole('menuitem', { name: 'Details' }).click();
-  const panel = page.getByRole('dialog', { name: `Details for ${ocr.displayName}` });
-  const form = panel.getByRole('form', { name: `${ocr.displayName} settings` });
-  await expect(form).toBeVisible();
-  return form;
-}
+/** Opens OCR's page on its Settings tab, answering its settings form. */
+const openSettings = (page: Page): Promise<Locator> => openPluginSettings(page, ocr);
 
-/** Saves the form, waiting for its toast, and closes the details. */
-async function saveAndClose(page: Page, form: Locator): Promise<void> {
+/** Saves the form, waiting for its toast. */
+async function save(page: Page, form: Locator): Promise<void> {
   await form.getByRole('button', { name: 'Save changes' }).click();
   await expect(
     page.getByRole('status').filter({ hasText: `${ocr.displayName} settings saved` }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Close details' }).click();
-  await expect(page.getByRole('dialog', { name: /^Details for / })).toHaveCount(0);
 }
 
 /** Uploads the JPG or PNG `buffer` titled `title` from Documents; answers its id once listed. */
@@ -109,9 +100,7 @@ test('Sara sees OCR’s Provider, Languages and Auto OCR on their defaults and f
   await expect(autoOcr).toBeChecked();
 
   // Below the form, the five languages built into the image, and no warning: English is installed.
-  const box = page
-    .getByRole('dialog', { name: `Details for ${ocr.displayName}` })
-    .getByRole('region', { name: 'Languages on this server' });
+  const box = page.getByRole('main').getByRole('region', { name: 'Languages on this server' });
   await expect(
     box
       .getByRole('list', { name: 'Installed languages' })
@@ -132,7 +121,7 @@ test('Sara sees OCR’s Provider, Languages and Auto OCR on their defaults and f
   await expect(
     languages.getByRole('list', { name: 'Languages ticked' }).getByRole('listitem'),
   ).toHaveText(['English', 'German']);
-  await saveAndClose(page, form);
+  await save(page, form);
   const letter = await upload(page, titles.letter, {
     extension: 'jpg',
     mimeType: 'image/jpeg',
@@ -144,13 +133,13 @@ test('Sara sees OCR’s Provider, Languages and Auto OCR on their defaults and f
   form = await openSettings(page);
   await form.getByRole('switch', { name: 'Auto OCR' }).click();
   await expect(form.getByRole('switch', { name: 'Auto OCR' })).not.toBeChecked();
-  await saveAndClose(page, form);
+  await save(page, form);
   const receipt = await upload(page, titles.receipt, {
     extension: 'png',
     mimeType: 'image/png',
     buffer: await receiptPicture('png'),
   });
-  const section = (await openDetails(page, titles.receipt)).getByRole('region', {
+  const section = (await openDocumentPage(page, titles.receipt)).getByRole('region', {
     name: ocr.displayName,
     exact: true,
   });
@@ -161,7 +150,7 @@ test('Sara sees OCR’s Provider, Languages and Auto OCR on their defaults and f
   await leavesOut(page, 'Starbucks', receipt);
 
   // Run OCR still reads it, Auto OCR off or not.
-  const again = (await openDetails(page, titles.receipt)).getByRole('region', {
+  const again = (await openDocumentPage(page, titles.receipt)).getByRole('region', {
     name: ocr.displayName,
     exact: true,
   });

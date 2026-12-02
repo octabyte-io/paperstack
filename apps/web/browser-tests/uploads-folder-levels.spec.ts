@@ -141,8 +141,7 @@ async function onFinance(
   const hisPanel = aliPage.getByRole('dialog', { name: `Details for ${title}` });
   await expect(hisPanel).toBeVisible();
   await expect(hisPanel.getByRole('link', { name: `Download ${title}` })).toHaveCount(0);
-  for (const name of ['Edit title', 'Edit file name', 'Upload new version', 'Move to trash'])
-    await expect(hisPanel.getByRole('button', { name })).toHaveCount(0);
+  await expect(hisPanel.getByRole('button', { name: 'Edit title' })).toHaveCount(0);
 
   // Sara, at Edit, is told she can't delete. She uploads a document of her own into Finance.
   await saraPage.goto(folderAddress);
@@ -160,12 +159,18 @@ async function onFinance(
   });
   await expect(documentRow(saraPage, hers)).toBeVisible();
 
-  // She renames the Owner's document, whose panel offers no Move to trash. The panel then stays
-  // open: the list reads its rows again while thumbnails are being made, so a row opened later
-  // could already carry the level the Owner gives next.
+  // She renames the Owner's document, whose panel's ⋯ menu offers Download but no Move to trash.
+  // The panel then stays open: the list reads its rows again while thumbnails are being made, so a
+  // row opened later could already carry the level the Owner gives next.
   const herPanel = detailsPanel(saraPage);
   await clickUntil(documentRow(saraPage, title).getByRole('cell').first(), herPanel);
-  await expect(herPanel.getByRole('button', { name: 'Move to trash' })).toHaveCount(0);
+  const herMenu = saraPage.getByRole('menu');
+  await clickUntil(herPanel.getByRole('button', { name: 'More', exact: true }), herMenu);
+  await expect(herMenu.getByRole('menuitem', { name: 'Download' })).toBeVisible();
+  await expect(herMenu.getByRole('menuitem', { name: 'Move to trash' })).toHaveCount(0);
+  await saraPage.keyboard.press('Escape');
+  await expect(herMenu).toHaveCount(0);
+  await expect(herPanel).toBeVisible();
   const renamed = `Paid supplier bill ${run}`;
   await herPanel.getByRole('button', { name: 'Edit title' }).click();
   const titleBox = herPanel.getByRole('textbox', { name: 'Title' });

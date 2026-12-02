@@ -1,6 +1,7 @@
 import { textPdf } from '@paperstack/config/test-files';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { chooseFiles } from './choose-files';
+import { pickTab } from './frames';
 import { findsAfterReading as findsAfter, leavesOut } from './search';
 import { signInOncePerFile } from './stack';
 
@@ -22,13 +23,14 @@ const txtWord = 'quartermaster';
 const findsAfterReading = (page: Page, words: string, id: string) =>
   findsAfter(page, words, id, readingTimeout);
 
-/** Opens document `id`'s details panel from its result for `words`. */
-async function openPanel(page: Page, words: string, id: string): Promise<Locator> {
+/** Opens document `id`'s document page from its result's title for `words`; answers its main part. */
+async function openPage(page: Page, words: string, id: string): Promise<Locator> {
   const result = await findsAfterReading(page, words, id);
-  await result.getByRole('heading').click();
-  const panel = page.getByRole('dialog', { name: 'Details for Port inspection' });
-  await expect(panel).toBeVisible();
-  return panel;
+  await result.getByRole('link', { name: 'Port inspection', exact: true }).click();
+  await expect(page).toHaveURL(`/documents/${id}`);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('tablist', { name: 'Show' })).toBeVisible();
+  return main;
 }
 
 test('a word only inside a PDF finds it with the word bold in a quote; a TXT new version swaps the words that find it, and restoring v1 brings the old word back', async ({
@@ -47,8 +49,8 @@ test('a word only inside a PDF finds it with the word bold in a quote; a TXT new
   const found = await findsAfterReading(page, pdfWord, id);
   await expect(found.getByRole('blockquote').first().locator('strong')).toHaveText([pdfWord]);
 
-  // Version 2, a TXT with another word, uploaded from the result's details panel.
-  const panel = await openPanel(page, pdfWord, id);
+  // Version 2, a TXT with another word, uploaded from the result's document page.
+  const panel = await openPage(page, pdfWord, id);
   const popUp = page.getByRole('dialog', { name: 'Upload new version' });
   await panel.getByRole('button', { name: 'Upload new version' }).click();
   await chooseFiles(popUp.getByRole('button', { name: /Choose a file/ }), [
@@ -65,9 +67,10 @@ test('a word only inside a PDF finds it with the word bold in a quote; a TXT new
   await findsAfterReading(page, txtWord, id);
 
   // Restoring version 1 adds version 3 with its bytes, read again: the PDF's word finds it again.
-  const restoring = await openPanel(page, txtWord, id);
-  await restoring.getByRole('tab', { name: 'Versions' }).click();
-  await restoring
+  const restoring = await openPage(page, txtWord, id);
+  await (
+    await pickTab(page, restoring, 'Versions')
+  )
     .getByRole('region', { name: 'Version history' })
     .getByRole('button', { name: 'Restore version 1' })
     .click();

@@ -51,7 +51,12 @@ test('the Owner searches "contract" from the top bar: the title match comes abov
   expect(ids).not.toContain(old);
   await expect(signedResult.locator('strong')).toHaveText(['Contract']);
 
-  await signedResult.getByRole('heading').click();
+  // Its title links to its document page; a click anywhere else on it (here its version pill)
+  // opens the details panel.
+  await expect(
+    signedResult.getByRole('link', { name: 'Signed Contract 2024', exact: true }),
+  ).toHaveAttribute('href', `/documents/${signed}`);
+  await signedResult.getByText('v1', { exact: true }).click();
   await expect(
     page.getByRole('dialog', { name: 'Details for Signed Contract 2024' }),
   ).toBeVisible();

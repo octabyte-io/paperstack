@@ -2,14 +2,15 @@ import { readFile } from 'node:fs/promises';
 import { realPdf, transparentPng } from '@paperstack/config/test-files';
 import { expect, test } from '@playwright/test';
 import { chooseFiles } from './choose-files';
+import { openDocumentPage } from './plugins';
 import { signInOncePerFile } from './stack';
 
 // Runs after the upload tests (files run in name order), as the Owner on a freshly uploaded file
-// of its own: adding versions from the details panel, and seeing and downloading them.
+// of its own: adding versions from its document page, and seeing and downloading them.
 
 signInOncePerFile();
 
-test('a new version from the details panel: its toast opens the history, the row follows the new file, v1 still downloads, a cut upload is retried, and one closed mid-upload carries on in the upload panel', async ({
+test('a new version from the document page: its toast opens the history, the page follows the new file, v1 still downloads, a cut upload is retried, and one closed mid-upload carries on in the upload panel', async ({
   page,
 }) => {
   const original = realPdf(3072);
@@ -20,8 +21,8 @@ test('a new version from the details panel: its toast opens the history, the row
     .locator('[data-document]')
     .filter({ has: page.getByTitle('Lease', { exact: true }) });
   await expect(row).toHaveCount(1);
-  await row.getByRole('cell').first().click();
-  const panel = page.getByRole('dialog', { name: 'Details for Lease' });
+  const panel = await openDocumentPage(page, 'Lease');
+  const pill = (version: string) => panel.locator('header').getByText(version, { exact: true });
   const popUp = page.getByRole('dialog', { name: 'Upload new version' });
   const scan = { name: 'Lease scan.png', mimeType: 'image/png', buffer: await transparentPng() };
 
@@ -33,8 +34,7 @@ test('a new version from the details panel: its toast opens the history, the row
   const toast = page.getByRole('status').filter({ hasText: 'Version 2 uploaded' });
   await expect(toast).toBeVisible();
   await expect(popUp).toHaveCount(0);
-  await expect(row.getByText('v2', { exact: true })).toBeVisible();
-  await expect(row.getByRole('cell').nth(1)).toHaveText('PNG image');
+  await expect(pill('v2')).toBeVisible();
   await expect(panel.getByText('Lease.png', { exact: true })).toBeVisible();
 
   await toast.getByRole('button', { name: 'History' }).click();
@@ -65,7 +65,7 @@ test('a new version from the details panel: its toast opens the history, the row
   await expect(popUp).toContainText('the connection dropped');
   await popUp.getByRole('button', { name: 'Retry' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Version 3 uploaded' })).toBeVisible();
-  await expect(row.getByText('v3', { exact: true })).toBeVisible();
+  await expect(pill('v3')).toBeVisible();
 
   // Closing the pop-up mid-upload hands the upload to the upload panel, which carries it on.
   const uploads = page.getByRole('region', { name: 'Uploads' });
@@ -88,5 +88,5 @@ test('a new version from the details panel: its toast opens the history, the row
   await expect(uploads).toContainText('0 of 1 uploaded');
   letGo();
   await expect(page.getByRole('status').filter({ hasText: 'Version 4 uploaded' })).toBeVisible();
-  await expect(row.getByText('v4', { exact: true })).toBeVisible();
+  await expect(pill('v4')).toBeVisible();
 });

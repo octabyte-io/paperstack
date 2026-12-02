@@ -3,7 +3,7 @@ import { aiAndOcrUninstalled, aiIsOn, aiSectionIn, fakeAnswers, ocrIsOn } from '
 import { answer, type Named } from './api';
 import { chooseFiles } from './choose-files';
 import { lineOf } from './fields';
-import { deleteLeftovers, openDetails, rowOf, workerTimeout } from './plugins';
+import { deleteLeftovers, openDocumentPage, rowOf, workerTimeout } from './plugins';
 import { sidebarLink, signInOncePerFile } from './stack';
 
 // The AI fields demo, on the same stack as the AI demo (plugin-ai.spec.ts): with OCR on and Auto
@@ -86,7 +86,8 @@ test('Ali’s new invoice gets Invoice Number, Invoice Date, Due Date, Customer 
     { name: `${titles.uploaded}.txt`, mimeType: 'text/plain', buffer: Buffer.from(invoiceText) },
   ]);
   await expect(rowOf(page, titles.uploaded)).toHaveCount(1);
-  let section = aiSectionIn(await openDetails(page, titles.uploaded));
+  const main = await openDocumentPage(page, titles.uploaded);
+  const section = aiSectionIn(main);
 
   // One row per field, in field order, each value shown as the field shows it.
   const rows = section.getByRole('list', { name: 'Suggested field values' }).getByRole('listitem');
@@ -96,15 +97,14 @@ test('Ali’s new invoice gets Invoice Number, Invoice Date, Due Date, Customer 
   );
 
   // Accept all takes the title, the description and every field, all still empty, and sums it up
-  // in one note: the panel is then named by the accepted title.
+  // in one note: the page's heading then shows the accepted title.
   await section.getByRole('button', { name: 'Accept all' }).click();
   await expect(
     page
       .getByRole('status')
       .filter({ hasText: 'Accepted the title and the description. Saved 5 fields.' }),
   ).toBeVisible({ timeout: workerTimeout });
-  const panel = page.getByRole('dialog', { name: `Details for ${titles.accepted}` });
-  section = aiSectionIn(panel);
+  await expect(main.getByRole('heading', { level: 1, name: titles.accepted })).toBeVisible();
   for (const { name } of fields) {
     await expect(
       section.getByRole('listitem', { name, exact: true }).getByRole('img', { name: 'Accepted' }),
@@ -112,7 +112,7 @@ test('Ali’s new invoice gets Invoice Number, Invoice Date, Due Date, Customer 
   }
 
   // The Fields card shows them at once.
-  const card = panel.getByRole('region', { name: 'Fields', exact: true });
+  const card = main.getByRole('region', { name: 'Fields', exact: true });
   for (const { name, shown } of fields) {
     await expect(lineOf(card, name).getByRole('definition')).toHaveText(shown);
   }

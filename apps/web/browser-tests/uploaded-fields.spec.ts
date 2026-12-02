@@ -11,7 +11,7 @@ import { sidebarLink, signInOncePerFile } from './stack';
 
 // Runs after the upload tests (files run in name order) on their "Water bill", and before the
 // Viewer tests, which find its values. Walks the fields demo as the Owner: make "Invoice Number"
-// (Text) and "Amount" (Number) in Settings › Fields, fill both in the details panel, see them kept
+// (Text) and "Amount" (Number) in Settings › Fields, fill both on its document page, see them kept
 // after a reload, have a bad number refused, rename Amount to "Total", move it up, and delete an
 // unused field.
 
@@ -59,7 +59,7 @@ test('the Owner makes "Invoice Number" and "Amount", fills them on "Water bill",
   await expect(amountBox).toHaveValue('12abc');
   await amountBox.press('Escape');
   await expect(amountBox).toHaveCount(0);
-  await expect(page.getByRole('dialog', { name: `Details for ${documentTitle}` })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: documentTitle })).toBeVisible();
   await expect(lineOf(card, 'Amount').getByRole('definition')).toHaveText('1,234.50');
   await page.keyboard.press('Escape');
 

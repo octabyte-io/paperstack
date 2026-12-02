@@ -36,9 +36,9 @@ export async function fakeAnswers(given: unknown): Promise<void> {
   expect(set.status).toBe(204);
 }
 
-/** The "AI suggestions" section in a document's details `panel`. */
-export const aiSectionIn = (panel: Locator) =>
-  panel.getByRole('region', { name: 'AI suggestions', exact: true });
+/** The "AI suggestions" section on a document page (`main`, its main part). */
+export const aiSectionIn = (main: Locator) =>
+  main.getByRole('region', { name: 'AI suggestions', exact: true });
 
 /** The section's row of the suggestion for `kind`, or its Tags row. */
 export const suggestionRow = (section: Locator, kind: 'Title' | 'Description' | 'Tags') =>

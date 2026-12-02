@@ -11,7 +11,7 @@ import {
   suggestionRow,
 } from './ai';
 import { chooseFiles } from './choose-files';
-import { deleteLeftovers, openDetails, rowOf, workerTimeout } from './plugins';
+import { deleteLeftovers, openDocumentPage, rowOf, workerTimeout } from './plugins';
 import { sidebarLink, signInOncePerFile } from './stack';
 
 // The AI on scans demo, on the same stack as the AI demo (plugin-ai.spec.ts): with OCR on and Auto
@@ -48,7 +48,7 @@ test('Ali’s invoice photo has no words yet for AI, then after “Run OCR” th
     { name: `${title}.jpg`, mimeType: 'image/jpeg', buffer: await invoicePhotoJpg() },
   ]);
   await expect(rowOf(page, title)).toHaveCount(1);
-  const panel = await openDetails(page, title);
+  const panel = await openDocumentPage(page, title);
 
   // No words yet: no spinner and no Suggest, the same for everyone.
   const section = aiSectionIn(panel);

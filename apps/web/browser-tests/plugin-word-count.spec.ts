@@ -3,7 +3,7 @@ import { type APIRequestContext, expect, type Locator, test } from '@playwright/
 import { answer, tagNamed } from './api';
 import {
   installAndTurnOn,
-  openDetails,
+  openDocumentPage,
   openPluginMenu,
   openPlugins,
   pluginRow,
@@ -12,9 +12,9 @@ import {
 import { signIn, signInOncePerFile, viewer } from './stack';
 
 // The sandboxed plugin screen demo, on a stack whose plugins folder holds the built community
-// "Word count" example (not official: its one details-panel section runs in a sandboxed frame), as
+// "Word count" example (not official: its one document page section runs in a sandboxed frame), as
 // `pnpm smoke`'s does (scripts/smoke-plugins.ts). Sara, the Owner, turns it on through the
-// approval pop-up and sees it isn't official. On an uploaded PDF the panel's "Word count" section
+// approval pop-up and sees it isn't official. On an uploaded PDF's page the "Word count" section
 // shows as many words as the PDF's file text holds; the system turning dark switches the frame to
 // dark without reloading it; a Viewer sees the same count. A document moved into a limited folder
 // while the section reads its text says Word count can't see it, even to the Owner. Turned off
@@ -54,11 +54,11 @@ async function wordsRead(api: APIRequestContext, id: string): Promise<number> {
   return [...pieces].filter((piece) => piece.isWordLike).length;
 }
 
-/** The panel's "Word count" section. */
-const sectionIn = (panel: Locator) => panel.getByRole('region', { name: wordCount.displayName });
+/** The "Word count" section on a document page (`main`, its main part). */
+const sectionIn = (main: Locator) => main.getByRole('region', { name: wordCount.displayName });
 
 /** What the section's sandboxed frame shows. */
-const frameOf = (panel: Locator) => sectionIn(panel).locator('iframe').contentFrame();
+const frameOf = (main: Locator) => sectionIn(main).locator('iframe').contentFrame();
 
 test('Sara turns Word count on and sees it isn’t official; on a PDF its sandboxed section counts the file text’s words, follows dark mode without reloading, shows a Viewer the same count, can’t see a limited-folder document, and goes once it is turned off', async ({
   page,
@@ -81,7 +81,7 @@ test('Sara turns Word count on and sees it isn’t official; on a PDF its sandbo
 
   // On the PDF, in light mode: the section counts the words its file text holds.
   await page.emulateMedia({ colorScheme: 'light' });
-  const panel = await openDetails(page, titles.report);
+  const panel = await openDocumentPage(page, titles.report);
   const frame = frameOf(panel);
   await expect(frame.getByText(`${String(words)} words`, { exact: true })).toBeVisible({
     timeout: workerTimeout,
@@ -105,7 +105,7 @@ test('Sara turns Word count on and sees it isn’t official; on a PDF its sandbo
   await them.goto('/sign-in');
   await signIn(them, viewer);
   await expect(them).toHaveURL('/');
-  const theirPanel = await openDetails(them, titles.report);
+  const theirPanel = await openDocumentPage(them, titles.report);
   await expect(
     frameOf(theirPanel).getByText(`${String(words)} words`, { exact: true }),
   ).toBeVisible({ timeout: workerTimeout });
@@ -134,7 +134,7 @@ test('Sara turns Word count on and sees it isn’t official; on a PDF its sandbo
     moved();
     await route.continue();
   });
-  const hiddenPanel = await openDetails(page, titles.hidden);
+  const hiddenPanel = await openDocumentPage(page, titles.hidden);
   await textAsked;
   await expect(
     frameOf(hiddenPanel).getByText(
@@ -145,7 +145,7 @@ test('Sara turns Word count on and sees it isn’t official; on a PDF its sandbo
 
   // Turned off behind both pages' backs. Sara tags the PDF: the section reads its text again, is
   // refused, and goes with the note that Word count was turned off.
-  const reportPanel = await openDetails(page, titles.report);
+  const reportPanel = await openDocumentPage(page, titles.report);
   await expect(frameOf(reportPanel).getByText(`${String(words)} words`)).toBeVisible();
   const tag = await tagNamed(page.request, 'Word count checked');
   expect((await page.request.post(`/api/v1/plugins/${wordCount.name}/disable`)).status()).toBe(200);

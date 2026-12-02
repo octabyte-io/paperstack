@@ -14,7 +14,7 @@ import { sidebarLink, signInOncePerFile } from './stack';
 // Runs after the upload tests (files run in name order) on their "Water bill", and before the
 // Viewer tests, which find its options. Walks the select fields demo as the Owner: make
 // "Department" (Select) and "Regions" (Multi-select), type their options into each options page's
-// add box, choose Finance and tick EU and US in the details panel, see them kept after a reload,
+// add box, choose Finance and tick EU and US on its document page, see them kept after a reload,
 // rename HR to People, remove the unused APAC at once and the used US after a count confirm.
 
 signInOncePerFile();

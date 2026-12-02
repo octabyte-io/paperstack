@@ -1,6 +1,8 @@
 import { realPdf } from '@paperstack/config/test-files';
 import { expect, type Page, test } from '@playwright/test';
 import { chooseFiles } from './choose-files';
+import { pickTab } from './frames';
+import { openDocumentPage } from './plugins';
 import { signInOncePerFile } from './stack';
 
 // Runs after the upload tests (files run in name order), each on its own freshly uploaded files:
@@ -104,11 +106,8 @@ test('a file whose document is in the trash says so, and its link goes to the Tr
   await expect(row).toHaveCount(1);
   await row.getByRole('cell').first().click();
   const details = page.getByRole('dialog', { name: 'Details for Old contract' });
-  await details.getByRole('button', { name: 'Move to trash' }).click();
-  await details
-    .getByRole('group', { name: 'Move this document to the trash?' })
-    .getByRole('button', { name: 'Move to trash' })
-    .click();
+  await details.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Move to trash' }).click();
   await expect(row).toHaveCount(0);
 
   await pick(page, [contract]);
@@ -158,8 +157,7 @@ test('a new version the same as the current one is stopped, and one the same as 
   await pick(page, [first]);
   const row = rowsOf(page, 'Boat licence');
   await expect(row).toHaveCount(1);
-  await row.getByRole('cell').first().click();
-  const details = page.getByRole('dialog', { name: 'Details for Boat licence' });
+  const details = await openDocumentPage(page, 'Boat licence');
   const popUp = page.getByRole('dialog', { name: 'Upload new version' });
   await details.getByRole('button', { name: 'Upload new version' }).click();
   await chooseFiles(popUp.getByRole('button', { name: /Choose a file/ }), [second]);
@@ -183,8 +181,9 @@ test('a new version the same as the current one is stopped, and one the same as 
 
   await expect(popUp).toHaveCount(0);
   await expect(page.getByRole('status').filter({ hasText: 'v1 restored as v3' })).toBeVisible();
-  await expect(row.getByText('v3', { exact: true })).toBeVisible();
-  await details.getByRole('tab', { name: 'Versions' }).click();
-  const versions = details.getByRole('region', { name: 'Version history' }).getByRole('listitem');
+  await expect(details.locator('header').getByText('v3', { exact: true })).toBeVisible();
+  const versions = (await pickTab(page, details, 'Versions'))
+    .getByRole('region', { name: 'Version history' })
+    .getByRole('listitem');
   await expect(versions.first()).toContainText('Restored from v1');
 });

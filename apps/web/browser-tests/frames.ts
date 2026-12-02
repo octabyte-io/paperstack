@@ -11,7 +11,7 @@ import {
 } from '@playwright/test';
 import { answer } from './api';
 import { clickUntil } from './click-until';
-import { rowOf } from './plugins';
+import { openDocumentPage } from './plugins';
 
 /** A test-only plugin with one sandboxed section, its title being the plugin's display name. */
 export interface FramePlugin {
@@ -40,25 +40,24 @@ export async function frameOnPdf(
 
 /**
  * Opens Documents afresh (a document uploaded through the api since the page loaded shows only on
- * a fresh load), then the details panel of the document titled `title`; answers `plugin`'s frame
- * there.
+ * a fresh load), then the document page of the document titled `title`; answers `plugin`'s frame
+ * in its section on the Details tab.
  */
 export async function openFrame(
   page: Page,
   title: string,
   plugin: FramePlugin,
 ): Promise<FrameLocator> {
-  await page.goto('/');
-  const section = page
-    .getByRole('dialog', { name: `Details for ${title}` })
-    .getByRole('region', { name: plugin.displayName });
-  await clickUntil(rowOf(page, title).getByRole('cell').first(), section);
+  const section = (await openDocumentPage(page, title)).getByRole('region', {
+    name: plugin.displayName,
+  });
+  await expect(section).toBeVisible();
   return section.locator('iframe').contentFrame();
 }
 
 /**
- * Opens `plugin`'s tab `tab` in the details panel of the document titled `title` (from under
- * "More ▾" when it doesn't fit the strip), its frame drawn; answers the tab's body.
+ * Opens `plugin`'s tab `tab` on the document page of the document titled `title` (from under
+ * "More ▾", where the plugins' tabs sit), its frame drawn; answers the tab's body.
  */
 export async function openTab(
   page: Page,
@@ -67,22 +66,26 @@ export async function openTab(
   tab: string,
 ): Promise<Locator> {
   await openFrame(page, title, plugin);
-  return pickTab(page, page.getByRole('dialog', { name: `Details for ${title}` }), tab);
+  return pickTab(page, page.getByRole('main'), tab);
 }
 
 /**
- * Picks the tab `tab` in the open details `panel`, from under "More ▾" when it doesn't fit the
- * strip; answers the tab's body.
+ * Picks the tab `tab` on the open document page (`main`, its main part), from under "More ▾" when
+ * it isn't on the strip; answers the tab's body. Clicked until it shows: a click before the page
+ * has hydrated does nothing yet.
  */
-export async function pickTab(page: Page, panel: Locator, tab: string): Promise<Locator> {
-  const strip = panel.getByRole('tablist', { name: 'Show' });
+export async function pickTab(page: Page, main: Locator, tab: string): Promise<Locator> {
+  const strip = main.getByRole('tablist', { name: 'Show' });
   const shown = strip.getByRole('tab', { name: tab });
-  if (await shown.isVisible()) await shown.click();
+  const body = main.getByRole('tabpanel', { name: tab });
+  if (await shown.isVisible()) await clickUntil(shown, body);
   else {
-    await strip.getByRole('tab', { name: 'More' }).click();
-    await page.getByRole('menuitemradio', { name: tab }).click();
+    const item = page.getByRole('menuitemradio', { name: tab });
+    await clickUntil(strip.getByRole('tab', { name: 'More' }), item);
+    await item.click();
   }
-  return panel.getByRole('tabpanel', { name: tab });
+  await expect(body).toBeVisible();
+  return body;
 }
 
 /**

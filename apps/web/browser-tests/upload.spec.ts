@@ -240,14 +240,15 @@ test('the row icon saves the file under its file name, and a row click opens the
   const panel = page.getByRole('dialog', { name: `Details for ${title}` });
   await expect(panel).toBeVisible();
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText(title);
-  await expect(panel.getByRole('definition').first()).toHaveText(file.name);
-  await expect(panel.getByRole('term').first()).toHaveText('File name');
+  await expect(panel.getByRole('term').first()).toHaveText('Type');
+  await expect(panel.getByRole('definition').first()).toHaveText('PDF · 64 KB');
   await expect(panel.getByRole('region', { name: 'Folder' })).toContainText('No folder');
   await expect(panel.getByRole('region', { name: 'Tags' })).toContainText('Tags · 0');
   await expect(panel.getByRole('combobox', { name: 'Add a tag' })).toBeVisible();
-  const panelLink = panel.getByRole('link', { name: `Download ${title}` });
-  await expect(panelLink).toHaveText('Download · 64 KB');
-  await expect(panelLink).toHaveAttribute('href', address);
+  await expect(panel.getByRole('link', { name: `Download ${title}` })).toHaveAttribute(
+    'href',
+    address,
+  );
   // Give a late download from the row click a second to start before counting.
   await expect(page.waitForEvent('download', { timeout: 1000 })).rejects.toThrow();
   expect(downloads).toEqual([file.name]);
@@ -294,14 +295,14 @@ test('the owner moves a fresh document to the trash from its panel, takes it bac
   const ids = () => rows.evaluateAll((all) => all.map((one) => one.getAttribute('data-document')));
   const order = await ids();
 
-  await row.getByRole('cell').first().click();
   const panel = page.getByRole('dialog', { name: `Details for ${title}` });
-  await panel.getByRole('button', { name: 'Move to trash' }).click();
-  const asking = panel.getByRole('group', { name: 'Move this document to the trash?' });
-  await asking.getByRole('button', { name: 'Keep it' }).click();
-  await expect(asking).toHaveCount(0);
-  await panel.getByRole('button', { name: 'Move to trash' }).click();
-  await asking.getByRole('button', { name: 'Move to trash' }).click();
+  /** Opens the row's details panel and picks Move to trash in its ⋯ menu, which moves it at once. */
+  const trashFromPanel = async () => {
+    await row.getByRole('cell').first().click();
+    await panel.getByRole('button', { name: 'More', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Move to trash' }).click();
+  };
+  await trashFromPanel();
 
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(row).toHaveCount(0);
@@ -314,9 +315,7 @@ test('the owner moves a fresh document to the trash from its panel, takes it bac
   await page.reload();
   await expect(row).toBeVisible();
 
-  await row.getByRole('cell').first().click();
-  await panel.getByRole('button', { name: 'Move to trash' }).click();
-  await asking.getByRole('button', { name: 'Move to trash' }).click();
+  await trashFromPanel();
   await expect(row).toHaveCount(0);
   await page.getByRole('link', { name: 'Trash', exact: true }).click();
   await expect(page).toHaveURL('/trash');
@@ -330,9 +329,7 @@ test('the owner moves a fresh document to the trash from its panel, takes it bac
   await expect(row).toBeVisible();
   expect(await ids()).toEqual(order);
 
-  await row.getByRole('cell').first().click();
-  await panel.getByRole('button', { name: 'Move to trash' }).click();
-  await asking.getByRole('button', { name: 'Move to trash' }).click();
+  await trashFromPanel();
   await expect(row).toHaveCount(0);
   await page.getByRole('link', { name: 'Trash', exact: true }).click();
   await trashed.getByRole('button', { name: `Delete ${title} for good` }).click();
