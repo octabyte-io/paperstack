@@ -21,7 +21,7 @@ Done when every question you are about to ask is one only the user can answer: n
 
 ## 2. Check the size
 
-- **Very small** (a wording change, one obvious line): needs no spec. Say so and offer to make the change directly, the way `/build`'s [`IMPLEMENTER.md`](../build/IMPLEMENTER.md) builds a ticket: test first, then `pnpm check`, then a push to `main`. If the user asked for a spec or a ticket, write it.
+- **Very small** (a wording change, one obvious line): needs no spec. Say so and offer to make the change directly, the way `/build`'s [`IMPLEMENTER.md`](../build/IMPLEMENTER.md) builds a ticket: test first, then a pull request whose GitHub checks gate the merge to `main` ([`PULL-REQUEST.md`](../build/PULL-REQUEST.md)). If the user asked for a spec or a ticket, write it.
 - **Small or medium** (most features): one session can hold the whole plan. Continue with step 3. Nothing goes on GitHub until step 6.
 - **Large**: more than one session can hold, because decisions hang on decisions not yet reachable, or the work spans several areas that each need their own round of questions. Read [`LARGE.md`](LARGE.md), section "Chart the map", and follow it instead of steps 3 to 6.
 
@@ -121,6 +121,6 @@ When a decision states a rule ("anything that deletes a document"), find every c
 
 ## 6. Publish
 
-Only after approval. Create the spec, then the tickets in blocker-first order as its sub-issues, then the blocking links, as [`GITHUB.md`](GITHUB.md) describes. Land any `GLOSSARY.md` and ADR changes straight on `main`: one commit saying what was decided (`Refs #<spec>` in its message), `git pull --rebase origin main`, then `git push origin main`, whose hook runs `pnpm check`. Never through a pull request, and never with `--no-verify`.
+Only after approval. Create the spec, then the tickets in blocker-first order as its sub-issues, then the blocking links, as [`GITHUB.md`](GITHUB.md) describes. Land any `GLOSSARY.md` and ADR changes through a pull request ([`PULL-REQUEST.md`](../build/PULL-REQUEST.md)): one commit saying what was decided (`Refs #<spec>` in its message) on a `plan/<spec-number>-<short-name>` branch, merged once its checks pass. Never pushed to `main` directly, and never with `--no-verify`.
 
 End with the spec's title, number and link, each ticket's title, number, link and label, and the next step: `/build <spec number>`.

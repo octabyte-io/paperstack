@@ -1,7 +1,8 @@
 # The checks of `pnpm check` on GitHub: on every pull request, by hand, and as the first jobs of the release
-# workflow, which calls this one. `pnpm check` still runs them on your own computer (and the pre-push hook before
-# each push); here they are cut into parts that run side by side, each on a runner of its own (the repo is public,
-# so GitHub-hosted runners cost nothing), and the run takes about as long as its slowest part.
+# workflow, which calls this one. Every change reaches `main` through a pull request, so this is the gate that keeps
+# `main` green. `pnpm check` still runs them on your own computer; here they are cut into parts that run side by
+# side, each on a runner of its own (the repo is public, so GitHub-hosted runners cost nothing), and the run takes
+# about as long as its slowest part.
 name: Checks
 
 on:

@@ -13,23 +13,23 @@ A self-hosted document management system: a NestJS api and worker (`apps/api`), 
 Four skills in `.claude/skills/`:
 
 - `/planning`: a rough idea → an approved `spec` issue and its tickets, asking me every decision. It only decides; it never writes the feature.
-- `/build`: a spec's tickets → tested commits pushed to `main`, then the issues closed.
-- `/fix`: a bug → a failing test, the fix pushed to `main`, and the issue closed.
+- `/build`: a spec's tickets → tested commits in one pull request, merged to `main` once its checks pass, then the issues closed.
+- `/fix`: a bug → a failing test, the fix merged to `main` through a pull request, and the issue closed.
 - `/ask`: a question about the code, answered plainly; it only reads.
 
 For a very small change, skip spec and tickets and make it directly (judge by the problem). Issues live in GitHub Issues; `CONTRIBUTING.md` lists the labels.
 
 ## If you are an outside contributor
 
-The skills and the rules below are the maintainer's. They commit and push straight to `main`, which you can't: work on a branch of your fork and open a pull request, as `CONTRIBUTING.md` says.
+The skills and the rules below are the maintainer's. They open pull requests from branches of this repo and merge them once the checks pass, which you can't: work on a branch of your fork and open a pull request, as `CONTRIBUTING.md` says.
 
 ## Working with me
 
-- Code standards: follow `CODING_STANDARDS.md` and the area file in `docs/standards/` (api, web, packages); run `pnpm check` before pushing.
+- Code standards: follow `CODING_STANDARDS.md` and the area file in `docs/standards/` (api, web, packages); the pull request's checks run `pnpm check`.
 - When asking me anything, use simple everyday words, give a real-world example so the choice is easy to picture, and always give your recommendation with a short reason.
-- Never open PRs or wait for human review. The real code always lives in `main`: commit it directly to `main` and push to `origin/main`. Side branches are fine for work that won't ship (prototypes, research notes, experiments); they are never merged.
+- Every change reaches `main` through a pull request, never a direct push: GitHub runs the checks on it, and once they pass you merge it yourself (rebase, no human review), as `.claude/skills/build/PULL-REQUEST.md` says. Prototypes, research notes and experiments stay on side branches that are never merged.
 - Never reference GitHub issue/PR numbers or links in repo files (code, docs, ADRs, glossary, comments). The files must make sense on their own, whatever happens to the issue tracker. Write the needed content inline instead.
-- GitHub Actions runs the checks (`checks.yml`, the parts of `pnpm check` side by side) on every pull request and at release, never on a push to `main`; `pnpm check` keeps working locally, and the pre-push hook runs it.
+- GitHub Actions runs the checks (`checks.yml`, the parts of `pnpm check` side by side, about 10 minutes) on every pull request and at release; that is the gate. `pnpm check` keeps working locally, but the pre-push hook no longer runs it.
 - UI design direction: the "Frost" glass look on a familiar DMS layout (Paperless/Drive-style), light, dark and system mode on every screen. Glass only on the frame (bars, sidebar, menus, floating panels); content stays solid. Side details open as a floating panel from the right, never by splitting the page. Thin scrollbars.
 - Styling: use Tailwind utility classes whenever possible; write raw CSS only where Tailwind can't (e.g. theme tokens and custom utilities in the shared stylesheet).
 - Docs: server instructions go in their own page in `docs/guide/server/` (listed in its `README.md`; a new setting also in `.env.example` and `settings.md`, a new command in `command.md`), never in README.md, which stays a short front page.
