@@ -3,21 +3,12 @@
 import { useState } from 'react';
 import { cantRunHere, type PluginList } from '@/plugin-list';
 import { withSavedSettings } from '@/plugin-settings';
-import {
-  type NeedsAnswer,
-  type PluginStep,
-  listAfterStep,
-  listAfterUninstall,
-  turnOnFirst,
-  withPlugin,
-  withoutKept,
-} from '@/plugin-steps';
-import type { Plugin } from '@/plugin-list';
+import { withPlugin, withoutKept } from '@/plugin-steps';
 import type { PersonLooking } from '@/signed-in';
 import { KeptData } from './kept-data';
 import { CantRunHereStrip, NoPluginsYet, UnreadableFolders } from './plugin-notes';
-import { type AskedStep, PluginStepDialog } from './plugin-step-dialog';
 import { type OpenedFor, PluginTable } from './plugin-table';
+import { usePluginSteps } from './use-plugin-steps';
 
 /**
  * Settings → Plugins' list as loaded (`list`): the "Can't run here" strip, the table (or the calm
@@ -45,36 +36,21 @@ export function PluginsSettings({
   person?: PersonLooking | undefined;
 }) {
   const [list, setList] = useState(loaded);
-  const [asked, setAsked] = useState<AskedStep>();
-  const [asking, setAsking] = useState(false);
-  // A fresh pop-up for each step picked, so nothing of the last one's answer is left in it.
-  const [askCount, setAskCount] = useState(0);
   // The details to open with the settings form's empty required fields marked.
   const [needed, setNeeded] = useState<OpenedFor | undefined>(
     opened === undefined ? undefined : { name: opened, needed: [], count: 0 },
   );
-  const openStep = (plugin: Plugin, step: PluginStep, needs?: NeedsAnswer) => {
-    setAsked({ plugin, step, needs });
-    setAsking(true);
-    setAskCount((count) => count + 1);
-  };
   const openDetails = (name: string, keys: string[] = []) => {
     setNeeded((last) => ({ name, needed: keys, count: (last?.count ?? 0) + 1 }));
   };
-  const ask = (plugin: Plugin, step: PluginStep) => {
-    if (step !== 'enable' || plugin.unmetNeeds.length === 0) {
-      openStep(plugin, step);
-      return;
-    }
-    void turnOnFirst(plugin).then((outcome) => {
-      if (outcome?.kind === 'done') {
-        setList((shown) => withPlugin(shown, outcome.plugin));
-        void listAfterStep(list, outcome.plugin).then(setList);
-      } else if (outcome?.kind === 'failed' && outcome.needsSettings)
-        openDetails(plugin.name, outcome.needsSettings);
-      else openStep(plugin, step, outcome?.kind === 'failed' ? outcome.needs : undefined);
-    });
-  };
+  const { ask, dialog } = usePluginSteps({
+    list,
+    setList,
+    onNeedsSettings: (plugin, keys) => {
+      openDetails(plugin.name, keys);
+    },
+    onOpenPlugin: openDetails,
+  });
 
   return (
     <>
@@ -106,27 +82,7 @@ export function PluginsSettings({
         }}
       />
       <UnreadableFolders folders={list.unreadable} />
-      <PluginStepDialog
-        key={askCount}
-        asked={asked}
-        open={asking}
-        onClose={() => {
-          setAsking(false);
-        }}
-        onNeedsSettings={(plugin, keys) => {
-          openDetails(plugin.name, keys);
-        }}
-        listed={new Set(list.plugins.map(({ name }) => name))}
-        onOpenPlugin={openDetails}
-        onDone={(outcome) => {
-          if (outcome.kind === 'done') {
-            setList((shown) => withPlugin(shown, outcome.plugin));
-            void listAfterStep(list, outcome.plugin).then(setList);
-          } else if (asked) {
-            void listAfterUninstall(list, asked.plugin.name).then(setList);
-          }
-        }}
-      />
+      {dialog}
     </>
   );
 }

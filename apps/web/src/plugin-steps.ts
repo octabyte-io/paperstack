@@ -22,6 +22,19 @@ export function pluginSteps(plugin: Plugin): PluginStep[] {
   return plugin.state === 'installed' ? ['enable', 'uninstall'] : ['uninstall'];
 }
 
+/** A step a plugin's next-step button offers: the one that moves it towards running, or off. */
+export type NextStep = Extract<PluginStep, 'install' | 'enable' | 'disable'>;
+
+/**
+ * The step `plugin`'s next-step button takes: Install when it isn't installed, Turn on when it is
+ * installed and off, Turn off when it is on; none when its state allows none of them (a plugin
+ * that doesn't fit, say). Uninstall is never one: it stays in the ⋯ menu.
+ */
+export const nextStep = (plugin: Plugin): NextStep | undefined =>
+  pluginSteps(plugin).find(
+    (step): step is NextStep => step === 'install' || step === 'enable' || step === 'disable',
+  );
+
 /**
  * `scopes` grouped by how far they reach, as the approval pop-up shows them: what it can see,
  * what it can change, what can't be undone, leaving out empty groups; each keeps `scopes`' order.

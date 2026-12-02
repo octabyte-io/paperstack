@@ -4,7 +4,7 @@ import { Check, X } from 'lucide-react';
 import { needLabel, type Plugin } from '@/plugin-list';
 import { needsOf, type NeedStanding } from '@/plugin-needs';
 import { type PluginStep, pluginSteps } from '@/plugin-steps';
-import { PluginLink } from './plugin-needs-facts';
+import { PluginLink, type PluginOpening } from './plugin-needs-facts';
 
 /** What a need's line says to do, and the step that fixes it when the page can take it. */
 function fixOf({ need, unmet, found, pill }: NeedStanding): { hint: string; step?: PluginStep } {
@@ -35,11 +35,11 @@ const fixWords: Partial<Record<PluginStep, string>> = { install: 'Install', enab
 /** One line of the checklist: ticked or crossed, the need (a link), what to do, and its fix. */
 function NeedCheck({
   standing,
-  onOpen,
+  opening,
   onStep,
 }: {
   standing: NeedStanding;
-  onOpen: (name: string) => void;
+  opening: PluginOpening;
   onStep: (plugin: Plugin, step: PluginStep) => void;
 }) {
   const { need, unmet, found } = standing;
@@ -54,12 +54,7 @@ function NeedCheck({
       />
       <div className="min-w-0 flex-1">
         <p>
-          <PluginLink
-            found={found !== undefined}
-            onOpen={() => {
-              onOpen(need.name);
-            }}
-          >
+          <PluginLink name={need.name} found={found !== undefined} {...opening}>
             {needLabel(need)}
           </PluginLink>
         </p>
@@ -84,20 +79,19 @@ function NeedCheck({
  * The "Ready to run?" checklist at the top of the details of a plugin that needs others: each
  * plugin it needs, ticked when it runs here and crossed when not, saying what to do; a one-click fix
  * where the page can take it (Install for one not installed, Turn on for one that is off, each
- * through its normal pop-up, `onStep`), else what to do in the plugins folder. Nothing for a plugin
- * that needs none.
+ * through its normal pop-up, `onStep`), else what to do in the plugins folder. Each need's name
+ * opens its details (`onOpen`) or links to its page (`addressOf`). Nothing for a plugin that needs
+ * none.
  */
 export function ReadyToRun({
   plugin,
   plugins,
-  onOpen,
   onStep,
-}: {
+  ...opening
+}: PluginOpening & {
   plugin: Plugin;
   /** Every plugin listed, to find the ones it needs. */
   plugins: readonly Plugin[];
-  /** Opens the details of the plugin named `name`. */
-  onOpen: (name: string) => void;
   /** A fix picked: `step` with needed plugin `plugin`. */
   onStep: (plugin: Plugin, step: PluginStep) => void;
 }) {
@@ -122,7 +116,12 @@ export function ReadyToRun({
       </h3>
       <ul className="divide-y divide-line text-sm">
         {needs.map((standing) => (
-          <NeedCheck key={standing.need.name} standing={standing} onOpen={onOpen} onStep={onStep} />
+          <NeedCheck
+            key={standing.need.name}
+            standing={standing}
+            opening={opening}
+            onStep={onStep}
+          />
         ))}
       </ul>
       {plugin.state === 'enabled' && ready < needs.length && (

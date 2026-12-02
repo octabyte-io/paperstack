@@ -27,19 +27,22 @@ const stepItems: Record<PluginStep, { label: string; Icon: LucideIcon }> = {
 };
 
 /**
- * A plugin's ⋯ menu (glass, a frame element): the `steps` its state allows, then Details. Its
- * clicks stay in the menu, so opening it doesn't also open the row's details.
+ * A plugin's ⋯ menu (glass, a frame element): the `steps` its state allows, then Details when
+ * `onDetails` opens them (not on the plugin's own page). Its clicks stay in the menu, so opening it
+ * doesn't also open the row's details. `size` is the ⋯ button's, `row` in a table.
  */
 export function PluginMenu({
   name,
   steps,
   onStep,
   onDetails,
+  size = 'row',
 }: {
   name: string;
   steps: readonly PluginStep[];
   onStep: (step: PluginStep) => void;
-  onDetails: () => void;
+  onDetails?: () => void;
+  size?: 'row' | 'header';
 }) {
   return (
     <span
@@ -51,7 +54,7 @@ export function PluginMenu({
       }}
     >
       <DropdownMenu>
-        <MoreMenuTrigger name={name} />
+        <MoreMenuTrigger name={name} size={size} />
         <DropdownMenuContent align="end" className="min-w-36">
           {steps.map((step) => {
             const { label, Icon } = stepItems[step];
@@ -67,10 +70,12 @@ export function PluginMenu({
               </DropdownMenuItem>
             );
           })}
-          <DropdownMenuItem onClick={onDetails}>
-            <PanelRight aria-hidden />
-            Details
-          </DropdownMenuItem>
+          {onDetails && (
+            <DropdownMenuItem onClick={onDetails}>
+              <PanelRight aria-hidden />
+              Details
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </span>

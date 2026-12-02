@@ -28,6 +28,10 @@ export type KeptPluginData = components['schemas']['KeptPluginData'];
 export const installableAgain = (list: PluginList, kept: KeptPluginData): Plugin | undefined =>
   list.plugins.find(({ name, state }) => name === kept.name && state === 'available');
 
+/** The address of plugin `name`'s own page, under Settings › Plugins. */
+export const pluginPageAddress = (name: string): string =>
+  `/settings/plugins/${encodeURIComponent(name)}`;
+
 /** A folder in the plugins folder that isn't a working plugin ("Can't be read"). */
 export type UnreadablePluginFolder = components['schemas']['UnreadablePluginFolder'];
 

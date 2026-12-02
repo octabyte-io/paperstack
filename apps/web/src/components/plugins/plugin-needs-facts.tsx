@@ -1,22 +1,34 @@
 import { Fact } from '@paperstack/ui/components/facts';
 import { Pill } from '@paperstack/ui/components/pill';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { Plugin } from '@/plugin-list';
 import { dependentsOf, needsOf, type StandingPill } from '@/plugin-needs';
 
+/** How a link to a plugin looks. */
+const linkClass =
+  'rounded-sm font-medium text-accent underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent/50';
+
 /**
- * A plugin's name that opens its own details (`onOpen`); just its name when it isn't in the plugins
- * folder (`found` false).
+ * Where a plugin's name leads: its own details in the panel (`onOpen`), or its page at the address
+ * `addressOf` gives its name.
+ */
+export interface PluginOpening {
+  onOpen: (name: string) => void;
+  addressOf?: ((name: string) => string) | undefined;
+}
+
+/**
+ * Plugin `name`'s name (`children`), a link to its page when `addressOf` gives one, else a button
+ * opening its details (`onOpen`); just its name when it isn't in the plugins folder (`found` false).
  */
 export function PluginLink({
+  name,
   found,
   onOpen,
+  addressOf,
   children,
-}: {
-  found: boolean;
-  onOpen: () => void;
-  children: ReactNode;
-}) {
+}: PluginOpening & { name: string; found: boolean; children: ReactNode }) {
   if (!found) {
     return (
       <span data-name className="font-medium">
@@ -24,11 +36,20 @@ export function PluginLink({
       </span>
     );
   }
+  if (addressOf) {
+    return (
+      <Link href={addressOf(name)} className={linkClass}>
+        {children}
+      </Link>
+    );
+  }
   return (
     <button
       type="button"
-      onClick={onOpen}
-      className="rounded-sm font-medium text-accent underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent/50"
+      onClick={() => {
+        onOpen(name);
+      }}
+      className={linkClass}
     >
       {children}
     </button>
@@ -38,21 +59,23 @@ export function PluginLink({
 /** One line of a Requires or Needed by list: the plugin's name, `extra`, and its state pill. */
 function StandingLine({
   name,
+  displayName,
   found,
   pill,
   extra,
-  onOpen,
+  opening,
 }: {
   name: string;
+  displayName: string;
   found: boolean;
   pill: StandingPill;
   extra?: ReactNode;
-  onOpen: () => void;
+  opening: PluginOpening;
 }) {
   return (
     <li className="flex flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5">
-      <PluginLink found={found} onOpen={onOpen}>
-        {name}
+      <PluginLink name={name} found={found} {...opening}>
+        {displayName}
       </PluginLink>
       {extra}
       <Pill tone={pill.tone}>{pill.label}</Pill>
@@ -62,18 +85,18 @@ function StandingLine({
 
 /**
  * The Requires and Needed by lines of a plugin's facts: each plugin it needs with the versions that
- * will do, and each installed plugin that needs it, by name (a link to its details, `onOpen`) with
- * a pill saying where it stands. Nothing for a plugin that needs none and none needs.
+ * will do, and each installed plugin that needs it, by name (a link to its details, `onOpen`, or to
+ * its page, `addressOf`) with a pill saying where it stands. Nothing for a plugin that needs none
+ * and none needs.
  */
 export function PluginNeedsFacts({
   plugin,
   plugins,
-  onOpen,
-}: {
+  ...opening
+}: PluginOpening & {
   plugin: Plugin;
   /** Every plugin listed, to find the ones named. */
   plugins: readonly Plugin[];
-  onOpen: (name: string) => void;
 }) {
   const needs = needsOf(plugin, plugins);
   const dependents = dependentsOf(plugin, plugins);
@@ -85,13 +108,12 @@ export function PluginNeedsFacts({
             {needs.map(({ need, found, pill }) => (
               <StandingLine
                 key={need.name}
-                name={need.displayName}
+                name={need.name}
+                displayName={need.displayName}
                 found={found !== undefined}
                 pill={pill}
                 extra={<span className="font-mono text-xs text-ink-3">{need.range}</span>}
-                onOpen={() => {
-                  onOpen(need.name);
-                }}
+                opening={opening}
               />
             ))}
           </ul>
@@ -103,12 +125,11 @@ export function PluginNeedsFacts({
             {dependents.map(({ dependent, found, pill }) => (
               <StandingLine
                 key={dependent.name}
-                name={dependent.displayName}
+                name={dependent.name}
+                displayName={dependent.displayName}
                 found={found !== undefined}
                 pill={pill}
-                onOpen={() => {
-                  onOpen(dependent.name);
-                }}
+                opening={opening}
               />
             ))}
           </ul>
