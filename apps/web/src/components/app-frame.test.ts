@@ -125,3 +125,110 @@ describe("the app frame's top bar", () => {
     expect(headerOf(await open('/status'))).not.toContain('Search documents');
   });
 });
+
+describe("the document page's and the plugin page's place in the frame", () => {
+  let api: FakeApi;
+  let web: RunningWeb;
+  const ann = { id: 'u2', name: 'Ann Lee', deactivated: false };
+  const leaseId = '2d9e5d40-8c73-4e65-9c2b-5f4d3e6a7b82';
+
+  /** The text of each sidebar link marked as the page open now, in order. */
+  async function currentPlaces(path: string): Promise<string[]> {
+    const html = await (
+      await fetch(`${web.url}${path}`, { headers: { cookie: api.cookie } })
+    ).text();
+    return [...html.matchAll(/<a(?=[^>]*aria-current="page")[^>]*>(.*?)<\/a>/gs)].map((found) =>
+      textOf(found[1] ?? ''),
+    );
+  }
+
+  beforeAll(async () => {
+    api = await FakeApi.start();
+    api.setupDone(true);
+    api.answer('/api/v1/uploads/limits', {
+      status: 200,
+      body: JSON.stringify({ maxSizeBytes: 100 * 1024 * 1024, allowedTypes: null }),
+    });
+    api.answer('/api/v1/folders', {
+      status: 200,
+      body: JSON.stringify({ items: [], nextCursor: null, topDocumentCount: 1 }),
+    });
+    api.answer(`/api/v1/documents/${leaseId}`, {
+      status: 200,
+      body: JSON.stringify({
+        id: leaseId,
+        title: 'Lease 2026',
+        fileName: 'lease.pdf',
+        description: '',
+        mimeType: 'application/pdf',
+        sizeBytes: 1_258_291,
+        versionNumber: 1,
+        versionId: '6f9619ff-8b86-4d11-b42d-00c04fc964ff',
+        thumbnailUrl: null,
+        thumbnailPending: false,
+        level: 'manage',
+        limited: false,
+        pluginsCanSee: false,
+        createdAt: '2026-10-09T16:21:00.000Z',
+        createdBy: ann,
+        updatedAt: '2026-10-09T16:21:00.000Z',
+        updatedBy: ann,
+        tags: [],
+        folder: null,
+        values: [],
+      }),
+    });
+    api.answer('/api/v1/plugins', {
+      status: 200,
+      body: JSON.stringify({
+        paperstackVersion: '1.0.0',
+        plugins: [
+          {
+            name: 'ocr',
+            displayName: 'OCR',
+            description: 'Reads the words in scans and photos.',
+            version: '1.2.0',
+            paperstack: '>=1.0.0',
+            scopes: [],
+            events: [],
+            commands: [],
+            requires: [],
+            unmetNeeds: [],
+            neededBy: [],
+            official: 'yes',
+            settingsSection: null,
+            adds: [],
+            state: 'available',
+            runs: false,
+            installed: null,
+            problems: [],
+          },
+        ],
+        unreadable: [],
+        kept: [],
+      }),
+    });
+    web = await startWeb({ API_INTERNAL_URL: api.url });
+  });
+
+  afterAll(async () => {
+    await web.stop();
+    await api.stop();
+  });
+
+  it('puts the document page under Documents', async () => {
+    api.answerMe(member(null));
+
+    expect(await currentPlaces(`/documents/${leaseId}`)).toEqual(['Documents']);
+  });
+
+  it('puts the plugin page under Settings › Plugins', async () => {
+    api.answerMe({
+      ...member(null),
+      membership: { id: 'm1', organizationId: 'o1', role: 'admin' },
+      can: [...member(null).can, 'organization.editSettings', 'plugins.manage'],
+    });
+
+    expect(await currentPlaces('/settings/plugins/ocr')).toEqual(['Settings', 'Plugins']);
+  });
+});
