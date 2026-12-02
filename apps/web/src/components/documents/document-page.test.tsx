@@ -44,6 +44,23 @@ describe("the document page's header", () => {
     expect(header().queryByText('Limited')).toBeNull();
   });
 
+  // A browser names a heading from its content, where the title's button reads "Edit title", so
+  // every document page's heading would be called "Edit title" unless it is named by the title
+  // itself (jsdom's naming doesn't follow the browser here, so the name is checked where it is set).
+  it('names its heading by the title, not by the title’s Edit title button', async () => {
+    const events = showPage();
+    const heading = () => header().getByRole('heading', { level: 1 });
+
+    expect(heading().getAttribute('aria-label')).toBe('Lease');
+    await events.click(header().getByRole('button', { name: 'Edit title' }));
+    const box = header().getByRole('textbox', { name: 'Title' });
+    await events.clear(box);
+    await events.type(box, 'Lease 2026{Enter}');
+    await waitFor(() => {
+      expect(heading().getAttribute('aria-label')).toBe('Lease 2026');
+    });
+  });
+
   it('tags a limited document Limited', () => {
     showPage({ document: { ...lease, limited: true } });
 

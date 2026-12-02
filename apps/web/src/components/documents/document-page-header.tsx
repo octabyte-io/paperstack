@@ -86,7 +86,11 @@ export function DocumentPageHeader({
           <FolderTrail trail={trail} />
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <h1 className="min-w-0 text-xl font-semibold tracking-tight wrap-anywhere">
+          {/* Named by the title: from its content it would be named by the button, "Edit title". */}
+          <h1
+            aria-label={document.title}
+            className="min-w-0 text-xl font-semibold tracking-tight wrap-anywhere"
+          >
             <EditInPlace
               document={document}
               canEdit={canEdit}
