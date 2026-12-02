@@ -5,23 +5,14 @@ import { type ComponentProps, useCallback, useEffect, useState } from 'react';
 import { type DetailsTab, DocumentDetails } from '@/components/documents/document-details';
 import { DocumentViewer } from '@/components/documents/document-viewer';
 import { MoveToTrash } from '@/components/documents/move-to-trash';
-import { readDocument } from '@/components/documents/read-document';
 import { useDocumentViewer } from '@/components/documents/use-document-viewer';
+import { useDocumentPlugins } from '@/components/documents/use-document-plugins';
 import { useViewerSteps, ViewerStepButtons } from '@/components/documents/viewer-steps';
-import { PluginFacts } from '@/components/plugins/plugin-facts';
-import { PluginSections } from '@/components/plugins/plugin-sections';
-import { PluginTabBody } from '@/components/plugins/plugin-tab';
-import {
-  PluginToolbar,
-  pluginMenuItems,
-  type PluginUIList,
-  usePluginUI,
-} from '@/components/plugins/plugin-ui-registry';
+import type { PluginUIList } from '@/components/plugins/plugin-ui-registry';
 import { showPanelAddress } from '@/document-link';
 import { type Document, detailsAfterSave } from '@/document-list';
 import type { MoveToTrashOutcome } from '@/document-trash';
 import { documentAccessAt } from '@/levels';
-import type { SectionOn } from '@/plugin-ui';
 import type { DocumentAccess } from '@/signed-in';
 import type { Version } from '@/version-history';
 
@@ -204,26 +195,13 @@ export function DocumentPanels({
     // Opened again, say after Undo: it is back in use.
     if (panels.detailsOpen) setTrashedId(undefined);
   }
-  const plugins = usePluginUI({
+  const plugins = useDocumentPlugins({
     openId: shownId,
     shared: pluginList,
-    // A change call may have changed the document: the page and the document are read again.
-    onChanged: (document) => {
-      router.refresh();
-      void readDocument(document.id).then(({ document: read }) => {
-        if (read) details.onSaved(read);
-      });
-    },
+    onSaved: details.onSaved,
   });
   const pluginButtons = (document: Document | undefined, labelled = false) =>
-    document && (
-      <PluginToolbar
-        ui={plugins}
-        document={document}
-        inTrash={document.id === trashedId}
-        labelled={labelled}
-      />
-    );
+    document && plugins.buttons(document, document.id === trashedId, labelled);
   /** Hears what came of moving the open document to the trash, for someone who may. */
   const trashed =
     canDelete && detailsOf
@@ -250,34 +228,9 @@ export function DocumentPanels({
     tab: panels.tab,
     onTabChange: panels.setTab,
     pluginButtons: pluginButtons(detailsOf),
-    pluginActions: detailsOf ? pluginMenuItems(plugins, detailsOf, detailsOf.id === trashedId) : [],
-    pluginSections: detailsOf && person && (
-      <PluginSections
-        ui={plugins}
-        document={detailsOf}
-        person={person}
-        inTrash={detailsOf.id === trashedId}
-      />
-    ),
-    // Fact lines and tabs only read: they show from `documents.view`.
-    pluginFacts: detailsOf && person?.can.includes('documents.view') && (
-      <PluginFacts ui={plugins} document={detailsOf} inTrash={detailsOf.id === trashedId} />
-    ),
-    pluginTabs:
-      detailsOf && person?.can.includes('documents.view')
-        ? {
-            entries: plugins.tabs(detailsOf, detailsOf.id === trashedId),
-            body: (entry: SectionOn, off: boolean) => (
-              <PluginTabBody
-                ui={plugins}
-                entry={entry}
-                document={detailsOf}
-                person={person}
-                off={off}
-              />
-            ),
-          }
-        : undefined,
+    ...(detailsOf
+      ? plugins.parts(detailsOf, person, detailsOf.id === trashedId)
+      : { pluginActions: [] }),
   };
   return (
     <>

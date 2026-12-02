@@ -10,6 +10,12 @@ import { DocumentActionsMenu } from '@/components/documents/document-actions-men
 import { typeIcons } from '@/components/documents/document-type-icons';
 import { DocumentAccessSection } from '@/components/documents/document-access-section';
 import { DocumentFacts } from '@/components/documents/document-facts';
+import {
+  type PluginTabs,
+  PluginTabPanel,
+  type PluginTabValue,
+  useDocumentTabs,
+} from '@/components/documents/document-tabs';
 import { DocumentTagsSection } from '@/components/documents/document-tags-section';
 import { DocumentFieldsSection } from '@/components/documents/document-fields-section';
 import { DocumentFolderField } from '@/components/documents/document-folder-field';
@@ -26,7 +32,6 @@ import { downloadAddress, downloadButtonText, downloadLabel } from '@/document-d
 import { typeName } from '@/document-format';
 import type { Document } from '@/document-list';
 import type { MoveToTrashOutcome } from '@/document-trash';
-import { type SectionOn, shownTabTitle } from '@/plugin-ui';
 import type { Place } from '@/folder-picker';
 import type { FolderTree } from '@/folder-tree';
 import { type FolderLevel, mayMoveDocument } from '@/levels';
@@ -211,56 +216,12 @@ function CopyLink({ id }: { id: string }) {
  * The tabs of the details panel: the document's details, its history of versions, and a plugin's
  * tab (`plugin:<name>/<key>`).
  */
-export type DetailsTab = 'details' | 'versions' | `plugin:${string}`;
+export type DetailsTab = 'details' | 'versions' | PluginTabValue;
 
 const detailsTabs = [
   { value: 'details', label: 'Details' },
   { value: 'versions', label: 'Versions' },
 ] as const satisfies { value: DetailsTab; label: string }[];
-
-/** The plugin tabs a document shows, and how each one's body is drawn. */
-interface PluginTabs {
-  /** The plugin tabs, in their order, after Details and Versions. */
-  entries: readonly SectionOn[];
-  /** Draws `entry`'s body, or the line saying its plugin was turned off (`off`). */
-  body: (entry: SectionOn, off: boolean) => ReactNode;
-}
-
-/** The tab value of the plugin tab `entry`. */
-const pluginTab = ({ plugin, section }: SectionOn): DetailsTab =>
-  `plugin:${plugin.name}/${section.key}`;
-
-/** A plugin tab in the strip: its title cut short, the full one on hover when cut. */
-const stripTab = (entry: SectionOn) => {
-  const { title } = entry.section;
-  const label = shownTabTitle(title);
-  return { value: pluginTab(entry), label, title: label === title ? undefined : title };
-};
-
-/**
- * What the panel shows for the `chosen` tab on `document`: Details or Versions, a plugin tab of
- * `entries`, or the plugin tab `kept` last showed on this document, its plugin since turned off
- * (`off`); Details when the chosen plugin tab doesn't show on this document.
- */
-function shownTab(
-  chosen: DetailsTab,
-  entries: readonly SectionOn[],
-  kept: KeptTab | undefined,
-  document: Document,
-): 'details' | 'versions' | { entry: SectionOn; off: boolean } {
-  if (chosen === 'details' || chosen === 'versions') return chosen;
-  const live = entries.find((entry) => pluginTab(entry) === chosen);
-  if (live) return { entry: live, off: false };
-  if (kept && pluginTab(kept.entry) === chosen && kept.documentId === document.id)
-    return { entry: kept.entry, off: true };
-  return 'details';
-}
-
-/** The plugin tab last shown, on which document: its label stays once its plugin is turned off. */
-interface KeptTab {
-  entry: SectionOn;
-  documentId: string;
-}
 
 /**
  * The Documents list's details panel for `document`, floating in from the right while `open`,
@@ -334,18 +295,8 @@ export function DocumentDetails({
   pluginTabs?: PluginTabs | undefined;
 }) {
   const [ownTab, setOwnTab] = useState<DetailsTab>('details');
-  const chosen = tab ?? ownTab;
-  const entries = pluginTabs?.entries ?? [];
-  const [kept, setKept] = useState<KeptTab>();
-  const live = entries.find((entry) => pluginTab(entry) === chosen);
-  if (
-    live &&
-    document &&
-    (kept === undefined || pluginTab(kept.entry) !== chosen || kept.documentId !== document.id)
-  )
-    setKept({ entry: live, documentId: document.id });
-  const shown = document && shownTab(chosen, entries, kept, document);
-  const offTab = typeof shown === 'object' && shown.off ? [shown.entry] : [];
+  const strip = useDocumentTabs({ own: detailsTabs, chosen: tab ?? ownTab, document, pluginTabs });
+  const { shown } = strip;
   const restoring = useVersionRestore(onSaved);
   const restore = document && restoring.forDocument(document.id);
   return (
@@ -386,9 +337,9 @@ export function DocumentDetails({
           <div className="mt-2">
             <OverflowTabs
               label="Show"
-              tabs={[...detailsTabs, ...[...entries, ...offTab].map(stripTab)]}
-              kept={detailsTabs.length}
-              value={typeof shown === 'object' ? pluginTab(shown.entry) : (shown ?? 'details')}
+              tabs={strip.tabs}
+              kept={strip.kept}
+              value={strip.value}
               onChange={(picked) => {
                 setOwnTab(picked);
                 onTabChange?.(picked);
@@ -412,15 +363,7 @@ export function DocumentDetails({
           />
         )}
         {document && typeof shown === 'object' && pluginTabs && (
-          // A plugin tab keeps showing, with new props, on another document.
-          <div
-            role="tabpanel"
-            aria-label={shown.entry.section.title}
-            key={pluginTab(shown.entry)}
-            className="mt-3"
-          >
-            {pluginTabs.body(shown.entry, shown.off)}
-          </div>
+          <PluginTabPanel shown={shown} pluginTabs={pluginTabs} />
         )}
         {document && shown === 'details' && (
           <Fragment key={`details-${document.id}`}>
