@@ -40,12 +40,12 @@ The skills and the rules below are the maintainer's. They commit and push straig
 
 Turned on for everyone in `.claude/settings.json` (Claude Code offers to install them when you trust the folder); nothing is copied into `.claude/skills/`.
 
-| Plugin | From | Use it for |
-| --- | --- | --- |
-| `frontend-design` | Anthropic's official marketplace | Building distinctive, production-grade screens |
-| `ui-ux-pro-max` | `nextlevelbuilder/ui-ux-pro-max-skill` | Looking up UI/UX styles, palettes, font pairings and patterns |
-| `impeccable` | `pbakaus/impeccable` | `/impeccable polish`, `audit`, `critique` and other design passes |
-| `emil` | `emilkowalski/skills` | Animation and design engineering: `animate`, `review-animations` and more |
+| Plugin            | From                                   | Use it for                                                                |
+| ----------------- | -------------------------------------- | ------------------------------------------------------------------------- |
+| `frontend-design` | Anthropic's official marketplace       | Building distinctive, production-grade screens                            |
+| `ui-ux-pro-max`   | `nextlevelbuilder/ui-ux-pro-max-skill` | Looking up UI/UX styles, palettes, font pairings and patterns             |
+| `impeccable`      | `pbakaus/impeccable`                   | `/impeccable polish`, `audit`, `critique` and other design passes         |
+| `emil`            | `emilkowalski/skills`                  | Animation and design engineering: `animate`, `review-animations` and more |
 
 PaperStack's own design system wins over any skill: the Frost direction and styling rules under **Working with me**, and `docs/standards/web.md`. Use a skill's advice only where it fits them.
 
