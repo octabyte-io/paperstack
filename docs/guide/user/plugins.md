@@ -37,9 +37,19 @@ The state says where a plugin stands:
 - **Doesn't fit**, **Missing**, **Can't be read**, **Update failed** or **Data is newer than this
   plugin**: a problem on the server (see [When a plugin can't run](#when-a-plugin-cant-run)).
 
-Click a plugin, or pick **Details** in its ⋯ menu, to open its details in a panel on the right:
-its description, version, the plugins it needs, the data it keeps, its settings, the scopes it asks
-for in plain words and the events it hears. The ⋯ menu holds the steps its state allows.
+A plugin's name is a link to its page (see below); Ctrl-click it (Cmd-click on a Mac) to open the
+page in a new tab. Click anywhere else on its row, or pick **Details** in its ⋯ menu, for a quick
+look in a panel on the right:
+
+- its name with its **Official** badge, its version and the start of its description;
+- **Open details**, which opens its page, and beside it the **next step** button (see below);
+- at a glance: its state, the plugins it needs and those that need it (click one to look at it
+  instead), whether its settings are **Complete** or which required ones are still empty (with
+  **Fill in**, which opens its page's **Settings** tab), and its last job run;
+- its problems, if any, since they stop it from running.
+
+Everything else, such as its settings, commands, jobs and scopes, is on its page. The ⋯ menu holds
+the steps its state allows.
 
 ## A plugin's page
 
@@ -88,16 +98,17 @@ It is now **Enabled**. Turning it off and on again later asks nothing new.
 
 Sometimes turning on can't happen yet:
 
-- **Required settings are empty**: the plugin's details (or, on its page, its **Settings** tab)
-  open instead, its empty settings marked and a note naming them. Fill them in, press **Save changes**, then turn it on.
+- **Required settings are empty**: on its page, its **Settings** tab opens instead, its empty
+  settings marked and a note naming them. On the plugins list, its quick look opens with
+  **Fill in**, which takes you there. Fill them in, press **Save changes**, then turn it on.
 - **It needs another plugin**, such as AI, which needs OCR: a pop-up says which one isn't running,
-  and its details start with a **Ready to run?** list ticking each plugin it needs. Press **Install**
-  or **Turn on** there for each one that isn't running yet, then turn this one on.
+  and its page's **Overview** starts with a **Ready to run?** list ticking each plugin it needs.
+  Press **Install** or **Turn on** there for each one that isn't running yet, then turn this one
+  on.
 
 ## Change a plugin's settings
 
-Open the plugin's page and pick its **Settings** tab, or open its details: **Settings** shows its
-form once it is installed:
+Open the plugin's page and pick its **Settings** tab, which shows its form once it is installed:
 
 - each setting has its help under it, a **Required** mark when it must be filled in, and a
   **Default** or **Changed** tag; **Use default** puts a changed one back;
@@ -122,7 +133,7 @@ Press **Approve**.
 
 ## Run a plugin's commands and follow its jobs
 
-Open the plugin's page and pick its **Commands & jobs** tab, or open its details.
+Open the plugin's page and pick its **Commands & jobs** tab.
 
 - **Commands** are one-off tasks the plugin offers, each a button with what it does, such as OCR's
   **Read documents not read yet**. Some ask before they run. Under each button, the last run says
@@ -132,7 +143,7 @@ Open the plugin's page and pick its **Commands & jobs** tab, or open its details
   it, its counts and the items that failed with their errors (**Download all as CSV** for all of
   them). **Try the failed ones again** starts a new run of just those, while the plugin is on.
 
-**Settings → System** names a plugin whose runs ended with failures, with a link to its jobs (see
+**Settings → System** names a plugin whose runs ended with failures, with a link to this tab (see
 [System status and background jobs](system-status.md)).
 
 ## Turn a plugin off
@@ -164,8 +175,8 @@ Uninstalling doesn't take the plugin out of the plugins folder; whoever runs the
 ## What a plugin adds to PaperStack
 
 A plugin can add buttons, ⋯ menu items, a section or a tab in a document's details panel, and lines
-in its facts. Its details list them under **Adds to PaperStack**: each entry, where it sits and who
-sees it, such as "Members and up" or "Everyone". None shows on limited documents.
+in its facts. Its page's **Overview** lists them under **Adds to PaperStack**: each entry, where it
+sits and who sees it, such as "Members and up" or "Everyone". None shows on limited documents.
 
 Buttons and menu items look the same for every plugin: PaperStack draws them itself. Sections show in
 one of two ways:
@@ -179,8 +190,8 @@ one of two ways:
   box says so, with **Wait** and **Reload**; the rest of the page keeps working.
 
 PaperStack alone decides which way a plugin shows: no plugin can choose. A section a plugin adds to
-its own details, under the settings form, shows the same way, and it can never save the plugin's
-settings: only the form does.
+its own page, under the settings form on its **Settings** tab, shows the same way, and it can never
+save the plugin's settings: only the form does.
 
 ## When a plugin can't run
 

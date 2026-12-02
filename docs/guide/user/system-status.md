@@ -30,7 +30,8 @@ too. The page shows how the install is doing at the moment it loaded; it never r
   Waiting counts new work, catch-up work and work resting before another try. Failed counts work
   that used all 5 tries or gave up for good. Under **Plugin jobs**, each installed plugin with jobs
   shows its job runs waiting, running and ended with failures, and an **Off** or **Held off** tag
-  when it isn't running. Its name opens its Jobs in Settings → Plugins, where its runs are retried.
+  when it isn't running. Its name opens the **Commands & jobs** tab of its page in Settings →
+  Plugins, where its runs are retried.
 
 While the queue server is down, the Thumbnails and Reading file text rows say "Can't reach the queue
 server". Event deliveries and plugin rows still show.

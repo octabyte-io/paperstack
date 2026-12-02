@@ -88,9 +88,8 @@ the web container never needs a restart.
 > A plugin that isn't official and is stuck in an endless loop can still hang the whole page it
 > shows on in some browsers (the browser offers to stop the page). If that happens, turn the
 > plugin off from the plugins list: go to Settings → Plugins, open the plugin's ⋯ menu in its row
-> and pick "Turn off…". The list itself draws no plugin screens, so it keeps working; don't open
-> the plugin's details or the Settings tab of its page first, where its settings section would
-> run. Its page's Turn off button works too, from any other tab. Or turn it off
+> and pick "Turn off…". The list and its quick-look panel draw no plugin screens, so they keep
+> working; don't open the Settings tab of its page first, where its settings section would run. Its page's Turn off button works too, from any other tab. Or turn it off
 > [from a terminal](#turn-a-plugin-off-from-a-terminal).
 
 ## Turn a plugin off from a terminal
