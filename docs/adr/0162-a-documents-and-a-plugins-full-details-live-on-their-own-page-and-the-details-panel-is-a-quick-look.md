@@ -1,0 +1,9 @@
+# A document's and a plugin's full details live on their own page, and the details panel is a quick look
+
+The details panel held everything about a document (access, versions, every field and fact, the plugins' tabs and sections) and about a plugin (settings, commands and jobs, scopes, events), so it grew into a long scroll where the few things people check most got lost, and there was no address for one document or one plugin. Drive, Dropbox and M-Files keep a quick look on the right and open a full view on demand; Paperless-ngx and Mayan show a full page with the file beside tabs; Nextcloud and VS Code give each plugin its own page. PaperStack now does both: the details panel is a quick look (for a document its thumbnail, title, folder, tags, filled-in fields and a few facts; for a plugin its state, what it needs and its next step), and everything lives on the document page (`/documents/<id>`, the file beside tabs) or the plugin page (`/settings/plugins/<name>`). A click on the title or name opens the page and a click elsewhere on the row opens the panel, so quick tagging stays in the list and the name behaves like a link (new tab, copied address). The plugins' tabs and sections draw on the document page and their fact lines in both places; the manifest already names these places per document (`document.tabs`, `document.sections`, `document.facts`), so no plugin breaks. Old `?document=<id>` links keep opening the panel.
+
+## Considered Options
+
+- **Everything in the panel** (as before): no address to share, and the panel kept growing with every plugin.
+- **A click on the row opens the page, no panel** (Paperless-ngx): every quick change leaves the list and comes back.
+- **The title opens the panel and the row the page**: the large target would be the rare, slow action.

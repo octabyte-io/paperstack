@@ -144,6 +144,18 @@ _Avoid_: Account, my settings, preferences
 A file someone keeps in PaperStack, known by its title. It always has at least one version. A document in the trash is out of use until restored.
 _Avoid_: File, item, record
 
+**Details panel**:
+The quick look that floats in from the right when someone clicks a document's row (or a plugin's row under Settings › Plugins): the few facts most visits need, quick changes such as tags, and an Open details button. Everything else lives on the document page or the plugin page.
+_Avoid_: Sidebar, drawer, inspector, info pane
+
+**Document page**:
+A document's own page, at its own address: the file on one side and every detail in tabs on the other (details, access, versions, activity and the plugins' tabs). Clicking a document's title opens it.
+_Avoid_: Document view, detail view, full details
+
+**Plugin page**:
+A plugin's own page under Settings › Plugins: who it is, its next step (install, turn on or turn off), and its overview, settings, commands and jobs, scopes and events in tabs. Clicking a plugin's name opens it.
+_Avoid_: Plugin details, plugin view, app page
+
 **Title**:
 The name people see for a document in the list and its details. It starts as the file name without its extension, can be changed, and is never empty. Changing it never changes the file name.
 _Avoid_: Name, label, subject
@@ -357,11 +369,11 @@ The ready-made browser file in an official plugin's folder that holds the code f
 _Avoid_: Plugin frontend, bundle, remote, plugin app
 
 **Extension point**:
-A fixed place on a PaperStack page where a plugin may add something, such as the document toolbar, the document's actions menu or its details panel. PaperStack itself draws a plugin's buttons and menu items there from its manifest; only a section in the details panel is the plugin's own screen. Each one shows only to people allowed to use the plugin call behind it on that document.
+A fixed place on a PaperStack page where a plugin may add something, such as the document toolbar, the document's actions menu, its facts or its document page. PaperStack itself draws a plugin's buttons, menu items and fact lines there from its manifest; only a section or tab on the document page is the plugin's own screen. Each one shows only to people allowed to use the plugin call behind it on that document.
 _Avoid_: Slot, hook, extension, mount point
 
 **Plugin section**:
-A box a plugin adds to a page at an extension point and draws with its own code, such as auto-tag's "Auto-tag" box in a document's details panel showing why each tag was added. If it breaks, only that box says so; the rest of the page keeps working.
+A box a plugin adds to a page at an extension point and draws with its own code, such as auto-tag's "Auto-tag" box on a document's document page showing why each tag was added. If it breaks, only that box says so; the rest of the page keeps working.
 _Avoid_: Plugin panel, widget, extension
 
 **Sandboxed section**:
