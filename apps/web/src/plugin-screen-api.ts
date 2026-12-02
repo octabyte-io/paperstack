@@ -94,7 +94,9 @@ function responseOf(answer: ScreenAnswer): Response {
  */
 export function screenApi(plugin: string): PaperStack {
   return new PaperStack({
-    url: window.location.origin,
+    // A page drawn on the server first (a plugin's page opened on its Settings tab) makes its
+    // client there too, with no `window`; nothing is sent from there, so its address is a stand-in.
+    url: typeof window === 'undefined' ? 'http://server.invalid' : window.location.origin,
     fetch: async (request) => {
       const address = new URL(request.url);
       const path =

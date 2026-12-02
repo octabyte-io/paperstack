@@ -1,7 +1,14 @@
 'use client';
 
 import { showToast } from '@paperstack/ui/components/toast';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { FrozenVeil, StoppedCard } from '@/components/plugins/frame-trouble';
 import {
   answersNotFound,
@@ -102,6 +109,21 @@ interface Start {
 
 const loading: FrameState = { kind: 'loading', slow: false };
 
+/** Nothing to listen to: whether the page is in the browser never changes once it is. */
+const noChanges = () => () => undefined;
+
+/**
+ * Whether the page is drawn in the browser, not on the server or while the browser takes over the
+ * server's page. A frame is drawn only then: its address carries the one-time code our page waits
+ * to hear back, and the browser would keep a server-drawn frame with the server's code.
+ */
+const useInBrowser = () =>
+  useSyncExternalStore(
+    noChanges,
+    () => true,
+    () => false,
+  );
+
 /**
  * Where a frame's section shows: on the open `document`, or on its plugin's settings page, where
  * it runs only its plugin's `settingsCalls` and is given no document (ADR 0109).
@@ -159,6 +181,7 @@ export function SandboxedSection({
   }, [fill]);
   useLayoutEffect(measureRoom, [measureRoom]);
   const bridge = useRef<PageBridge>(undefined);
+  const inBrowser = useInBrowser();
   const theme = usePageTheme();
   const phone = usePhone();
   // What the frame's requests act on: always this plugin and the document open now.
@@ -388,7 +411,7 @@ export function SandboxedSection({
           <SectionLoading height={boxHeight} slow={state.slow} />
         </div>
       )}
-      {start.address !== undefined && (
+      {inBrowser && start.address !== undefined && (
         <FrameTag
           key={start.code}
           frameRef={frameRef}
