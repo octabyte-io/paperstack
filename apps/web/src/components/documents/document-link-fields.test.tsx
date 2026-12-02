@@ -3,7 +3,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Field } from '@/field-list';
 import { fieldsApi as api, resetFieldsApi } from '@/testing/fields-api';
-import { fieldsCard, invoice, lines, openPanel } from '@/testing/fields-panel';
+import { fieldsCard, invoice, lines, showFieldsCard } from '@/testing/fields-panel';
 import { fakeScreenWidth } from '@/testing/screen-width';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => undefined }) }));
@@ -37,14 +37,14 @@ const portalLink = async () =>
   within(await fieldsCard()).findByRole('link', { name: /acme\.com/u });
 
 /** Opens the Portal Link box with its pencil (or its "+ Add" when empty). */
-async function openBox(user: ReturnType<typeof openPanel>) {
+async function openBox(user: ReturnType<typeof showFieldsCard>) {
   await user.click(await screen.findByRole('button', { name: 'Edit portal link' }));
   return screen.getByRole('textbox', { name: 'Portal Link' });
 }
 
 describe('a link value', () => {
   it('shows as blue one-line text that opens in a new tab, safely', async () => {
-    openPanel(withLink('https://acme.com/portal'));
+    showFieldsCard(withLink('https://acme.com/portal'));
 
     const link = await portalLink();
     expect(link.getAttribute('href')).toBe('https://acme.com/portal');
@@ -55,7 +55,7 @@ describe('a link value', () => {
   });
 
   it('cuts a long address with "…" and shows it in full as the hover text', async () => {
-    openPanel(withLink(longAddress));
+    showFieldsCard(withLink(longAddress));
 
     const link = await portalLink();
     expect(link.className).toContain('truncate');
@@ -64,7 +64,7 @@ describe('a link value', () => {
   });
 
   it('opens the box with the pencil, not by clicking the link', async () => {
-    const user = openPanel(withLink('https://acme.com/portal'));
+    const user = showFieldsCard(withLink('https://acme.com/portal'));
 
     const box = await openBox(user);
 
@@ -72,7 +72,7 @@ describe('a link value', () => {
   });
 
   it('saves acme.com as https://acme.com and then shows the full address', async () => {
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const box = await openBox(user);
     await user.type(box, 'acme.com{Enter}');
@@ -93,7 +93,7 @@ describe('a link value', () => {
   });
 
   it('keeps htp:/x open with a red ring and the message, keeping the text and sending nothing', async () => {
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const box = await openBox(user);
     await user.type(box, 'htp:/x{Enter}');
@@ -107,7 +107,7 @@ describe('a link value', () => {
   });
 
   it('shows the message while typing a refused link, before Enter, and drops it once fixed', async () => {
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const box = await openBox(user);
     await user.type(box, 'htp:/x');
@@ -125,7 +125,7 @@ describe('a link value', () => {
   });
 
   it('clears an emptied box with one DELETE and offers Undo', async () => {
-    const user = openPanel(withLink('https://acme.com/portal'));
+    const user = showFieldsCard(withLink('https://acme.com/portal'));
     api.document = withLink('https://acme.com/portal');
 
     const box = await openBox(user);
@@ -139,7 +139,7 @@ describe('a link value', () => {
   });
 
   it('shows a Viewer the link, still opening in a new tab, with no pencil', async () => {
-    openPanel(withLink('https://acme.com/portal'), false);
+    showFieldsCard(withLink('https://acme.com/portal'), false);
 
     const link = await portalLink();
     expect(link.getAttribute('target')).toBe('_blank');

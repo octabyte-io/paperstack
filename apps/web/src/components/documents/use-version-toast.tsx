@@ -13,8 +13,8 @@ import type { SavedVersion } from '@/version-upload';
  * What the Documents page does after "Upload new version": the saved document goes to `saved`
  * (the row and panel show it at once) and a "Version N uploaded · History" toast shows ("Saved as
  * v3. Same file as v1" when the api's reply named a match the check before sending missed), whose
- * History hands the document to `showHistory` (the details panel's Versions tab). `newVersions` is
- * what the details panel needs to offer adding a version within `limits`. A new version whose
+ * History hands the document to `showHistory` (the document page's Versions tab). `newVersions` is
+ * what the document page needs to offer adding a version within `limits`. A new version whose
  * pop-up was closed while it was sending, and that the upload panel finished, does the same.
  */
 export function useVersionToast({

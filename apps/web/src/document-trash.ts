@@ -31,14 +31,6 @@ export function withRestored(shown: DocumentPage, document: Document): DocumentP
   return { ...shown, items: [...others.slice(0, at), document, ...others.slice(at)] };
 }
 
-/** The words of Move to trash's in-panel confirm. */
-export const moveToTrashConfirm = {
-  ask: 'Move to trash',
-  question: 'Move this document to the trash?',
-  confirm: 'Move to trash',
-  back: 'Keep it',
-} as const;
-
 /**
  * What came of asking to move a document to the trash: done; gone (it no longer exists, so its row
  * leaves anyway); or not done, with why.

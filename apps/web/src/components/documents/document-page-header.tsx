@@ -11,7 +11,7 @@ import { LimitedTag } from '@/components/folders/limited-mark';
 import { useCopied } from '@/components/use-copied';
 import { downloadAddress, downloadButtonText, downloadLabel } from '@/document-download';
 import { editedLine } from '@/document-edit';
-import { documentPageAddress } from '@/document-link';
+import { documentPageLink } from '@/document-link';
 import type { Document } from '@/document-list';
 import type { TrailStep } from '@/folder-tree';
 import { shortVersionName } from '@/version-restore';
@@ -27,7 +27,7 @@ function CopyPageLink({ id }: { id: string }) {
       title={label}
       className="max-sm:size-10 max-sm:px-0"
       onClick={() => {
-        copy(new URL(documentPageAddress(id), window.location.href).href);
+        copy(documentPageLink(window.location.href, id));
       }}
     >
       <Icon aria-hidden className={copied ? 'text-success' : undefined} strokeWidth={1.75} />

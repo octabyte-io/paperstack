@@ -3,7 +3,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Field } from '@/field-list';
 import { fieldsApi as api, resetFieldsApi } from '@/testing/fields-api';
-import { fieldsCard, invoice, lines, openPanel } from '@/testing/fields-panel';
+import { fieldsCard, invoice, lines, openQuickLook, showFieldsCard } from '@/testing/fields-panel';
 import { fakeScreenWidth } from '@/testing/screen-width';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => undefined }) }));
@@ -34,19 +34,29 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('the Fields card in the details panel', () => {
-  it('sits under Tags and lists every field in the organization order, empty ones as "+ Add"', async () => {
-    openPanel();
+describe('the Fields card', () => {
+  it('lists every field in the organization order, empty ones as "+ Add"', async () => {
+    showFieldsCard();
+
+    expect(lines(await fieldsCard())).toEqual([
+      'Invoice Number: Add',
+      'Vendor: City Water',
+      'Notes: Add',
+    ]);
+  });
+
+  it('sits under Tags in the details panel, showing only the fields filled in', async () => {
+    openQuickLook();
 
     const card = await fieldsCard();
     const tags = screen.getByRole('region', { name: 'Tags' });
     expect(tags.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(lines(card)).toEqual(['Invoice Number: Add', 'Vendor: City Water', 'Notes: Add']);
+    expect(lines(card)).toEqual(['Vendor: City Water']);
   });
 
   it('leaves out a value for a field not in the list', async () => {
     api.fields = [invoiceNumber, notes];
-    openPanel();
+    showFieldsCard();
 
     expect(lines(await fieldsCard())).toEqual(['Invoice Number: Add', 'Notes: Add']);
   });
@@ -56,7 +66,7 @@ describe('the Fields card in the details panel', () => {
       invoiceNumber,
       { id: 'f5', name: 'Reviewer', type: 'user', allowMultiple: false, documentCount: 0 },
     ];
-    openPanel();
+    showFieldsCard();
 
     const card = await fieldsCard();
     expect(lines(card)).toEqual(['Invoice Number: Add', 'Reviewer: ']);
@@ -64,7 +74,7 @@ describe('the Fields card in the details panel', () => {
   });
 
   it('shows a Viewer only the filled fields, read-only', async () => {
-    openPanel(invoice, false);
+    showFieldsCard(invoice, false);
 
     const card = await fieldsCard();
     expect(lines(card)).toEqual(['Vendor: City Water']);
@@ -72,7 +82,7 @@ describe('the Fields card in the details panel', () => {
   });
 
   it('is hidden from a Viewer when no field is filled', async () => {
-    openPanel({ ...invoice, values: [] }, false);
+    showFieldsCard({ ...invoice, values: [] }, false);
 
     await waitFor(() => {
       expect(screen.queryByRole('region', { name: 'Fields' })).toBeNull();
@@ -83,14 +93,14 @@ describe('the Fields card in the details panel', () => {
 
   it("tells an editor when the field list couldn't be listed", async () => {
     api.fieldsDown = true;
-    openPanel();
+    showFieldsCard();
 
     expect((await fieldsCard()).textContent).toContain("Fields couldn't be listed.");
   });
 
   it('tells an editor how long to wait when the flood limit refused the field list', async () => {
     api.fieldsRateLimited = 'Too many requests. Try again in 7 seconds.';
-    openPanel();
+    showFieldsCard();
 
     expect((await fieldsCard()).textContent).toContain(
       "Fields couldn't be listed. Too many requests. Try again in 7 seconds.",
@@ -99,7 +109,7 @@ describe('the Fields card in the details panel', () => {
 
   it("is hidden from a Viewer when the field list couldn't be listed", async () => {
     api.fieldsDown = true;
-    openPanel(invoice, false);
+    showFieldsCard(invoice, false);
 
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(screen.queryByRole('region', { name: 'Fields' })).toBeNull();
@@ -107,7 +117,7 @@ describe('the Fields card in the details panel', () => {
 
   it('is hidden from everyone when the organization has no fields', async () => {
     api.fields = [];
-    openPanel();
+    showFieldsCard();
 
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(screen.queryByRole('region', { name: 'Fields' })).toBeNull();
@@ -115,7 +125,7 @@ describe('the Fields card in the details panel', () => {
 });
 
 /** Opens the box of the field named `name` by clicking its value (or "+ Add"). */
-async function openBox(user: ReturnType<typeof openPanel>, name: string) {
+async function openBox(user: ReturnType<typeof showFieldsCard>, name: string) {
   await user.click(await screen.findByRole('button', { name: `Edit ${name.toLowerCase()}` }));
   return screen.getByRole('textbox', { name });
 }
@@ -123,7 +133,7 @@ async function openBox(user: ReturnType<typeof openPanel>, name: string) {
 describe('editing a value in the Fields card', () => {
   it('saves with one PUT on Enter, shows the "Saved" tick and the document from the answer', async () => {
     api.colleague = [{ fieldId: 'f3', value: 'Paid by card' }];
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const box = await openBox(user, 'Invoice Number');
     await user.type(box, '  INV-0042 {Enter}');
@@ -143,7 +153,7 @@ describe('editing a value in the Fields card', () => {
   });
 
   it('saves with one PUT when clicking away', async () => {
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const box = await openBox(user, 'Vendor');
     await user.clear(box);
@@ -159,7 +169,7 @@ describe('editing a value in the Fields card', () => {
   });
 
   it('cancels on Esc, keeping the saved value and sending nothing', async () => {
-    const user = openPanel();
+    const user = openQuickLook();
 
     const box = await openBox(user, 'Vendor');
     await user.type(box, ' Ltd{Escape}');
@@ -171,7 +181,7 @@ describe('editing a value in the Fields card', () => {
   });
 
   it('sends nothing for an unchanged box', async () => {
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const box = await openBox(user, 'Vendor');
     expect((box as HTMLInputElement).value).toBe('City Water');
@@ -184,7 +194,7 @@ describe('editing a value in the Fields card', () => {
   });
 
   it('edits only one line at a time', async () => {
-    const user = openPanel();
+    const user = showFieldsCard();
 
     await openBox(user, 'Invoice Number');
     await openBox(user, 'Notes');
@@ -197,7 +207,7 @@ describe('editing a value in the Fields card', () => {
 
 describe('clearing a value', () => {
   it('sends one DELETE for an emptied box and shows "Cleared" with Undo, which sends one PUT', async () => {
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const box = await openBox(user, 'Vendor');
     await user.clear(box);
@@ -222,7 +232,7 @@ describe('clearing a value', () => {
 
 describe('a value that cannot be saved', () => {
   it('keeps a 256-character text open with a red ring and the reason, sending nothing', async () => {
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const box = await openBox(user, 'Notes');
     await user.click(box);
@@ -235,7 +245,7 @@ describe('a value that cannot be saved', () => {
   });
 
   it('keeps a text of several lines open with the reason, sending nothing', async () => {
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const box = await openBox(user, 'Notes');
     await user.click(box);
@@ -250,7 +260,7 @@ describe('a value that cannot be saved', () => {
   });
 
   it('refuses a line separator at the end of a text instead of trimming it', async () => {
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const box = await openBox(user, 'Notes');
     await user.click(box);
@@ -264,7 +274,7 @@ describe('a value that cannot be saved', () => {
 
   it('puts the line back and shows the error when the save fails', async () => {
     api.refusal = { status: 500, code: 'internal', detail: 'Something broke.' };
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const box = await openBox(user, 'Vendor');
     await user.clear(box);
@@ -281,7 +291,7 @@ describe('a value that cannot be saved', () => {
       code: 'field_not_found',
       detail: 'This field does not exist or you cannot see it.',
     };
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const box = await openBox(user, 'Notes');
     await user.type(box, 'Paid{Enter}');
@@ -297,7 +307,7 @@ describe('a number value', () => {
   });
 
   it('shows with commas between thousands, and its box opens on the same text', async () => {
-    const user = openPanel({ ...invoice, values: [{ fieldId: 'f4', value: '1234.50' }] });
+    const user = showFieldsCard({ ...invoice, values: [{ fieldId: 'f4', value: '1234.50' }] });
 
     expect(lines(await fieldsCard())).toContain('Amount: 1,234.50');
     const box = await openBox(user, 'Amount');
@@ -309,7 +319,7 @@ describe('a number value', () => {
   });
 
   it('sends what was typed as plain decimal text, hinting how it will show', async () => {
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const box = await openBox(user, 'Amount');
     await user.type(box, '1,234.50');
@@ -325,7 +335,7 @@ describe('a number value', () => {
   });
 
   it('keeps a bad number open with a red ring and the reason, sending nothing', async () => {
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const box = await openBox(user, 'Amount');
     await user.type(box, '12abc{Enter}');

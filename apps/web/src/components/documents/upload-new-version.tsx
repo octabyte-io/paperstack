@@ -130,7 +130,7 @@ function Contents({
 }
 
 /**
- * The details panel header's "Upload new version" button, for someone who may edit, and the
+ * The document page header's "Upload new version" button, for someone who may edit, and the
  * pop-up it opens (a centred dialog on desktop, a sheet rising from the bottom on phones): pick or
  * drop a file (checked at once for being a Duplicate, with a warning in place when it is; Upload
  * waits for the check), type an optional Change note, then Upload, with progress and Cancel inside. Retry

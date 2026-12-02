@@ -3,7 +3,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Field } from '@/field-list';
 import { fieldsApi as api, resetFieldsApi } from '@/testing/fields-api';
-import { fieldsCard, invoice, lines, openPanel } from '@/testing/fields-panel';
+import { fieldsCard, invoice, lines, openQuickLook, showFieldsCard } from '@/testing/fields-panel';
 import { fakeScreenWidth } from '@/testing/screen-width';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => undefined }) }));
@@ -43,7 +43,7 @@ afterEach(() => {
 });
 
 /** Opens the menu of Department by clicking its value (or "+ Add"). */
-async function openMenu(user: ReturnType<typeof openPanel>) {
+async function openMenu(user: ReturnType<typeof showFieldsCard>) {
   await user.click(await screen.findByRole('button', { name: 'Edit department' }));
   return screen.getByRole('menu', { name: 'Department' });
 }
@@ -56,29 +56,29 @@ const choices = (menu: HTMLElement) =>
 
 describe('a select field in the Fields card', () => {
   it('shows the chosen option by name, and an empty one as "+ Add" to an editor', async () => {
-    openPanel(inFinance);
+    showFieldsCard(inFinance);
 
     expect(lines(await fieldsCard())).toEqual(['Vendor: City Water', 'Department: Finance']);
     cleanup();
-    openPanel();
+    showFieldsCard();
     expect(lines(await fieldsCard())).toEqual(['Vendor: City Water', 'Department: Add']);
   });
 
   it('shows a Viewer the chosen option read-only, and no empty select fields', async () => {
-    openPanel(inFinance, false);
+    showFieldsCard(inFinance, false);
 
     const card = await fieldsCard();
     expect(lines(card)).toEqual(['Vendor: City Water', 'Department: Finance']);
     expect(within(card).queryByRole('button')).toBeNull();
     cleanup();
-    openPanel(invoice, false);
+    showFieldsCard(invoice, false);
     expect(lines(await fieldsCard())).toEqual(['Vendor: City Water']);
   });
 });
 
 describe('choosing an option', () => {
   it('lists "None" first, then the options in order, the chosen one checked', async () => {
-    const user = openPanel(inFinance);
+    const user = showFieldsCard(inFinance);
 
     const menu = await openMenu(user);
 
@@ -95,21 +95,21 @@ describe('choosing an option', () => {
         `Option ${String(at)}`,
       ]);
     api.fields = [department(options(10))];
-    const user = openPanel();
+    const user = showFieldsCard();
 
     await openMenu(user);
     expect(screen.queryByRole('searchbox')).toBeNull();
     cleanup();
 
     api.fields = [department(options(11))];
-    const again = openPanel();
+    const again = showFieldsCard();
     const menu = await openMenu(again);
     await again.type(screen.getByRole('searchbox', { name: 'Find an option' }), 'option 1');
     expect(choices(menu)).toEqual(['None', 'Option 1', 'Option 10']);
   });
 
   it('chooses, saves with one PUT and closes the menu in one click', async () => {
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const menu = await openMenu(user);
     await user.click(within(menu).getByRole('menuitemradio', { name: 'Legal' }));
@@ -124,7 +124,7 @@ describe('choosing an option', () => {
   });
 
   it('clears with one DELETE on "None", and Undo puts the option back', async () => {
-    const user = openPanel(inFinance);
+    const user = showFieldsCard(inFinance);
 
     const menu = await openMenu(user);
     await user.click(within(menu).getByRole('menuitemradio', { name: 'None' }));
@@ -147,7 +147,7 @@ describe('choosing an option', () => {
   });
 
   it('closes on Esc, keeping the panel open and sending nothing', async () => {
-    const user = openPanel(inFinance);
+    const user = openQuickLook(inFinance);
 
     await openMenu(user);
     await user.keyboard('{Escape}');
@@ -159,7 +159,7 @@ describe('choosing an option', () => {
 
   it('says so when the field has no options', async () => {
     api.fields = [department([])];
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const menu = await openMenu(user);
 
@@ -169,7 +169,7 @@ describe('choosing an option', () => {
 
   it('puts the option back and shows the reason when the save fails', async () => {
     api.refusal = { status: 500, code: 'internal', detail: 'Something broke.' };
-    const user = openPanel(inFinance);
+    const user = showFieldsCard(inFinance);
 
     const menu = await openMenu(user);
     await user.click(within(menu).getByRole('menuitemradio', { name: 'Sales' }));
@@ -184,7 +184,7 @@ describe('choosing an option', () => {
       code: 'option_not_found',
       detail: 'This option does not exist in this field.',
     };
-    const user = openPanel(inFinance);
+    const user = showFieldsCard(inFinance);
 
     const menu = await openMenu(user);
     api.fields = [vendor, department([finance, legal])];
@@ -197,7 +197,7 @@ describe('choosing an option', () => {
   });
 
   it('keeps the line as it is, name left and value right, with the menu under it', async () => {
-    const user = openPanel(inFinance);
+    const user = showFieldsCard(inFinance);
 
     const menu = await openMenu(user);
     const card = await fieldsCard();
@@ -209,7 +209,7 @@ describe('choosing an option', () => {
 
   it('opens as a full page with "‹ Details" to go back on a phone', async () => {
     fakeScreenWidth(true);
-    const user = openPanel(inFinance);
+    const user = showFieldsCard(inFinance);
 
     const menu = await openMenu(user);
     const page = menu.closest('[data-phone-page]');

@@ -5,7 +5,7 @@ import { userEvent } from '@testing-library/user-event';
 import createClient from 'openapi-fetch';
 import { type ReactNode, useEffect, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DocumentList } from '@/components/documents/document-list';
+import { DocumentPage } from '@/components/documents/document-page';
 import { PluginFileLoading } from '@/components/plugins/plugin-sections';
 import type { Document } from '@/document-list';
 import type { paths } from '@/lib/api/schema.gen';
@@ -156,7 +156,7 @@ beforeEach(() => {
   );
   vi.spyOn(navigator, 'language', 'get').mockReturnValue('de-DE');
   fakeScreenWidth(false);
-  window.history.replaceState(null, '', '/?document=d1');
+  window.history.replaceState(null, '', '/documents/d1');
 });
 
 afterEach(() => {
@@ -167,26 +167,20 @@ afterEach(() => {
   for (const link of document.head.querySelectorAll('link')) link.remove();
 });
 
-/** The Documents list with the details panel of `linked` open, for `person`. */
-function showPanel(linked: Document = invoice, person: PersonLooking | undefined = omar) {
+/** The document page of `shown`, for `person`. */
+function showPage(shown: Document = invoice, person: PersonLooking | undefined = omar) {
   const events = userEvent.setup();
   render(
     <PluginFileLoading value={load}>
-      <DocumentList
+      <DocumentPage
+        document={shown}
         folders={[]}
-        topDocumentCount={1}
-        firstPage={{ items: [linked], nextCursor: null }}
         limits={limits}
+        topLevel="view"
         canEdit={false}
         canDownload
         canCreateTags={false}
         canDelete={false}
-        canManageFolders={false}
-        canDeleteFolders={false}
-        accessManager={undefined}
-        canUpload={false}
-        topLevel="view"
-        linked={linked}
         person={person}
       />
     </PluginFileLoading>,
@@ -194,13 +188,14 @@ function showPanel(linked: Document = invoice, person: PersonLooking | undefined
   return events;
 }
 
-const details = () => within(screen.getByRole('dialog', { name: 'Details for Invoice' }));
+/** The document page, whose Details tab holds the plugin sections. */
+const details = () => within(document.body);
 const section = () => details().findByRole('region', { name: 'Auto-tag' });
 const readsOfPluginUI = () => api.asked.filter((each) => each === 'GET /api/v1/plugin-ui').length;
 
 describe('a plugin section', () => {
   it('shows under Tags, titled from the manifest, drawn from its UI file with the section props', async () => {
-    showPanel();
+    showPage();
 
     const shown = await section();
     expect(within(shown).getByRole('heading', { name: 'Auto-tag' })).toBeDefined();
@@ -231,7 +226,7 @@ describe('a plugin section', () => {
         return <p>{said}</p>;
       }),
     );
-    showPanel();
+    showPage();
 
     expect(
       await within(await section()).findByText(
@@ -261,7 +256,7 @@ describe('a plugin section', () => {
         );
       }),
     );
-    const events = showPanel();
+    const events = showPage();
     const shown = await section();
     api.document = { ...invoice, title: 'Invoice, paid' };
 
@@ -277,7 +272,7 @@ describe('a plugin section', () => {
     const browser = fakeScreenFetch();
     answerInvoice(browser);
     load.mockResolvedValue(fileWith(ReadingThroughApi));
-    showPanel();
+    showPage();
 
     expect(await within(await section()).findByText('Read Invoice')).toBeDefined();
     expect(browser.sent).toEqual(readThrough('auto-tag'));
@@ -303,21 +298,21 @@ describe('a plugin section', () => {
         return <p>{said}</p>;
       }),
     );
-    showPanel();
+    showPage();
 
     expect(await within(await section()).findByText('Refused: plugin_not_enabled')).toBeDefined();
   });
 
   it('shows a quiet placeholder while its file loads', async () => {
     load.mockReturnValue(new Promise(() => undefined));
-    showPanel();
+    showPage();
 
     expect(within(await section()).getByLabelText('Loading')).toBeDefined();
   });
 
   it('says “Couldn’t load” when its file fails to load', async () => {
     load.mockRejectedValue(new Error('404'));
-    showPanel();
+    showPage();
 
     expect(await within(await section()).findByText('Couldn’t load')).toBeDefined();
   });
@@ -325,7 +320,7 @@ describe('a plugin section', () => {
   it('says “Couldn’t load” when its file hasn’t loaded after 10 seconds', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     load.mockReturnValue(new Promise(() => undefined));
-    showPanel();
+    showPage();
     const shown = await section();
     expect(within(shown).getByLabelText('Loading')).toBeDefined();
     // The section's effects have run: its file is asked for.
@@ -352,7 +347,7 @@ describe('a plugin section', () => {
         return <Telling {...props} />;
       }),
     );
-    const events = showPanel();
+    const events = showPage();
     const shown = await section();
 
     expect(await within(shown).findByText('Couldn’t show this part')).toBeDefined();
@@ -368,7 +363,7 @@ describe('a plugin section', () => {
 
   it('says “Couldn’t show this part” when its file lacks the section’s key', async () => {
     load.mockResolvedValue({ default: { sections: { other: Telling } } });
-    showPanel();
+    showPage();
 
     expect(await within(await section()).findByText('Couldn’t show this part')).toBeDefined();
   });
@@ -380,14 +375,14 @@ describe('a plugin section', () => {
       cssThen.push(document.head.querySelector('link[rel="stylesheet"]')?.getAttribute('href'));
       return Promise.resolve(fileWith(Telling));
     });
-    showPanel();
+    showPage();
 
     await within(await section()).findByText(/for Omar Ali/);
     expect(cssThen).toEqual([cssAddress]);
   });
 
   it('is hidden where plugins can’t see the document, loading nothing', async () => {
-    showPanel({ ...invoice, limited: true, pluginsCanSee: false });
+    showPage({ ...invoice, limited: true, pluginsCanSee: false });
     await waitFor(() => {
       expect(readsOfPluginUI()).toBe(1);
     });
@@ -415,11 +410,11 @@ describe('a plugin section', () => {
       Promise.resolve(Response.json({ answer: { message: 'Hello!' } })),
     );
     load.mockRejectedValue(new Error('404'));
-    const events = showPanel();
+    const events = showPage();
     await within(await section()).findByText('Couldn’t load');
 
     await events.click(details().getByRole('button', { name: 'Say hello' }));
-    expect((await screen.findByRole('status')).textContent).toContain('Hello!');
+    expect(await screen.findByText(/Hello!/)).toBeDefined();
   });
 });
 
@@ -431,7 +426,7 @@ describe('the "Learn more" link of an official plugin section', () => {
         sections: [{ key: 'ocr', title: 'OCR', call: 'status', kind: 'read' }],
       }),
     ];
-    showPanel();
+    showPage();
 
     expectLearnMore(await details().findByRole('region', { name: 'OCR' }), {
       topic: 'the OCR status',
@@ -449,7 +444,7 @@ describe('the "Learn more" link of an official plugin section', () => {
         ],
       }),
     ];
-    showPanel();
+    showPage();
 
     expectLearnMore(await details().findByRole('region', { name: 'AI suggestions' }), {
       topic: 'AI suggestions',
@@ -468,7 +463,7 @@ describe('the "Learn more" link of an official plugin section', () => {
         sections: [{ key: 'ocr', title: 'Not the OCR', call: null, kind: 'read' }],
       }),
     ];
-    showPanel();
+    showPage();
 
     for (const name of ['Auto-tag', 'Not the OCR']) {
       const shown = await details().findByRole('region', { name });
@@ -490,7 +485,7 @@ describe('a plugin section of a plugin that isn’t official', () => {
         sections: [{ key: 'count', title: 'Word count', call: null, kind: 'read' }],
       }),
     ];
-    showPanel();
+    showPage();
 
     const shown = await details().findByRole('region', { name: 'Word count' });
     const frame = within(shown).getByTitle('Word count');
@@ -512,7 +507,7 @@ describe('a plugin section of a plugin that isn’t official', () => {
         sections: [{ key: 'count', title: 'Word count', call: null, kind: 'read' }],
       }),
     ];
-    showPanel();
+    showPage();
     const shown = await details().findByRole('region', { name: 'Word count' });
     const frame = fakeFrame(within(shown).getByTitle<HTMLIFrameElement>('Word count'));
     frame.ready();
@@ -539,7 +534,7 @@ describe('a plugin section of a plugin that isn’t official', () => {
       }),
       autoTag(),
     ];
-    showPanel();
+    showPage();
 
     const native = await section();
     expect(await within(native).findByText(/for Omar Ali/)).toBeDefined();

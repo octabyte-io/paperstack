@@ -3,11 +3,11 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import createClient from 'openapi-fetch';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { type DetailsTab, DocumentDetails } from '@/components/documents/document-details';
+import { DocumentPage } from '@/components/documents/document-page';
 import type { Document } from '@/document-list';
-import { folderTree } from '@/folder-tree';
 import type { components, paths } from '@/lib/api/schema.gen';
 import { fakeScreenWidth } from '@/testing/screen-width';
+import { limits } from '@/testing/upload-line';
 
 type Version = components['schemas']['Version'];
 
@@ -21,7 +21,10 @@ const api = vi.hoisted(() => ({
   cursors: [] as (string | null)[],
 }));
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => undefined }) }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: () => undefined, push: () => undefined }),
+  usePathname: () => '/documents/d1',
+}));
 
 vi.mock('@/lib/api/client', () => ({
   createApiClient: () =>
@@ -106,43 +109,31 @@ afterEach(() => {
   cleanup();
 });
 
-/** Opens the details panel on the lease, on `tab` when given, for someone who may (or may not) download. */
-function openPanel({
+/** Shows the lease's document page, for someone who may (or may not) edit and download. */
+function showPage({
   canEdit = true,
   canDownload = true,
-  tab,
   document = lease,
-}: { canEdit?: boolean; canDownload?: boolean; tab?: DetailsTab; document?: Document } = {}) {
+}: { canEdit?: boolean; canDownload?: boolean; document?: Document } = {}) {
   const events = userEvent.setup();
-  const panel = (shown: Document) => (
-    <DocumentDetails
-      document={shown}
-      open
-      onClose={() => undefined}
+  render(
+    <DocumentPage
+      document={document}
+      folders={[]}
+      limits={limits}
+      topLevel="delete"
       canEdit={canEdit}
       canDownload={canDownload}
       canCreateTags={false}
-      onSaved={() => undefined}
-      tree={folderTree([])}
-      topLevel="delete"
-      onMove={() => Promise.resolve(undefined)}
-      onFolderMade={() => undefined}
-      {...(tab && { tab, onTabChange: () => undefined })}
-      bottom={<button key={shown.id}>Move to trash</button>}
-    />
+      canDelete={false}
+    />,
   );
-  const { rerender } = render(panel(document));
-  return Object.assign(events, {
-    /** Shows `other` in the open panel, as clicking another row does. */
-    open: (other: Document) => {
-      rerender(panel(other));
-    },
-  });
+  return events;
 }
 
-/** Opens the panel and switches to the Versions tab. */
-async function openVersions(options?: Parameters<typeof openPanel>[0]) {
-  const events = openPanel(options);
+/** Shows the page and switches to the Versions tab. */
+async function openVersions(options?: Parameters<typeof showPage>[0]) {
+  const events = showPage(options);
   await events.click(screen.getByRole('tab', { name: 'Versions' }));
   return events;
 }
@@ -163,16 +154,7 @@ async function entry(number: number): Promise<HTMLElement> {
   return found;
 }
 
-describe("the details panel's Versions tab", () => {
-  it('sits next to Details, which is open first', () => {
-    openPanel();
-
-    const tabs = within(screen.getByRole('tablist')).getAllByRole('tab');
-    expect(tabs.map((tab) => tab.textContent)).toEqual(['Details', 'Versions']);
-    expect(screen.getByRole('tab', { name: 'Details' })).toHaveProperty('ariaSelected', 'true');
-    expect(screen.queryByRole('region', { name: 'Version history' })).toBeNull();
-  });
-
+describe("the document page's Versions tab", () => {
   it('shows the history newest first, grouped by month', async () => {
     await openVersions();
 
@@ -237,7 +219,7 @@ describe("the details panel's Versions tab", () => {
   });
 
   it('offers no version downloads to someone without the download right', async () => {
-    const events = openPanel({ canDownload: false });
+    const events = showPage({ canDownload: false });
     // The current version's Download goes too.
     expect(screen.queryByRole('link', { name: 'Download Lease' })).toBeNull();
 
@@ -289,24 +271,5 @@ describe("the details panel's Versions tab", () => {
     });
     expect(first.hasAttribute('data-highlighted')).toBe(true);
     expect(api.cursors).toEqual([null, '2', '4']);
-  });
-
-  it('shows the details of each document opened in turn once, after a look at Versions', async () => {
-    const events = await openVersions();
-    await entries();
-    await events.click(screen.getByRole('tab', { name: 'Details' }));
-
-    events.open({ ...lease, id: 'd2', title: 'Water bill' });
-
-    expect(
-      screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
-    ).toEqual(['Water bill']);
-  });
-
-  it('opens on Versions when told to from outside the panel', async () => {
-    openPanel({ tab: 'versions' });
-
-    expect(screen.getByRole('tab', { name: 'Versions' })).toHaveProperty('ariaSelected', 'true');
-    expect(await entries()).toHaveLength(3);
   });
 });

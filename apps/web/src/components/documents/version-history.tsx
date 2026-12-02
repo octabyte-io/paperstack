@@ -207,7 +207,7 @@ function Entry({
 }
 
 /**
- * The details panel's Versions tab: `document`'s history as a timeline, newest first and grouped by
+ * The document page's Versions tab: `document`'s history as a timeline, newest first and grouped by
  * month, with its current version (the newest) marked; 50 versions at a time, with Load more after
  * them. Each version's Download shows only for someone who may download (`canDownload`), and each
  * older version's Restore only when given `restore` (someone who may edit). Given `onPreview`,

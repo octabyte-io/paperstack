@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';
 import { DocumentDetails } from '@/components/documents/document-details';
+import { DocumentFieldsSection } from '@/components/documents/document-fields-section';
 import type { Document } from '@/document-list';
 import { folderTree } from '@/folder-tree';
 import { fieldsApi } from './fields-api';
@@ -32,7 +33,28 @@ export const invoice: Document = {
   values: [{ fieldId: 'f2', value: 'City Water' }],
 };
 
-/** The details panel, open on `document`, showing each saved document as the api answered it. */
+/**
+ * The Fields card of `document`, as the document page's Details tab shows it, showing each saved
+ * document as the api answered it.
+ */
+function Card({ document, canEdit }: { document: Document; canEdit: boolean }) {
+  const [shown, setShown] = useState(document);
+  return (
+    <DocumentFieldsSection
+      document={shown}
+      canEdit={canEdit}
+      onSaved={(saved) => {
+        fieldsApi.document = saved;
+        setShown(saved);
+      }}
+    />
+  );
+}
+
+/**
+ * The details panel (a quick look, showing only the fields filled in), open on `document`, showing
+ * each saved document as the api answered it.
+ */
 function Panel({ document, canEdit }: { document: Document; canEdit: boolean }) {
   const [shown, setShown] = useState(document);
   return (
@@ -55,8 +77,14 @@ function Panel({ document, canEdit }: { document: Document; canEdit: boolean }) 
   );
 }
 
-/** Opens the panel on `document` for someone who may (or may not) edit it. */
-export function openPanel(document: Document = invoice, canEdit = true) {
+/** Shows the Fields card of `document`, every field, for someone who may (or may not) edit it. */
+export function showFieldsCard(document: Document = invoice, canEdit = true) {
+  render(<Card document={document} canEdit={canEdit} />);
+  return userEvent.setup();
+}
+
+/** Opens the details panel on `document` for someone who may (or may not) edit it. */
+export function openQuickLook(document: Document = invoice, canEdit = true) {
   render(<Panel document={document} canEdit={canEdit} />);
   return userEvent.setup();
 }

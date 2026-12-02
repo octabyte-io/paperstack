@@ -4,10 +4,9 @@ import { userEvent } from '@testing-library/user-event';
 import createClient from 'openapi-fetch';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DocumentDetails } from '@/components/documents/document-details';
+import { DocumentFieldsSection } from '@/components/documents/document-fields-section';
 import type { Document } from '@/document-list';
 import type { Field } from '@/field-list';
-import { folderTree } from '@/folder-tree';
 import type { paths } from '@/lib/api/schema.gen';
 import { fakeScreenWidth } from '@/testing/screen-width';
 
@@ -150,35 +149,27 @@ afterEach(() => {
   cleanup();
 });
 
-/** The details panel, open on `document` for Ada, showing each saved document as the api answered it. */
-function Panel({ document, canEdit }: { document: Document; canEdit: boolean }) {
+/** The Fields card of `document` for Ada, showing each saved document as the api answered it. */
+function Card({ document, canEdit }: { document: Document; canEdit: boolean }) {
   const [shown, setShown] = useState(document);
   return (
-    <DocumentDetails
+    <DocumentFieldsSection
       document={shown}
-      open
-      onClose={() => undefined}
       canEdit={canEdit}
-      canDownload
-      canCreateTags={false}
       me={{ id: me.id, name: me.name, email: 'ada@example.com', deactivated: false }}
       onSaved={(saved) => {
         api.document = saved;
         setShown(saved);
       }}
-      tree={folderTree([])}
-      topLevel="delete"
-      onMove={() => Promise.resolve(undefined)}
-      onFolderMade={() => undefined}
     />
   );
 }
 
-/** Opens the panel on `contract` with `values`, for someone who may (or may not) edit it. */
-function openPanel(values: Document['values'] = [], canEdit = true) {
+/** Shows the Fields card of `contract` with `values`, for someone who may (or may not) edit it. */
+function showFieldsCard(values: Document['values'] = [], canEdit = true) {
   const document = { ...contract, values };
   api.document = document;
-  render(<Panel document={document} canEdit={canEdit} />);
+  render(<Card document={document} canEdit={canEdit} />);
   return userEvent.setup();
 }
 
@@ -217,7 +208,7 @@ const sentFor = (fieldId: string) =>
 
 describe('picking users in the Fields card', () => {
   it('opens "Me" first, then active teammates A to Z, more loading as the list scrolls', async () => {
-    const pick = openPanel();
+    const pick = showFieldsCard();
     const reviewerLine = await line('Reviewer');
 
     await pick.click(within(reviewerLine).getByRole('combobox'));
@@ -231,7 +222,7 @@ describe('picking users in the Fields card', () => {
   });
 
   it('narrows the teammates by what is typed, asking the user list with q', async () => {
-    const pick = openPanel();
+    const pick = showFieldsCard();
     const reviewerLine = await line('Reviewer');
 
     await pick.type(within(reviewerLine).getByRole('combobox'), 'sa');
@@ -243,7 +234,7 @@ describe('picking users in the Fields card', () => {
   });
 
   it('picks with ↑ ↓ and Enter, saves at once, and Undo sends the earlier list back', async () => {
-    const pick = openPanel([{ fieldId: 'f2', value: [ben] }]);
+    const pick = showFieldsCard([{ fieldId: 'f2', value: [ben] }]);
     const approversLine = await line('Approvers');
     await pick.click(within(approversLine).getByRole('combobox'));
     expect(await options()).toEqual(['APAda ParkMe', 'SRSam Reed', 'SHSara Hill']);
@@ -266,7 +257,7 @@ describe('picking users in the Fields card', () => {
   });
 
   it('replaces the user of a one-user field on a new pick', async () => {
-    const pick = openPanel([{ fieldId: 'f1', value: [ben] }]);
+    const pick = showFieldsCard([{ fieldId: 'f1', value: [ben] }]);
     const reviewerLine = await line('Reviewer');
 
     await pick.type(within(reviewerLine).getByRole('combobox'), 'sara');
@@ -283,7 +274,7 @@ describe('picking users in the Fields card', () => {
   });
 
   it('closes the drop-down with Esc, and Backspace in the empty box removes the last user', async () => {
-    const pick = openPanel([{ fieldId: 'f2', value: [ben, sara] }]);
+    const pick = showFieldsCard([{ fieldId: 'f2', value: [ben, sara] }]);
     const approversLine = await line('Approvers');
     await pick.click(within(approversLine).getByRole('combobox'));
     await options();
@@ -300,7 +291,7 @@ describe('picking users in the Fields card', () => {
   });
 
   it('removes a user with ×, clearing the field when it was the last', async () => {
-    const pick = openPanel([{ fieldId: 'f1', value: [ben] }]);
+    const pick = showFieldsCard([{ fieldId: 'f1', value: [ben] }]);
     const reviewerLine = await line('Reviewer');
 
     await pick.click(within(reviewerLine).getByRole('button', { name: 'Remove Ben Ortiz' }));
@@ -313,7 +304,7 @@ describe('picking users in the Fields card', () => {
   });
 
   it('removes a deactivated user with ×, saying they cannot be added back, with no Undo', async () => {
-    const pick = openPanel([{ fieldId: 'f2', value: [gone, ben] }]);
+    const pick = showFieldsCard([{ fieldId: 'f2', value: [gone, ben] }]);
     const approversLine = await line('Approvers');
 
     await pick.click(within(approversLine).getByRole('button', { name: 'Remove Gil Stone' }));
@@ -332,7 +323,7 @@ describe('picking users in the Fields card', () => {
 
   it('puts the line back and shows the error when a save fails', async () => {
     api.refusal = { status: 500, code: 'internal', detail: 'Boom' };
-    const pick = openPanel([{ fieldId: 'f2', value: [ben] }]);
+    const pick = showFieldsCard([{ fieldId: 'f2', value: [ben] }]);
     const approversLine = await line('Approvers');
 
     await pick.click(within(approversLine).getByRole('button', { name: 'Remove Ben Ortiz' }));
@@ -347,7 +338,7 @@ describe('picking users in the Fields card', () => {
       code: 'user_deactivated',
       detail: "Sara Hill is deactivated and can't be picked.",
     };
-    const pick = openPanel();
+    const pick = showFieldsCard();
     const reviewerLine = await line('Reviewer');
     await pick.type(within(reviewerLine).getByRole('combobox'), 'sara');
     await waitFor(async () => {
@@ -363,7 +354,7 @@ describe('picking users in the Fields card', () => {
   });
 
   it('claims an empty field with one tap on "Me"', async () => {
-    const pick = openPanel();
+    const pick = showFieldsCard();
     const reviewerLine = await line('Reviewer');
 
     await pick.click(within(reviewerLine).getByRole('button', { name: 'Me' }));
@@ -376,7 +367,7 @@ describe('picking users in the Fields card', () => {
   });
 
   it('shows "Add me" on a many-user field until Ada is in it', async () => {
-    const pick = openPanel([{ fieldId: 'f2', value: [ben] }]);
+    const pick = showFieldsCard([{ fieldId: 'f2', value: [ben] }]);
     const approversLine = await line('Approvers');
 
     await pick.click(within(approversLine).getByRole('button', { name: 'Add me' }));
@@ -389,7 +380,7 @@ describe('picking users in the Fields card', () => {
   });
 
   it('gives a Viewer no box, ×, "Me" or "Add me"', async () => {
-    openPanel([{ fieldId: 'f2', value: [ben] }], false);
+    showFieldsCard([{ fieldId: 'f2', value: [ben] }], false);
     const approversLine = await line('Approvers');
 
     expect(within(approversLine).queryByRole('combobox')).toBeNull();

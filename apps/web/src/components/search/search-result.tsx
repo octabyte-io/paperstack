@@ -3,6 +3,7 @@
 import { Pill } from '@paperstack/ui/components/pill';
 import { useId } from 'react';
 import {
+  DocumentTitleLink,
   DownloadLink,
   openedBy,
   PreviewButton,
@@ -91,7 +92,8 @@ function FoundInTheText() {
  * colour, the matched words bold), a line of facts (type · size · uploaded by · uploaded), where
  * the document sits (`place`), then the quotes of its file text when the text matched ("Found in
  * the file text" when it matched past the quoted part), or else "Found in the name" with its
- * description. Clicking it, or Enter on it, calls `onOpen`; a
+ * description. Its name links to the document page. Clicking it elsewhere, or Enter on it, calls
+ * `onOpen`; a
  * double-click or its eye icon calls `onPreview`; with `canDownload`, its download icon
  * downloads the file. The `open` result (shown in the details panel) stays
  * highlighted.
@@ -127,7 +129,9 @@ export function SearchResultBlock({
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-2">
           <h2 id={nameId} className="truncate text-base font-medium" title={result.title}>
-            <MarkedText text={result.title} words={words} />
+            <DocumentTitleLink id={result.id}>
+              <MarkedText text={result.title} words={words} />
+            </DocumentTitleLink>
           </h2>
           <VersionPill versionNumber={result.versionNumber} />
           {result.limited && <LimitedTag />}

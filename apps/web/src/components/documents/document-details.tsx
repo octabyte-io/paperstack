@@ -3,42 +3,27 @@
 import { Button, buttonVariants } from '@paperstack/ui/components/button';
 import { FloatingPanel, type PanelLayer } from '@paperstack/ui/components/floating-panel';
 import { useNow } from '@paperstack/ui/lib/use-now';
-import { OverflowTabs } from '@paperstack/ui/components/overflow-tabs';
-import { Check, Download, Eye, Link2 } from 'lucide-react';
-import { Fragment, type ReactElement, type ReactNode, useState } from 'react';
+import { Check, Download, Eye, Link2, SquareArrowOutUpRight } from 'lucide-react';
+import Link from 'next/link';
+import type { ReactElement, ReactNode } from 'react';
 import { DocumentActionsMenu } from '@/components/documents/document-actions-menu';
-import { typeIcons } from '@/components/documents/document-type-icons';
-import { DocumentAccessSection } from '@/components/documents/document-access-section';
-import { DocumentFacts } from '@/components/documents/document-facts';
-import {
-  type PluginTabs,
-  PluginTabPanel,
-  type PluginTabValue,
-  useDocumentTabs,
-} from '@/components/documents/document-tabs';
+import { DocumentQuickFacts } from '@/components/documents/document-facts';
 import { DocumentTagsSection } from '@/components/documents/document-tags-section';
 import { DocumentFieldsSection } from '@/components/documents/document-fields-section';
 import { DocumentFolderField } from '@/components/documents/document-folder-field';
-import { DescriptionInPlace } from '@/components/documents/description-in-place';
 import { EditInPlace } from '@/components/documents/edit-in-place';
-import { UploadNewVersion } from '@/components/documents/upload-new-version';
-import { useVersionRestore } from '@/components/documents/use-version-restore';
-import { VersionHistory } from '@/components/documents/version-history';
+import { FirstPage } from '@/components/documents/page-tile';
 import { LimitedTag } from '@/components/folders/limited-mark';
 import { useCopied } from '@/components/use-copied';
 import { editedLine } from '@/document-edit';
-import { panelLink } from '@/document-link';
-import { downloadAddress, downloadButtonText, downloadLabel } from '@/document-download';
-import { typeName } from '@/document-format';
+import { documentPageAddress, documentPageLink } from '@/document-link';
+import { downloadAddress, downloadLabel } from '@/document-download';
 import type { Document } from '@/document-list';
 import type { MoveToTrashOutcome } from '@/document-trash';
 import type { Place } from '@/folder-picker';
 import type { FolderTree } from '@/folder-tree';
 import { type FolderLevel, mayMoveDocument } from '@/levels';
-import type { UploadLimits } from '@/upload-limits';
 import type { ListedUser } from '@/user-list';
-import type { Version } from '@/version-history';
-import type { SavedVersion } from '@/version-upload';
 
 /**
  * What may be done in the panel (as the role and the document's level both allow), and where a
@@ -51,18 +36,11 @@ interface Editing {
   canDownload: boolean;
   /** Whether the signed-in person may make new tags (`tags.create`). */
   canCreateTags: boolean;
-  /**
-   * Whether the signed-in person's role may change who has access to a document
-   * (`documents.manageAccess`); they do where they hold Manage access on it.
-   */
-  canManageAccess?: boolean | undefined;
   /** The signed-in user, whom "Me" in a user field picks. */
   me?: ListedUser | undefined;
   /** Whether they see everything (the Owner and Admins), so may move a document to more people. */
   seesEverything?: boolean | undefined;
   onSaved: (document: Document) => void;
-  /** Hears that the signed-in person can't see `document` any more, after changing its access. */
-  onLost?: ((document: Document) => void) | undefined;
   /** The organization's folders, for the Folder field. */
   tree: FolderTree;
   /** The signed-in person's level at the top, from `/me`, for where the Folder field may move it. */
@@ -73,60 +51,71 @@ interface Editing {
   onFolderMade: () => void;
 }
 
-/** What adding a version needs: the install's upload limits, and who hears of each one saved. */
-interface NewVersions {
-  limits: UploadLimits;
-  /** Gets the document once its new version is saved, with the toast's words. */
-  onUploaded: (uploaded: SavedVersion) => void;
+/**
+ * The large first page of `document` on a solid surface, with a Preview button (given `onPreview`)
+ * showing over it while it is hovered or has the focus (always on phones, which have no hover).
+ */
+function FirstPageCard({
+  document,
+  onPreview,
+}: {
+  document: Document;
+  onPreview?: (() => void) | undefined;
+}) {
+  return (
+    <figure
+      aria-label="First page"
+      className="group relative mt-2 grid aspect-4/3 place-items-center overflow-hidden rounded-panel border border-line bg-surface-2"
+    >
+      <FirstPage document={document} iconSize="size-14" />
+      {onPreview && (
+        <Button
+          size="sm"
+          onClick={onPreview}
+          className="absolute bottom-3 left-1/2 -translate-x-1/2 shadow motion-reduce:transition-none md:opacity-0 md:transition-opacity md:group-focus-within:opacity-100 md:group-hover:opacity-100"
+        >
+          <Eye aria-hidden />
+          Preview
+        </Button>
+      )}
+    </figure>
+  );
 }
 
 /**
- * The panel's contents: the type icon (with a Preview button given `onPreview`), title (with the
- * "Limited" tag on a limited document), who last changed the details, the description,
- * the folder (picked in place), the download button (saving under the file name; for someone who may download),
- * "Who has access", the tags, the plugin sections (`pluginSections`), the fields and the facts card
- * (ending with the plugins' fact lines, `pluginFacts`). The title, description, folder and file name are changed in place for someone who
- * may edit.
+ * The panel's quick look: the large first page (with a Preview button given `onPreview`), the
+ * title (changed in place for someone who may edit) with the "Limited" tag on a limited document
+ * and who last changed it, Open details (the document page) with a Download icon beside it (for
+ * someone who may download), the folder (picked in place), the tags, only the fields filled in, a
+ * short facts card ending with the plugins' fact lines (`pluginFacts`), and a line pointing to the
+ * document page for the rest.
  */
-function Details({
+function QuickLook({
   document,
   canEdit,
   canCreateTags,
-  canManageAccess = false,
   me,
   seesEverything,
   onSaved,
-  onLost,
   tree,
   topLevel,
   onMove,
   onFolderMade,
   onPreview,
   canDownload,
-  pluginSections,
   pluginFacts,
 }: {
   document: Document;
   onPreview?: (() => void) | undefined;
-  pluginSections?: ReactNode;
   pluginFacts?: ReactNode;
 } & Editing) {
   const now = useNow();
-  const type = typeName(document.mimeType);
-  const { icon: Icon, color } = typeIcons[type];
   const edited = now && editedLine(document, now);
   const editing = { document, canEdit, onSaved };
+  const page = documentPageAddress(document.id);
   return (
     <>
-      <div className="mt-2 flex aspect-4/3 flex-col items-center justify-center gap-2 rounded-panel border border-line bg-surface">
-        <Icon aria-hidden className={`size-14 ${color}`} strokeWidth={1.25} />
-        {onPreview && (
-          <Button size="sm" onClick={onPreview}>
-            <Eye aria-hidden />
-            Preview
-          </Button>
-        )}
-      </div>
+      <FirstPageCard document={document} onPreview={onPreview} />
       <div className="mt-3 flex items-start gap-2">
         <h2 className="min-w-0 flex-1 text-base leading-snug font-semibold break-words">
           <EditInPlace {...editing} field="title" label="Title">
@@ -146,7 +135,30 @@ function Details({
           </time>
         </p>
       )}
-      <DescriptionInPlace {...editing} />
+      <div className="mt-3 flex gap-2">
+        <Link
+          href={page}
+          className={buttonVariants({
+            variant: 'primary',
+            size: 'lg',
+            className: 'flex-1 focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
+          })}
+        >
+          <SquareArrowOutUpRight aria-hidden />
+          Open details
+        </Link>
+        {canDownload && (
+          <a
+            href={downloadAddress(document.id)}
+            download
+            aria-label={downloadLabel(document.title)}
+            title="Download"
+            className={buttonVariants({ size: 'icon', className: 'size-10' })}
+          >
+            <Download aria-hidden />
+          </a>
+        )}
+      </div>
       <DocumentFolderField
         document={document}
         tree={tree}
@@ -156,44 +168,21 @@ function Details({
         move={(to) => onMove(document, to)}
         folderMade={onFolderMade}
       />
-      {canDownload && (
-        <a
-          href={downloadAddress(document.id)}
-          download
-          aria-label={downloadLabel(document.title)}
-          className={buttonVariants({
-            variant: 'primary',
-            size: 'lg',
-            className: 'mt-3 w-full focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
-          })}
-        >
-          <Download aria-hidden />
-          {downloadButtonText(document.sizeBytes)}
-        </a>
-      )}
-      <DocumentAccessSection
-        document={document}
-        manager={
-          canManageAccess && me
-            ? { userId: me.id, seesEverything: seesEverything ?? false }
-            : undefined
-        }
-        follow={{ onSaved, onLost: onLost ?? (() => undefined) }}
-      />
       <DocumentTagsSection {...editing} canCreate={canCreateTags} />
-      {pluginSections}
-      <DocumentFieldsSection {...editing} me={me} />
-      <DocumentFacts
-        document={document}
-        canEdit={canEdit}
-        onSaved={onSaved}
-        pluginFacts={pluginFacts}
-      />
+      <DocumentFieldsSection {...editing} me={me} filledOnly />
+      <DocumentQuickFacts document={document} pluginFacts={pluginFacts} />
+      <p className="mt-4 text-sm text-ink-3">
+        Who has access, versions, every field and the rest is on the{' '}
+        <Link href={page} className="font-medium text-accent hover:underline">
+          document page
+        </Link>
+        .
+      </p>
     </>
   );
 }
 
-/** The panel header's Copy link icon: copies the full address of the list with this panel open. */
+/** The panel header's Copy link icon: copies the full address of the document's page. */
 function CopyLink({ id }: { id: string }) {
   const { copied, copy } = useCopied();
   const Icon = copied ? Check : Link2;
@@ -204,7 +193,7 @@ function CopyLink({ id }: { id: string }) {
       aria-label={copied ? 'Link copied' : 'Copy link'}
       title={copied ? 'Link copied' : 'Copy link'}
       onClick={() => {
-        copy(panelLink(window.location.href, id));
+        copy(documentPageLink(window.location.href, id));
       }}
     >
       <Icon className={copied ? 'text-success' : undefined} strokeWidth={1.75} />
@@ -213,188 +202,80 @@ function CopyLink({ id }: { id: string }) {
 }
 
 /**
- * The tabs of the details panel: the document's details, its history of versions, and a plugin's
- * tab (`plugin:<name>/<key>`).
- */
-export type DetailsTab = 'details' | 'versions' | PluginTabValue;
-
-const detailsTabs = [
-  { value: 'details', label: 'Details' },
-  { value: 'versions', label: 'Versions' },
-] as const satisfies { value: DetailsTab; label: string }[];
-
-/**
- * The Documents list's details panel for `document`, floating in from the right while `open`,
- * with Copy link in its header (and "Upload new version" for someone who may edit, given
- * `newVersions`) and a Details | Versions tab pair on top, then the plugins' `pluginTabs` (those
- * that don't fit under "More ▾"). The panel keeps its own
- * tab unless given `tab`, which lets the page switch it (to Versions, say) through
- * `onTabChange`. `pluginButtons` sit beside Copy link, then the ⋯ menu: Download (for someone who
- * may), the plugins' `pluginActions`, and Move to trash given `onTrash`. `bottom` sits under the details, such as Move to trash. Someone who may edit
- * restores older versions from the Versions tab, or with Restore vN when the file picked for a new
- * version is the same as an older one; the restored document goes to `onSaved`, and "Upload new
- * version" is greyed out while a restore runs. A version is previewed from
- * the Versions tab through `onPreviewVersion`, given the document and the older version (none for
- * the current one). `onPreview` adds a Preview button opening the document in the viewer; on the
- * `viewer` layer the panel floats over the viewer instead of the page.
+ * A list's details panel for `document`, floating in from the right while `open`: a quick look
+ * (see `QuickLook`) whose Open details leads to the document page, which holds the rest (who has
+ * access, versions, every field, the plugins' tabs and sections). Its header holds the plugins'
+ * `pluginButtons`, Copy link (the document page's address) and the ⋯ menu: Download (for someone
+ * who may), the plugins' `pluginActions`, and Move to trash given `onTrash`. `onPreview` adds a
+ * Preview button opening the document in the viewer; on the `viewer` layer the panel floats over
+ * the viewer instead of the page.
  */
 export function DocumentDetails({
   document,
   open,
   onClose,
-  canEdit,
-  canDownload,
-  canCreateTags,
-  canManageAccess,
-  me,
-  seesEverything,
-  onSaved,
-  onLost,
-  tree,
-  topLevel,
-  onMove,
-  onFolderMade,
-  bottom,
-  tab,
-  onTabChange,
-  newVersions,
   onPreview,
   layer,
-  onPreviewVersion,
   pluginButtons,
   pluginActions = [],
   onTrash,
-  pluginSections,
   pluginFacts,
-  pluginTabs,
+  ...editing
 }: Editing & {
   /** The last document opened; kept while the panel slides out. */
   document: Document | undefined;
   open: boolean;
   onClose: () => void;
-  bottom?: ReactNode;
-  /** The tab shown, when the page chooses it; the panel's own choice when left out. */
-  tab?: DetailsTab;
-  onTabChange?: (tab: DetailsTab) => void;
-  newVersions?: NewVersions | undefined;
   /** Opens the document in the viewer, from the Preview button. */
   onPreview?: ((document: Document) => void) | undefined;
   layer?: PanelLayer | undefined;
-  onPreviewVersion?: ((document: Document, older: Version | undefined) => void) | undefined;
   /** The plugins' toolbar buttons on the document, beside Copy link. */
   pluginButtons?: ReactNode;
   /** The plugins' action items on the document, in the ⋯ menu. */
   pluginActions?: readonly ReactElement[];
   /** Offers Move to trash in the ⋯ menu, hearing what came of it. */
   onTrash?: ((outcome: MoveToTrashOutcome) => void) | undefined;
-  /** The plugins' sections on the document, under Tags in the Details tab. */
-  pluginSections?: ReactNode;
-  /** The plugins' fact lines on the document, at the end of its Facts card. */
+  /** The plugins' fact lines on the document, at the end of its facts card. */
   pluginFacts?: ReactNode;
-  /** The plugins' tabs on the document, after Details and Versions. */
-  pluginTabs?: PluginTabs | undefined;
 }) {
-  const [ownTab, setOwnTab] = useState<DetailsTab>('details');
-  const strip = useDocumentTabs({ own: detailsTabs, chosen: tab ?? ownTab, document, pluginTabs });
-  const { shown } = strip;
-  const restoring = useVersionRestore(onSaved);
-  const restore = document && restoring.forDocument(document.id);
   return (
-    <>
-      <FloatingPanel
-        open={open && document !== undefined}
-        onClose={onClose}
-        label={document ? `Details for ${document.title}` : 'Details'}
-        title="Details"
-        closeLabel="Close details"
-        layer={layer}
-        actions={
-          document && (
-            <>
-              {canEdit && newVersions && (
-                <UploadNewVersion
-                  document={document}
-                  {...newVersions}
-                  onRestore={(number) => {
-                    restore?.restore(number, document.versionNumber);
-                  }}
-                  disabled={restore?.running !== undefined}
-                />
-              )}
-              {pluginButtons}
-              <CopyLink id={document.id} />
-              <DocumentActionsMenu
-                documentId={document.id}
-                canDownload={canDownload}
-                pluginItems={pluginActions}
-                onTrash={onTrash}
-              />
-            </>
-          )
-        }
-      >
-        {document && (
-          <div className="mt-2">
-            <OverflowTabs
-              label="Show"
-              tabs={strip.tabs}
-              kept={strip.kept}
-              value={strip.value}
-              onChange={(picked) => {
-                setOwnTab(picked);
-                onTabChange?.(picked);
-              }}
+    <FloatingPanel
+      open={open && document !== undefined}
+      onClose={onClose}
+      label={document ? `Details for ${document.title}` : 'Details'}
+      title="Details"
+      closeLabel="Close details"
+      layer={layer}
+      actions={
+        document && (
+          <>
+            {pluginButtons}
+            <CopyLink id={document.id} />
+            <DocumentActionsMenu
+              documentId={document.id}
+              canDownload={editing.canDownload}
+              pluginItems={pluginActions}
+              onTrash={onTrash}
             />
-          </div>
-        )}
-        {/* Each tab's contents start afresh for another document or version; keyed apart from what `bottom` keys. */}
-        {document && shown === 'versions' && (
-          <VersionHistory
-            key={`versions-${document.id}-${String(document.versionNumber)}-${String(restoring.refreshes)}`}
-            document={document}
-            canDownload={canDownload}
-            restore={canEdit ? restore : undefined}
-            onPreview={
-              onPreviewVersion &&
-              ((older) => {
-                onPreviewVersion(document, older);
-              })
-            }
-          />
-        )}
-        {document && typeof shown === 'object' && pluginTabs && (
-          <PluginTabPanel shown={shown} pluginTabs={pluginTabs} />
-        )}
-        {document && shown === 'details' && (
-          <Fragment key={`details-${document.id}`}>
-            <Details
-              document={document}
-              canEdit={canEdit}
-              canDownload={canDownload}
-              canCreateTags={canCreateTags}
-              canManageAccess={canManageAccess}
-              me={me}
-              seesEverything={seesEverything}
-              onSaved={onSaved}
-              onLost={onLost}
-              tree={tree}
-              topLevel={topLevel}
-              onMove={onMove}
-              onFolderMade={onFolderMade}
-              pluginSections={pluginSections}
-              pluginFacts={pluginFacts}
-              onPreview={
-                onPreview &&
-                (() => {
-                  onPreview(document);
-                })
-              }
-            />
-            {bottom}
-          </Fragment>
-        )}
-      </FloatingPanel>
-      {restoring.toast}
-    </>
+          </>
+        )
+      }
+    >
+      {/* The quick look starts afresh for another document. */}
+      {document && (
+        <QuickLook
+          key={document.id}
+          document={document}
+          {...editing}
+          pluginFacts={pluginFacts}
+          onPreview={
+            onPreview &&
+            (() => {
+              onPreview(document);
+            })
+          }
+        />
+      )}
+    </FloatingPanel>
   );
 }

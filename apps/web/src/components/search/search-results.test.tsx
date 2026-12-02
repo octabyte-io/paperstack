@@ -150,7 +150,7 @@ describe('the matched words', () => {
     expect(boldIn('Café Contract list')).toEqual(['Café', 'Contr']);
   });
 
-  it('are bold in the normal text colour, never as a link', () => {
+  it('are bold in the normal text colour, within the name’s link to its page', () => {
     render(
       <SearchResults
         topLevel="delete"
@@ -165,7 +165,7 @@ describe('the matched words', () => {
     expect(bold?.textContent).toBe('Contract');
     expect(bold?.className).toContain('font-bold');
     expect(bold?.className).not.toMatch(/text-|underline/);
-    expect(bold?.closest('a')).toBeNull();
+    expect(bold?.closest('a')?.getAttribute('href')).toBe(`/documents/${result(1).id}`);
     expect(screen.getByTitle('Contract 1').className).not.toMatch(/text-accent|underline/);
   });
 

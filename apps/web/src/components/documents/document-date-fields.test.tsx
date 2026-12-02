@@ -3,7 +3,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Field } from '@/field-list';
 import { fieldsApi as api, resetFieldsApi } from '@/testing/fields-api';
-import { fieldsCard, invoice, lines, openPanel } from '@/testing/fields-panel';
+import { fieldsCard, invoice, lines, openQuickLook, showFieldsCard } from '@/testing/fields-panel';
 import { fakeScreenWidth } from '@/testing/screen-width';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => undefined }) }));
@@ -35,7 +35,7 @@ afterEach(() => {
 });
 
 /** Opens the calendar of Due Date by clicking its value (or "+ Add"). */
-async function openCalendar(user: ReturnType<typeof openPanel>) {
+async function openCalendar(user: ReturnType<typeof showFieldsCard>) {
   await user.click(await screen.findByRole('button', { name: 'Edit due date' }));
   return screen.findByRole('grid', { name: 'March 2026' });
 }
@@ -49,13 +49,13 @@ async function undoOf(text: string) {
 
 describe('a date value in the Fields card', () => {
   it('shows the saved day in full in the viewer’s locale, even when it is today', async () => {
-    openPanel(dueOnTwelfth);
+    showFieldsCard(dueOnTwelfth);
 
     expect(lines(await fieldsCard())).toEqual(['Vendor: City Water', 'Due Date: Mar 12, 2026']);
   });
 
   it('saves a clicked day at once with one PUT, with Undo', async () => {
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const grid = await openCalendar(user);
     await user.click(within(grid).getByRole('button', { name: 'Thursday, March 12, 2026' }));
@@ -81,7 +81,7 @@ describe('a date value in the Fields card', () => {
   });
 
   it('saves Today and a typed day the same way', async () => {
-    const user = openPanel();
+    const user = showFieldsCard();
 
     await openCalendar(user);
     await user.click(screen.getByRole('button', { name: 'Today' }));
@@ -102,7 +102,7 @@ describe('a date value in the Fields card', () => {
 
   it('clears with Clear, sending one DELETE, with Undo putting the day back', async () => {
     api.document = dueOnTwelfth;
-    const user = openPanel(dueOnTwelfth);
+    const user = showFieldsCard(dueOnTwelfth);
 
     await openCalendar(user);
     await user.click(screen.getByRole('button', { name: 'Clear' }));
@@ -120,7 +120,7 @@ describe('a date value in the Fields card', () => {
   });
 
   it('closes on Esc without saving, keeping the panel open', async () => {
-    const user = openPanel(dueOnTwelfth);
+    const user = openQuickLook(dueOnTwelfth);
 
     await openCalendar(user);
     await user.keyboard('{Escape}');
@@ -135,7 +135,7 @@ describe('a date value in the Fields card', () => {
 
   it('puts the day back and shows the error when the save fails', async () => {
     api.refusal = { status: 500, code: 'internal', detail: 'Something broke.' };
-    const user = openPanel(dueOnTwelfth);
+    const user = showFieldsCard(dueOnTwelfth);
 
     const grid = await openCalendar(user);
     await user.click(within(grid).getByRole('button', { name: 'Friday, March 13, 2026' }));
@@ -150,7 +150,7 @@ describe('a date value in the Fields card', () => {
       code: 'field_not_found',
       detail: 'This field does not exist or you cannot see it.',
     };
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const grid = await openCalendar(user);
     await user.click(within(grid).getByRole('button', { name: 'Friday, March 13, 2026' }));
@@ -160,7 +160,7 @@ describe('a date value in the Fields card', () => {
   });
 
   it('shows a Viewer the filled date with no calendar', async () => {
-    openPanel(dueOnTwelfth, false);
+    showFieldsCard(dueOnTwelfth, false);
 
     const card = await fieldsCard();
     expect(lines(card)).toEqual(['Vendor: City Water', 'Due Date: Mar 12, 2026']);

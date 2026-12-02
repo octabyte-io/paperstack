@@ -3,7 +3,8 @@
 import { Pill } from '@paperstack/ui/components/pill';
 import { useNow } from '@paperstack/ui/lib/use-now';
 import { Download, Ellipsis, Eye } from 'lucide-react';
-import type { KeyboardEvent, MouseEvent } from 'react';
+import Link from 'next/link';
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { PageTile, type RowSelect } from '@/components/documents/page-tile';
 import type { OpenRowMenu } from '@/components/documents/row-menu';
 import { RowValuePills } from '@/components/documents/row-value-pills';
@@ -11,6 +12,7 @@ import { LimitedTag } from '@/components/folders/limited-mark';
 import { NamedUser } from '@/components/named-user';
 import { TagLine } from '@/components/tags/tag-line';
 import { downloadAddress, downloadLabel } from '@/document-download';
+import { documentPageAddress } from '@/document-link';
 import { formatSize, typeName } from '@/document-format';
 import { formatMoment } from '@/time-format';
 import type { Document } from '@/document-list';
@@ -64,6 +66,25 @@ export function DownloadLink({ document }: { document: Document }) {
     >
       <Download aria-hidden className="size-4" />
     </a>
+  );
+}
+
+/**
+ * A document's title on its row or result block (`children`, the title as drawn): a link to its
+ * document page. A click on it opens the page and never reaches the row, so it neither opens the
+ * details panel nor selects the row; Ctrl/Cmd-click and middle-click open the page in a new tab.
+ */
+export function DocumentTitleLink({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <Link
+      href={documentPageAddress(id)}
+      onClick={(event) => {
+        event.stopPropagation();
+      }}
+      className="rounded-sm outline-none hover:text-accent hover:underline focus-visible:ring-2 focus-visible:ring-accent/50"
+    >
+      {children}
+    </Link>
   );
 }
 
@@ -169,7 +190,8 @@ export function openedBy(
 /**
  * One document in the list: title with its page tile (and a "vN" pill once it has two or more
  * versions, and the "Limited" tag when it is limited) and its tags on one line under it, type, size,
- * uploader, upload time, an eye icon (with `onPreview`) and a download icon (with `canDownload`). Clicking the row, or Enter on it (rows are tabbable),
+ * uploader, upload time, an eye icon (with `onPreview`) and a download icon (with `canDownload`).
+ * The title links to the document page. Clicking the row elsewhere, or Enter on it (rows are tabbable),
  * calls `onOpen`; double-clicking it (away from its buttons and links) also calls `onPreview`; it never downloads; clicking one of its tags calls `onFilterBy` instead. With a `select`, a box on the page tile's corner selects the row,
  * and a selected row is highlighted. A `fresh` row (just uploaded) glows briefly; the `open` row (shown in the details
  * panel) stays highlighted. An `unmatched` row (a selected row a tag change took out of the filter)
@@ -234,7 +256,7 @@ export function DocumentRow({
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
             <div className="truncate font-medium" title={document.title}>
-              {document.title}
+              <DocumentTitleLink id={document.id}>{document.title}</DocumentTitleLink>
             </div>
             <VersionPill versionNumber={document.versionNumber} />
             {document.limited && <LimitedTag />}

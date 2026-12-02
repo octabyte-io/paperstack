@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Document } from '@/document-list';
 import type { Field } from '@/field-list';
 import { fieldsApi as api, resetFieldsApi } from '@/testing/fields-api';
-import { fieldsCard, invoice, lines, openPanel } from '@/testing/fields-panel';
+import { fieldsCard, invoice, lines, showFieldsCard } from '@/testing/fields-panel';
 import { fakeScreenWidth } from '@/testing/screen-width';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => undefined }) }));
@@ -45,7 +45,7 @@ async function chosen() {
 
 describe('a yes/no value in the Fields card', () => {
   it('shows "Not set" on an untouched document, never "No"', async () => {
-    openPanel();
+    showFieldsCard();
 
     expect(await chosen()).toEqual(['Not set']);
     expect(
@@ -56,13 +56,13 @@ describe('a yes/no value in the Fields card', () => {
   });
 
   it('shows a kept "No" as No', async () => {
-    openPanel(answered(false));
+    showFieldsCard(answered(false));
 
     expect(await chosen()).toEqual(['No']);
   });
 
   it('saves Yes with one PUT of true on one tap', async () => {
-    const user = openPanel();
+    const user = showFieldsCard();
 
     await user.click(within(await paidSwitch()).getByRole('radio', { name: 'Yes' }));
 
@@ -76,7 +76,7 @@ describe('a yes/no value in the Fields card', () => {
   });
 
   it('saves No with one PUT of false', async () => {
-    const user = openPanel(answered(true));
+    const user = showFieldsCard(answered(true));
 
     await user.click(within(await paidSwitch()).getByRole('radio', { name: 'No' }));
 
@@ -89,7 +89,7 @@ describe('a yes/no value in the Fields card', () => {
   });
 
   it('clears with one DELETE on "Not set"', async () => {
-    const user = openPanel(answered(false));
+    const user = showFieldsCard(answered(false));
 
     await user.click(within(await paidSwitch()).getByRole('radio', { name: 'Not set' }));
 
@@ -100,7 +100,7 @@ describe('a yes/no value in the Fields card', () => {
   });
 
   it('sends nothing on tapping the part already on', async () => {
-    const user = openPanel(answered(true));
+    const user = showFieldsCard(answered(true));
 
     await user.click(within(await paidSwitch()).getByRole('radio', { name: 'Yes' }));
     await new Promise((resolve) => setTimeout(resolve, 50));
@@ -110,7 +110,7 @@ describe('a yes/no value in the Fields card', () => {
 
   it('puts the answer back and shows the error when the save fails', async () => {
     api.refusal = { status: 403, code: 'not_allowed', detail: 'Not allowed.' };
-    const user = openPanel(answered(true));
+    const user = showFieldsCard(answered(true));
 
     await user.click(within(await paidSwitch()).getByRole('radio', { name: 'No' }));
 
@@ -120,7 +120,7 @@ describe('a yes/no value in the Fields card', () => {
 
   it('says "This field was deleted" and drops the field when the api no longer has it', async () => {
     api.refusal = { status: 404, code: 'field_not_found', detail: 'No such field.' };
-    const user = openPanel();
+    const user = showFieldsCard();
 
     await user.click(within(await paidSwitch()).getByRole('radio', { name: 'Yes' }));
 
@@ -129,14 +129,14 @@ describe('a yes/no value in the Fields card', () => {
   });
 
   it('shows a Viewer the answer as plain text with no switch', async () => {
-    openPanel(answered(false), false);
+    showFieldsCard(answered(false), false);
 
     expect(lines(await fieldsCard())).toEqual(['Vendor: City Water', 'Paid: No']);
     expect(screen.queryByRole('radiogroup')).toBeNull();
   });
 
   it('hides a not-set answer from a Viewer', async () => {
-    openPanel(invoice, false);
+    showFieldsCard(invoice, false);
 
     expect(lines(await fieldsCard())).toEqual(['Vendor: City Water']);
   });

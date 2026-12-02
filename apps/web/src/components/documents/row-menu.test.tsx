@@ -16,10 +16,16 @@ import { limits } from '@/testing/upload-line';
 const api = vi.hoisted(() => ({
   changes: [] as { method: string; path: string; body?: unknown }[],
   losing: undefined as unknown[] | undefined,
+  /** The addresses the page was sent to. */
+  pushed: [] as string[],
 }));
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ refresh: () => undefined, push: () => undefined, replace: () => undefined }),
+  useRouter: () => ({
+    refresh: () => undefined,
+    push: (address: string) => api.pushed.push(address),
+    replace: () => undefined,
+  }),
   usePathname: () => '/',
 }));
 
@@ -151,6 +157,7 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = () => undefined;
   api.changes = [];
   api.losing = undefined;
+  api.pushed = [];
 });
 
 afterEach(() => {
@@ -359,13 +366,14 @@ describe('the row menu’s actions', () => {
     expect(ticked('Invoice B')).toBe(true);
   });
 
-  it('Open details opens that document’s panel, leaving the ticks', async () => {
+  it('Open details opens that document’s page, leaving the ticks', async () => {
     const events = showList();
     await tickInvoiceB(events);
 
     await pickFromMenu(events, 'Open details');
 
-    expect(await screen.findByRole('dialog', { name: /Invoice A/ })).toBeTruthy();
+    expect(api.pushed).toEqual(['/documents/d1']);
+    expect(screen.queryByRole('dialog', { name: /Invoice A/ })).toBeNull();
     expect(ticked('Invoice A')).toBe(false);
     expect(ticked('Invoice B')).toBe(true);
   });

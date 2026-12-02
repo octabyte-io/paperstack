@@ -14,10 +14,11 @@ import {
   FolderInput,
   Link2,
   type LucideIcon,
-  PanelRight,
+  SquareArrowOutUpRight,
   Tag,
   Trash2,
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { Fragment, type ReactNode, useCallback, useState } from 'react';
 import { BulkTagPicker } from '@/components/documents/bulk-tag-picker';
 import { MoveDocumentDialog } from '@/components/documents/move-document-dialog';
@@ -34,7 +35,7 @@ import {
 import { usePhone } from '@/components/use-phone';
 import { copyToClipboard } from '@/clipboard';
 import { downloadAddress } from '@/document-download';
-import { panelLink } from '@/document-link';
+import { documentPageAddress, panelLink } from '@/document-link';
 import type { Document } from '@/document-list';
 import type { MoveToTrashOutcome } from '@/document-trash';
 import type { Place } from '@/folder-picker';
@@ -45,7 +46,7 @@ import { type RowMenuItem, rowMenuGroups, rowMenuLabels } from '@/row-menu';
 import type { DocumentAccess } from '@/signed-in';
 
 const itemIcons: Record<RowMenuItem, LucideIcon> = {
-  open: PanelRight,
+  open: SquareArrowOutUpRight,
   preview: Eye,
   download: Download,
   copyLink: Link2,
@@ -72,7 +73,6 @@ interface RowMenuSetup {
   access: DocumentAccess;
   tree: FolderTree;
   topLevel: FolderLevel;
-  openDetails: (document: Document) => void;
   openViewer: (document: Document) => void;
   /** Shows these documents' rows (and panel) as given, after a tag change or a plugin's change call. */
   show: (documents: readonly Document[]) => void;
@@ -89,7 +89,7 @@ interface RowMenuSetup {
  * The row menu of the documents list: `open(document, anchor)` shows that document's menu of core
  * items (see `rowMenuGroups`), a glass menu beside `anchor`, or on phones a bottom sheet with the
  * document's name on top and large tap rows. It always acts on that one document and never touches
- * the selection: Tags… opens the selection bar's tag picker for it alone, Move to folder… the
+ * the selection: Open details opens its document page, Tags… opens the selection bar's tag picker for it alone, Move to folder… the
  * details panel's move in a dialog, Move to trash moves it at once (the usual Undo toast), Copy
  * link copies the address of the list with its panel open. Each plugin's items (see
  * `rowMenuEntries`) sit under its name before Move to trash and run their call on that one
@@ -98,6 +98,7 @@ interface RowMenuSetup {
  */
 export function useRowMenu(setup: RowMenuSetup) {
   const { items, access } = setup;
+  const router = useRouter();
   const phone = usePhone();
   const [showing, setShowing] = useState<Showing>();
   const [note, setNote] = useState<{ text: string; tone: 'success' | 'error' }>();
@@ -136,7 +137,7 @@ export function useRowMenu(setup: RowMenuSetup) {
       return;
     }
     close();
-    if (item === 'open') setup.openDetails(on);
+    if (item === 'open') router.push(documentPageAddress(on.id));
     else if (item === 'preview') setup.openViewer(on);
     else if (item === 'copyLink')
       void copyToClipboard(panelLink(window.location.href, on.id)).then((copied) => {

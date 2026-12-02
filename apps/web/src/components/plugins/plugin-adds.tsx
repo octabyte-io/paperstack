@@ -8,8 +8,8 @@ type Addition = Plugin['adds'][number];
 const placeWords: Record<Addition['point'], string> = {
   'document.toolbar': 'Document toolbar',
   'document.actions': 'Document actions menu',
-  'document.sections': 'Document details panel',
-  'document.tabs': 'Document details tab',
+  'document.sections': 'Document page section',
+  'document.tabs': 'Document page tab',
   'document.facts': 'Document facts',
   'document.list.actions': 'Documents list selection bar',
   'document.row-menu': 'Documents list row menu',

@@ -189,24 +189,20 @@ describe('a result’s details panel', () => {
 });
 
 describe('a result’s details panel for an Editor', () => {
-  it('offers Upload new version, as on the Documents page', async () => {
+  it('leaves Upload new version to the document page, as on the Documents page', async () => {
     const events = showResults({ editor: true });
     await events.click(within(resultOf('Lease contract')).getByTitle('Lease contract'));
 
     expect(
-      within(details('Lease contract')).getByRole('button', { name: 'Upload new version' }),
-    ).toBeDefined();
+      within(details('Lease contract')).queryByRole('button', { name: 'Upload new version' }),
+    ).toBeNull();
   });
 
-  it('moves the result to the trash, and Undo puts it back in its place', async () => {
+  it('moves the result to the trash from its ⋯ menu, and Undo puts it back in its place', async () => {
     const events = showResults({ editor: true });
     await events.click(within(resultOf('Lease contract')).getByTitle('Lease contract'));
-    await events.click(
-      within(details('Lease contract')).getByRole('button', { name: 'Move to trash' }),
-    );
-    await events.click(
-      within(details('Lease contract')).getByRole('button', { name: 'Move to trash' }),
-    );
+    await events.click(within(details('Lease contract')).getByRole('button', { name: 'More' }));
+    await events.click(await screen.findByRole('menuitem', { name: 'Move to trash' }));
 
     await waitFor(() => {
       expect(screen.queryByRole('listitem', { name: /Lease contract/ })).toBeNull();

@@ -248,7 +248,7 @@ const shownValue = (
 type Open = (OpenBox & { fieldId: string }) | { fieldId: string; menu: true };
 
 /**
- * The details panel's Fields: a solid card under Tags listing the organization's fields in its
+ * A document's Fields: a solid card under Tags listing the organization's fields in its
  * order, name left and value right, like the facts card. Someone who may edit (`canEdit`,
  * `documents.edit`) sees every field, empty ones as a faint "+ Add", and edits a value in place:
  * Enter or clicking away saves it at once (emptying the box clears it, with Undo), Esc cancels, and
@@ -258,19 +258,23 @@ type Open = (OpenBox & { fieldId: string }) | { fieldId: string; menu: true };
  * all" clears them, with Undo). A user field shows its users
  * as chips, picked and removed in place by an editor (`me` is the signed-in user, for "Me"); each
  * change saves at once with Undo. A yes/no field always shows its Not set / Yes / No switch to an
- * editor, saved on one tap. Anyone else sees only the filled fields, read-only. The card is hidden
- * when there is no line to show, and from anyone but an editor when the field list fails.
+ * editor, saved on one tap. Anyone else sees only the filled fields, read-only. With `filledOnly`
+ * (the details panel's quick look) an editor too sees only the filled fields, still changing them
+ * in place. The card is hidden when there is no line to show, and from anyone but an editor when
+ * the field list fails.
  */
 export function DocumentFieldsSection({
   document,
   canEdit,
   me,
   onSaved,
+  filledOnly = false,
 }: {
   document: Document;
   canEdit: boolean;
   me?: ListedUser | undefined;
   onSaved: (document: Document) => void;
+  filledOnly?: boolean;
 }) {
   const fieldList = useFieldList(document.id);
   const { fields } = fieldList;
@@ -289,7 +293,7 @@ export function DocumentFieldsSection({
   // Only an editor is told the list failed; anyone else just sees no card.
   const failed = Array.isArray(fields) ? undefined : fields.failed;
   if (failed !== undefined && !canEdit) return null;
-  const lines = Array.isArray(fields) ? fieldLines(fields, values, canEdit) : [];
+  const lines = Array.isArray(fields) ? fieldLines(fields, values, canEdit && !filledOnly) : [];
   if (failed === undefined && lines.length === 0) return null;
 
   const commit = (field: BoxField, value: string | undefined) => {

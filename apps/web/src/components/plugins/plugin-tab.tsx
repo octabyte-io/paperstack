@@ -13,8 +13,8 @@ import type { Document } from '@/document-list';
 import type { PluginUI, SectionOn } from '@/plugin-ui';
 import type { PersonLooking } from '@/signed-in';
 
-// A plugin tab (ADR 0107): a plugin section filling a tab of the details panel, after Details and
-// Versions. Its header is drawn at once from the manifest; its UI file (or, for a plugin that isn't
+// A plugin tab (ADR 0107): a plugin section filling a tab of the document page, under "More" after
+// its own tabs. Its header is drawn at once from the manifest; its UI file (or, for a plugin that isn't
 // official, its sandboxed frame) loads only once the tab is opened, and goes when another tab is
 // picked. It keeps showing, with new props, when the person moves to another document.
 

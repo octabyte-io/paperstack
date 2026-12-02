@@ -3,7 +3,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import createClient from 'openapi-fetch';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DocumentList } from '@/components/documents/document-list';
+import { DocumentPage } from '@/components/documents/document-page';
 import type { Document } from '@/document-list';
 import type { components, paths } from '@/lib/api/schema.gen';
 import { fakeScreenWidth } from '@/testing/screen-width';
@@ -25,6 +25,7 @@ const api = vi.hoisted(() => ({
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: () => undefined, push: () => undefined, replace: () => undefined }),
+  usePathname: () => '/documents/d1',
 }));
 
 vi.mock('@/lib/api/client', () => ({
@@ -117,7 +118,7 @@ beforeEach(() => {
     },
   );
   fakeScreenWidth(false);
-  window.history.replaceState(null, '', '/documents');
+  window.history.replaceState(null, '', '/documents/d1');
 });
 
 afterEach(() => {
@@ -125,26 +126,19 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** The Documents list with the lease (at v3) open on its Versions tab, for an Editor or a Viewer. */
+/** The lease's document page (at v3) on its Versions tab, for an Editor or a Viewer. */
 async function showVersions({ canEdit = true } = {}) {
   const events = userEvent.setup();
-  const lease = leaseAt(3, 3);
   render(
-    <DocumentList
+    <DocumentPage
+      document={leaseAt(3, 3)}
       folders={[]}
-      topDocumentCount={1}
-      firstPage={{ items: [lease], nextCursor: null }}
       limits={limits}
+      topLevel="delete"
       canEdit={canEdit}
       canDownload
       canCreateTags={false}
       canDelete={false}
-      canManageFolders={false}
-      canDeleteFolders={false}
-      accessManager={undefined}
-      canUpload
-      topLevel="delete"
-      linked={lease}
     />,
   );
   await events.click(screen.getByRole('tab', { name: 'Versions' }));
@@ -152,9 +146,10 @@ async function showVersions({ canEdit = true } = {}) {
   return events;
 }
 
-const panel = () => screen.getByRole('dialog', { name: 'Details for Lease' });
-const leaseRow = () => screen.getByRole('row', { name: /Lease/ });
-const uploadButton = () => within(panel()).getByRole('button', { name: 'Upload new version' });
+const header = () => screen.getByRole('banner');
+/** The header's Download, which shows the size of the current version. */
+const download = () => within(header()).getByRole('link', { name: 'Download Lease' });
+const uploadButton = () => within(header()).getByRole('button', { name: 'Upload new version' });
 
 /** The entry of version `number`, once the history shows it. */
 async function entry(number: number): Promise<HTMLElement> {
@@ -210,7 +205,7 @@ describe('the Restore button', () => {
   it('is not there for a Viewer, who still sees the history and its downloads', async () => {
     await showVersions({ canEdit: false });
 
-    expect(within(panel()).queryByRole('button', { name: /^Restor/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Restor/ })).toBeNull();
     expect(within(await entry(1)).getByRole('link', { name: 'Download version 1' })).toBeDefined();
   });
 
@@ -296,13 +291,13 @@ describe('a restore that worked', () => {
     const events = await showVersions();
     await restore(events, 1);
     await restoredAs(1, 4);
-    expect((await screen.findByRole('status')).textContent).toContain('v1 restored as v4');
+    expect(await screen.findByText(/v1 restored as v4/)).toBeDefined();
 
     await events.click(screen.getByRole('button', { name: 'Undo' }));
     await restoredAs(3, 5);
 
     expect(api.restores).toEqual([1, 3]);
-    expect((await screen.findByRole('status')).textContent).toContain('v3 restored as v5');
+    expect(await screen.findByText(/v3 restored as v5/)).toBeDefined();
     expect(within(await entry(5)).getByRole('link', { name: 'Restored from v3' })).toBeDefined();
   });
 
@@ -318,15 +313,14 @@ describe('a restore that worked', () => {
     expect(api.restores).toEqual([1, 3]);
   });
 
-  it("shows the new size on the document's row", async () => {
+  it("shows the new size on the page's Download", async () => {
     const events = await showVersions();
-    expect(within(leaseRow()).getByText('3 KB')).toBeDefined();
+    expect(download().textContent).toBe('Download · 3 KB');
     await restore(events, 1);
 
     await restoredAs(1, 4);
 
-    expect(within(leaseRow()).getByText('1 KB')).toBeDefined();
-    expect(within(leaseRow()).queryByText(/Restored from/)).toBeNull();
+    expect(download().textContent).toBe('Download · 1 KB');
   });
 });
 
@@ -392,7 +386,7 @@ describe('a restore that failed', () => {
     expect(await restoreButton(3)).toHaveProperty('disabled', false);
   });
 
-  it("shows the document's newest version on its row when the version became the newest meanwhile", async () => {
+  it("shows the document's newest version on the page when the version became the newest meanwhile", async () => {
     const events = await showVersions();
     await restore(events, 2);
     // A teammate restored version 2 (2 KB) a moment before, so it is now newest.
@@ -404,7 +398,9 @@ describe('a restore that failed', () => {
       detail: 'This version is already the current one.',
     });
 
-    expect(await within(leaseRow()).findByText('2 KB')).toBeDefined();
+    await vi.waitFor(() => {
+      expect(download().textContent).toBe('Download · 2 KB');
+    });
     expect(within(await entry(4)).getByText('Current')).toBeDefined();
   });
 });

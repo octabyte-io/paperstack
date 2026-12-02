@@ -85,8 +85,8 @@ test('Sara turns Auto-tag on, sees it Official, and on a PDF uses Re-tag from it
   await expect(adds.getByRole('listitem')).toHaveText([
     'Re-tagDocument toolbarMembers and up, with Edit on the document',
     'Re-tagDocument actions menuMembers and up, with Edit on the document',
-    'Auto-tagDocument details panelEveryone, with View on the document',
-    'Auto-tag historyDocument details tabEveryone, with View on the document',
+    'Auto-tagDocument page sectionEveryone, with View on the document',
+    'Auto-tag historyDocument page tabEveryone, with View on the document',
     'Auto-taggedDocument factsEveryone, with View on the document',
     'Re-tagDocuments list selection barMembers and up, with Edit on the document',
     'Re-tagDocuments list row menuMembers and up, with Edit on the document',

@@ -9,28 +9,49 @@ import type { Document } from '@/document-list';
 /** A row's select box, for someone who may edit: whether it is selected, and whether anything is. */
 export type RowSelect = { selected: boolean; selecting: boolean; onToggle: () => void };
 
-/** The tile's type icon; `fade` hides it under a loaded thumbnail. */
-function TypeIcon({ document, fade = '' }: { document: Document; fade?: string }) {
+/** The type icon of `document`, sized by `size`; `fade` hides it under a loaded thumbnail. */
+function TypeIcon({
+  document,
+  fade = '',
+  size = 'size-5',
+}: {
+  document: Document;
+  fade?: string;
+  size?: string;
+}) {
   const { icon: Icon, color } = typeIcons[typeName(document.mimeType)];
   return (
     <span aria-hidden className={`grid place-items-center ${fade}`}>
-      <Icon className={`size-5 shrink-0 ${color}`} strokeWidth={1.75} />
+      <Icon className={`${size} shrink-0 ${color}`} strokeWidth={1.75} />
     </span>
   );
 }
 
 /**
- * The thumbnail over the type icon, which holds the tile until the picture has loaded (and stays if
- * it never does). The picture then fades in over about half a second; no fade with Reduce motion.
+ * The thumbnail over the type icon (sized by `iconSize`), which holds the tile until the picture has
+ * loaded (and stays if it never does). The picture then fades in over about half a second; no fade
+ * with Reduce motion.
  */
-function Thumbnail({ document, url }: { document: Document; url: string }) {
+function Thumbnail({
+  document,
+  url,
+  iconSize,
+}: {
+  document: Document;
+  url: string;
+  iconSize?: string | undefined;
+}) {
   const reduceMotion = useReducedMotion();
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const shown = loadedUrl === url;
   const fade = reduceMotion ? '' : 'transition-opacity duration-500 ease-out';
   return (
     <>
-      <TypeIcon document={document} fade={`${fade} ${shown ? 'opacity-0' : 'opacity-100'}`} />
+      <TypeIcon
+        document={document}
+        size={iconSize}
+        fade={`${fade} ${shown ? 'opacity-0' : 'opacity-100'}`}
+      />
       {/* A plain image: the thumbnail is already small and the browser caches it. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -63,12 +84,20 @@ function Tile({ document }: { document: Document }) {
       data-page-tile
       className="relative -my-1 grid h-10 w-8 shrink-0 place-items-center overflow-hidden rounded-tile bg-surface-2 ring-1 ring-line"
     >
-      {document.thumbnailUrl === null ? (
-        <TypeIcon document={document} />
-      ) : (
-        <Thumbnail document={document} url={document.thumbnailUrl} />
-      )}
+      <FirstPage document={document} iconSize="size-5" />
     </span>
+  );
+}
+
+/**
+ * The first page of `document` filling its box (a positioned parent): its thumbnail, or its type
+ * icon (sized by `iconSize`) while there is none, after a failure and for a type that never gets one.
+ */
+export function FirstPage({ document, iconSize }: { document: Document; iconSize: string }) {
+  return document.thumbnailUrl === null ? (
+    <TypeIcon document={document} size={iconSize} />
+  ) : (
+    <Thumbnail document={document} url={document.thumbnailUrl} iconSize={iconSize} />
   );
 }
 

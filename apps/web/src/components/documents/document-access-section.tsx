@@ -26,7 +26,7 @@ import { learnMore } from '@/learn-more';
 import { levelWords } from '@/levels';
 
 /**
- * The details panel's "Who has access", under Download. For `manager` (whose role may change a
+ * The document page's "Who has access", its Access tab. For `manager` (whose role may change a
  * document's access and who holds Manage access on it) it reads who has access and lets them
  * limit the document to chosen people, name them, change or remove each one and have it follow
  * its folder again, each change saving at once with Undo; changes reach the page through

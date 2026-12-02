@@ -3,7 +3,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Field } from '@/field-list';
 import { fieldsApi as api, resetFieldsApi } from '@/testing/fields-api';
-import { fieldsCard, invoice, lines, openPanel } from '@/testing/fields-panel';
+import { fieldsCard, invoice, lines, showFieldsCard } from '@/testing/fields-panel';
 import { fakeScreenWidth } from '@/testing/screen-width';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => undefined }) }));
@@ -37,7 +37,7 @@ function open(ids: string[] = [], canEdit = true) {
     values: [...invoice.values, ...(ids.length > 0 ? [{ fieldId: 'f6', value: ids }] : [])],
   };
   api.document = document;
-  return openPanel(document, canEdit);
+  return showFieldsCard(document, canEdit);
 }
 
 const address = '/api/v1/documents/d1/fields/f6';
@@ -53,7 +53,7 @@ afterEach(() => {
 });
 
 /** Opens the menu of Regions by clicking its value (or "+ Add"). */
-async function openMenu(user: ReturnType<typeof openPanel>) {
+async function openMenu(user: ReturnType<typeof showFieldsCard>) {
   await user.click(await screen.findByRole('button', { name: 'Edit regions' }));
   return screen.getByRole('menu', { name: 'Regions' });
 }

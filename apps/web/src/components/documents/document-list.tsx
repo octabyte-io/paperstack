@@ -41,6 +41,7 @@ import { useTrashUndo } from '@/components/documents/use-trash-undo';
 import { useUploadPlace } from '@/components/documents/use-upload-place';
 import { useVersionToast } from '@/components/documents/use-version-toast';
 import { ShowMore } from '@/components/show-more';
+import { documentPageAddress } from '@/document-link';
 import type { DocumentPage, Document } from '@/document-list';
 import type { FolderAccess, Manager } from '@/folder-access';
 import { contentsLine, type Folder, folderTree, placeName, trailOf } from '@/folder-tree';
@@ -266,13 +267,12 @@ export function DocumentList({
     showSaved(document);
     glow(document.id);
   };
-  // A new version shows on its row and panel at once; its toast's History opens the Versions tab.
+  // A new version shows on its row and panel at once; its toast's History opens the document page.
   const versions = useVersionToast({
     limits,
     saved,
     showHistory: (document) => {
-      if (!detailsOpen || detailsOf?.id !== document.id) openDetails(document);
-      panels.setTab('versions');
+      router.push(documentPageAddress(document.id));
     },
   });
   // A tag change shows on the rows, and on the details panel when it shows one of them.
@@ -313,7 +313,6 @@ export function DocumentList({
     access,
     tree,
     topLevel,
-    openDetails,
     openViewer,
     show: showTagged,
     move: move.move,
@@ -529,12 +528,7 @@ export function DocumentList({
         details={{
           tree,
           topLevel,
-          newVersions: versions.newVersions,
           onSaved: saved,
-          // A document the person can't see any more after changing its access leaves the list.
-          onLost: ({ id }) => {
-            removed(id);
-          },
           onMove: move.move,
         }}
         onTrash={trash.trashOutcome}

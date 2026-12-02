@@ -98,6 +98,11 @@ export function documentPageAddress(id: string): string {
   return `/documents/${encodeURIComponent(id)}`;
 }
 
+/** The full address of the document page of document `id`, on the site of `href`: what Copy link copies. */
+export function documentPageLink(href: string, id: string): string {
+  return new URL(documentPageAddress(id), href).href;
+}
+
 /** The full address of `href` with the details panel of document `id` open: what Copy link copies. */
 export function panelLink(href: string, id: string): string {
   return new URL(panelAddress(href, id), href).href;

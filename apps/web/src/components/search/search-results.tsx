@@ -1,6 +1,7 @@
 'use client';
 
 import { Alert } from '@paperstack/ui/components/alert';
+import { useRouter } from 'next/navigation';
 import { useMemo, useRef } from 'react';
 import {
   DocumentPanels,
@@ -14,6 +15,7 @@ import { SearchResultBlock, type SearchResultItem } from '@/components/search/se
 import { NoResults } from '@/components/search/search-notes';
 import { ShowMore } from '@/components/show-more';
 import { usePagedList } from '@/components/use-paged-list';
+import { documentPageAddress } from '@/document-link';
 import type { Document } from '@/document-list';
 import { withoutDocument } from '@/document-trash';
 import { type Folder, folderPath, folderTree } from '@/folder-tree';
@@ -32,10 +34,11 @@ import type { UploadLimits } from '@/upload-limits';
  * matches. Clicking a result opens its floating details panel (`&document=<id>` in the address,
  * replaced in place); its eye icon, a double-click or the panel's Preview opens its file in the
  * viewer (`&preview`, or `&preview=<number>` for an older version), as on the Documents page. A
- * link to a result (`linked`) opens its panel at once, or a calm note when it isn't available. The
- * panel is the Documents page's: "Upload new version" (within `limits`) and "Move to trash" for
- * someone who may; a result moved to the trash leaves the results, and Undo puts it back in its
- * place.
+ * link to a result (`linked`) opens its panel at once, or a calm note when it isn't available. A
+ * result's name links to its document page. The panel is the Documents page's, with "Move to
+ * trash" for someone who may; a result moved to the trash leaves the results, and Undo puts it
+ * back in its place. A new version uploaded within `limits` that the upload panel finishes shows
+ * on its result, its toast's History opening the document page.
  */
 export function SearchResults({
   words,
@@ -73,6 +76,7 @@ export function SearchResults({
         : data;
     },
   );
+  const router = useRouter();
   const tree = useMemo(() => folderTree(folders), [folders]);
   const panels = useDocumentPanels({
     linked,
@@ -97,10 +101,7 @@ export function SearchResults({
     limits,
     saved,
     showHistory: (document) => {
-      if (!panels.detailsOpen || panels.detailsOf?.id !== document.id) {
-        panels.openDetails(document);
-      }
-      panels.setTab('versions');
+      router.push(documentPageAddress(document.id));
     },
   });
   // Each result moved to the trash and where it sat, for Undo to put it back there with its quotes.
@@ -132,10 +133,6 @@ export function SearchResults({
           topLevel,
           onMove: move.move,
           onSaved: saved,
-          onLost: ({ id }) => {
-            setList((shown) => withoutDocument(shown, id));
-          },
-          newVersions: versions.newVersions,
         }}
         onTrash={trash.trashOutcome}
       />

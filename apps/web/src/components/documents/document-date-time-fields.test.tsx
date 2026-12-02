@@ -3,7 +3,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Field } from '@/field-list';
 import { fieldsApi as api, resetFieldsApi } from '@/testing/fields-api';
-import { fieldsCard, invoice, lines, openPanel } from '@/testing/fields-panel';
+import { fieldsCard, invoice, lines, openQuickLook, showFieldsCard } from '@/testing/fields-panel';
 import { fakeScreenWidth } from '@/testing/screen-width';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => undefined }) }));
@@ -43,7 +43,7 @@ afterEach(() => {
 });
 
 /** Opens the calendar of Signed At by clicking its value (or "+ Add"). */
-async function openCalendar(user: ReturnType<typeof openPanel>) {
+async function openCalendar(user: ReturnType<typeof showFieldsCard>) {
   await user.click(await screen.findByRole('button', { name: 'Edit signed at' }));
   return screen.findByRole('grid', { name: 'March 2026' });
 }
@@ -54,7 +54,7 @@ describe('a date and time value in the Fields card', () => {
   // New York is on summer time from 8 March 2026 (UTC-4), Berlin only from 29 March (UTC+1).
   it('shows the moment in full in a New York viewer’s time zone, never "Today"', async () => {
     viewerIn('America/New_York');
-    openPanel(signedOnTwelfth);
+    showFieldsCard(signedOnTwelfth);
 
     expect(lines(await fieldsCard())).toEqual([
       'Vendor: City Water',
@@ -63,7 +63,7 @@ describe('a date and time value in the Fields card', () => {
   });
 
   it('sends nothing until Save, then 09:30 in Berlin as 08:30 UTC, with Undo', async () => {
-    const user = openPanel();
+    const user = showFieldsCard();
 
     const grid = await openCalendar(user);
     expect(screen.getByText('Central European Time')).toBeDefined();
@@ -89,7 +89,7 @@ describe('a date and time value in the Fields card', () => {
   });
 
   it('opens on the saved day and time in the viewer’s time zone', async () => {
-    const user = openPanel(signedOnTwelfth);
+    const user = showFieldsCard(signedOnTwelfth);
 
     await openCalendar(user);
 
@@ -102,7 +102,7 @@ describe('a date and time value in the Fields card', () => {
   });
 
   it('throws the change away on Cancel or Esc, sending nothing', async () => {
-    const user = openPanel(signedOnTwelfth);
+    const user = openQuickLook(signedOnTwelfth);
 
     const grid = await openCalendar(user);
     await user.click(within(grid).getByRole('button', { name: 'Friday, March 13, 2026' }));
@@ -124,7 +124,7 @@ describe('a date and time value in the Fields card', () => {
 
   it('clears with Clear, sending one DELETE, with Undo', async () => {
     api.document = signedOnTwelfth;
-    const user = openPanel(signedOnTwelfth);
+    const user = showFieldsCard(signedOnTwelfth);
 
     await openCalendar(user);
     await user.click(screen.getByRole('button', { name: 'Clear' }));
@@ -138,7 +138,7 @@ describe('a date and time value in the Fields card', () => {
 
   it('puts the moment back and shows the error when the save fails', async () => {
     api.refusal = { status: 500, code: 'internal', detail: 'Something broke.' };
-    const user = openPanel(signedOnTwelfth);
+    const user = showFieldsCard(signedOnTwelfth);
 
     const grid = await openCalendar(user);
     await user.click(within(grid).getByRole('button', { name: 'Friday, March 13, 2026' }));
@@ -149,7 +149,7 @@ describe('a date and time value in the Fields card', () => {
   });
 
   it('shows a Viewer the filled moment with no calendar', async () => {
-    openPanel(signedOnTwelfth, false);
+    showFieldsCard(signedOnTwelfth, false);
 
     const card = await fieldsCard();
     expect(lines(card)).toEqual(['Vendor: City Water', 'Signed At: Mar 12, 2026, 9:30 AM']);

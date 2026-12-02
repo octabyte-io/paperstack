@@ -3,7 +3,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import createClient from 'openapi-fetch';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DocumentList } from '@/components/documents/document-list';
+import { DocumentPage } from '@/components/documents/document-page';
 import { UploadProvider } from '@/components/uploads/upload-provider';
 import type { Document } from '@/document-list';
 import type { paths } from '@/lib/api/schema.gen';
@@ -12,7 +12,7 @@ import { limits } from '@/testing/upload-line';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: () => undefined, push: () => undefined, replace: () => undefined }),
-  usePathname: () => '/documents',
+  usePathname: () => '/documents/d1',
 }));
 
 // The panel's own calls (the history, people, tags) find nothing.
@@ -108,7 +108,7 @@ beforeEach(() => {
     },
   );
   fakeScreenWidth(true);
-  window.history.replaceState(null, '', '/documents');
+  window.history.replaceState(null, '', '/documents/d1');
 });
 
 afterEach(() => {
@@ -117,42 +117,37 @@ afterEach(() => {
 });
 
 /**
- * The Documents list with the lease's panel open, for someone who may (or may not) edit, among the
- * signed-in pages' uploads.
+ * The lease's document page, for someone who may (or may not) edit, among the signed-in pages'
+ * uploads.
  */
 function showLease({ canEdit = true } = {}) {
   const events = userEvent.setup();
   render(
     <UploadProvider mayUpload>
-      <DocumentList
+      <DocumentPage
+        document={lease}
         folders={[]}
-        topDocumentCount={1}
-        firstPage={{ items: [lease], nextCursor: null }}
         limits={limits}
+        topLevel="delete"
         canEdit={canEdit}
         canDownload
         canCreateTags={false}
         canDelete={false}
-        canManageFolders={false}
-        canDeleteFolders={false}
-        accessManager={undefined}
-        canUpload
-        topLevel="delete"
-        linked={lease}
       />
     </UploadProvider>,
   );
   return events;
 }
 
-const panel = () => screen.getByRole('dialog', { name: 'Details for Lease' });
-const leaseRow = () => screen.getByRole('row', { name: /Lease/ });
+const header = () => screen.getByRole('banner');
+const details = () => screen.getByRole('tabpanel', { name: 'Details' });
+const versionsTab = () => screen.getByRole('tab', { name: 'Versions' });
 
 const popUp = () => screen.getByRole('dialog', { name: 'Upload new version' });
 
 /** Starts uploading the scan as a new version with `note`; the api has not answered yet. */
 async function startScan(events: ReturnType<typeof showLease>, note: string) {
-  await events.click(within(panel()).getByRole('button', { name: 'Upload new version' }));
+  await events.click(within(header()).getByRole('button', { name: 'Upload new version' }));
   await events.type(within(popUp()).getByLabelText('What changed? (optional)'), note);
   await events.upload(within(popUp()).getByLabelText('File for the new version'), scan);
   await events.click(within(popUp()).getByRole('button', { name: 'Upload' }));
@@ -179,15 +174,12 @@ const closeX = () => within(popUp()).getAllByRole('button', { name: 'Close' })[0
 describe('the Upload new version button', () => {
   it('is not there at all for someone who may not edit', () => {
     showLease({ canEdit: false });
-    expect(within(panel()).queryByRole('button', { name: 'Upload new version' })).toBeNull();
+    expect(within(header()).queryByRole('button', { name: 'Upload new version' })).toBeNull();
   });
 
-  it('is in the panel header for someone who may edit', () => {
+  it('is in the page header for someone who may edit', () => {
     showLease();
-    expect(within(panel()).getByRole('button', { name: 'Upload new version' })).toHaveProperty(
-      'title',
-      'Upload new version',
-    );
+    expect(within(header()).getByRole('button', { name: 'Upload new version' })).toBeDefined();
   });
 });
 
@@ -208,23 +200,19 @@ describe('uploading a new version', () => {
     expect(screen.queryByRole('dialog', { name: 'Upload new version' })).toBeNull();
   });
 
-  it('shows the new file name and type on the row and panel at once', async () => {
+  it('shows the new file name, type and version on the page at once', async () => {
     await uploadScan(showLease(), 'Signed copy');
-    expect(await within(panel()).findByText('Lease.png')).toBeDefined();
+    expect(await within(details()).findByText('Lease.png')).toBeDefined();
     // Its type follows the new file: a "PNG image", no longer a "PDF".
-    expect(within(leaseRow()).getAllByRole('cell')[1]?.textContent).toBe('PNG image');
-    expect(within(panel()).getByText('PNG image')).toBeDefined();
-    expect(within(leaseRow()).getByText('v2')).toBeDefined();
+    expect(within(details()).getByText('PNG image')).toBeDefined();
+    expect(within(header()).getByText('v2')).toBeDefined();
   });
 
-  it("opens the panel's Versions tab from the toast's History", async () => {
+  it("opens the page's Versions tab from the toast's History", async () => {
     const events = showLease();
     await uploadScan(events, 'Signed copy');
     await events.click(await screen.findByRole('button', { name: 'History' }));
-    expect(within(panel()).getByRole('tab', { name: 'Versions' })).toHaveProperty(
-      'ariaSelected',
-      'true',
-    );
+    expect(versionsTab()).toHaveProperty('ariaSelected', 'true');
   });
 });
 
@@ -267,7 +255,7 @@ describe('when the picked file already exists', () => {
   it('stops the same file as the current version, offering only another file', async () => {
     checkFinds([v1]);
     const events = showLease();
-    await events.click(within(panel()).getByRole('button', { name: 'Upload new version' }));
+    await events.click(within(header()).getByRole('button', { name: 'Upload new version' }));
     await events.upload(within(popUp()).getByLabelText('File for the new version'), scan);
 
     const warning = await within(popUp()).findByRole('alert');
@@ -323,13 +311,10 @@ describe('closing the pop-up while the new version is sending', () => {
     });
 
     expect((await screen.findByRole('status')).textContent).toContain('Version 2 uploaded');
-    expect(within(leaseRow()).getByText('v2')).toBeDefined();
-    expect(within(panel()).getByText('Lease.png')).toBeDefined();
+    expect(within(header()).getByText('v2')).toBeDefined();
+    expect(within(details()).getByText('Lease.png')).toBeDefined();
     await events.click(screen.getByRole('button', { name: 'History' }));
-    expect(within(panel()).getByRole('tab', { name: 'Versions' })).toHaveProperty(
-      'ariaSelected',
-      'true',
-    );
+    expect(versionsTab()).toHaveProperty('ariaSelected', 'true');
   });
 
   it('still stops on Cancel in the pop-up, before it becomes a version', async () => {

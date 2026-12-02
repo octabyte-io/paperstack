@@ -24,7 +24,7 @@ export interface VersionRestore {
 }
 
 /**
- * Restoring versions from the details panel: one at a time, with no box asking first. Once done,
+ * Restoring versions from the document page: one at a time, with no box asking first. Once done,
  * `onRestored` gets the document with its new version on top, and a "v1 restored as v4" toast
  * shows with Undo, which restores the version that was newest when Restore was clicked. A failure
  * shows a red toast with Try again; a version that became the newest meanwhile reads the document

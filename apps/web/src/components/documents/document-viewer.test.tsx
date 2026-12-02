@@ -195,6 +195,8 @@ function showList({
 }
 
 const rowOf = (title: string) => screen.getByRole('row', { name: new RegExp(title) });
+/** The row's type cell: a spot on the row away from its title, which links to the document page. */
+const beside = (title: string) => within(rowOf(title)).getAllByRole('cell')[1] as HTMLElement;
 const viewer = (title: string) => screen.getByRole('dialog', { name: `Preview of ${title}` });
 const noViewer = () => screen.queryByRole('dialog', { name: /^Preview of/ });
 const details = (title: string) => screen.getByRole('dialog', { name: `Details for ${title}` });
@@ -214,7 +216,7 @@ describe('opening the viewer', () => {
 
   it('leaves a plain row click opening the details panel', async () => {
     const events = showList();
-    await events.click(within(rowOf('Site photo')).getByText('Site photo'));
+    await events.click(beside('Site photo'));
     expect(details('Site photo')).toBeDefined();
     expect(noViewer()).toBeNull();
     expect(address()).toBe('/?tag=t1&document=d1');
@@ -245,7 +247,7 @@ describe('opening the viewer', () => {
 describe('more ways into the viewer', () => {
   it('opens on a double-click on a row', async () => {
     const events = showList();
-    await events.dblClick(within(rowOf('Site photo')).getByText('Site photo'));
+    await events.dblClick(beside('Site photo'));
     expect(viewer('Site photo')).toBeDefined();
     expect(address()).toBe('/?tag=t1&document=d1&preview');
     await events.keyboard('{Escape}');
@@ -269,7 +271,7 @@ describe('more ways into the viewer', () => {
 
   it('opens from the details panel’s Preview button, for a Viewer too', async () => {
     const events = showList({ canEdit: false });
-    await events.click(within(rowOf('Meeting notes')).getByText('Meeting notes'));
+    await events.click(beside('Meeting notes'));
     await events.click(within(details('Meeting notes')).getByRole('button', { name: 'Preview' }));
     expect(viewer('Meeting notes')).toBeDefined();
     expect(address()).toBe('/?tag=t1&document=d2&preview');
@@ -277,7 +279,7 @@ describe('more ways into the viewer', () => {
 
   it('offers Preview in the details panel at View, but no Download', async () => {
     const events = showList({ items: [{ ...notes, level: 'view' }] });
-    await events.click(within(rowOf('Meeting notes')).getByText('Meeting notes'));
+    await events.click(beside('Meeting notes'));
     const panel = within(details('Meeting notes'));
     expect(panel.getByRole('button', { name: 'Preview' })).toBeDefined();
     expect(panel.queryByRole('link', { name: 'Download Meeting notes' })).toBeNull();

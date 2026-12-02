@@ -204,11 +204,10 @@ describe('plugin facts', () => {
 
     await panel().findByText('Said');
     expect(factNames()).toEqual([
-      'File name',
       'Type',
-      'Size',
-      'Uploaded',
       'Uploaded by',
+      'Uploaded',
+      'Access',
       'Auto-tagged',
       'Reason',
       'Total a',

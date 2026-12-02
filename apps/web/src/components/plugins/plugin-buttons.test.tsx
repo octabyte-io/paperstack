@@ -270,7 +270,9 @@ describe('a plugin’s toolbar button', () => {
     await details().findByRole('button', { name: 'Say hello' });
     expect(readsOfPluginUI()).toBe(1);
 
-    await events.click(within(screen.getByRole('row', { name: /Notes/ })).getByText('Notes'));
+    await events.click(
+      within(screen.getByRole('row', { name: /Notes/ })).getAllByRole('cell')[1] as HTMLElement,
+    );
     await waitFor(() => {
       expect(readsOfPluginUI()).toBe(2);
     });

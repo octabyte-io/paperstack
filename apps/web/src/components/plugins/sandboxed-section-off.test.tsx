@@ -3,7 +3,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import createClient from 'openapi-fetch';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DocumentList } from '@/components/documents/document-list';
+import { DocumentPage } from '@/components/documents/document-page';
 import type { paths } from '@/lib/api/schema.gen';
 import type { PluginButton } from '@/plugin-ui';
 import { fakeFrame } from '@/testing/fake-frame';
@@ -70,7 +70,7 @@ beforeEach(() => {
     },
   );
   fakeScreenWidth(false);
-  window.history.replaceState(null, '', '/?document=d1');
+  window.history.replaceState(null, '', '/documents/d1');
 });
 
 afterEach(() => {
@@ -79,36 +79,33 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** The Documents list with Invoice's details panel open, Word count's frame ready in it. */
-async function showPanel() {
+/** Invoice's document page, Word count's frame ready in its Details tab. */
+async function showPage() {
   const events = userEvent.setup();
   render(
-    <DocumentList
+    <DocumentPage
+      document={invoice}
       folders={[]}
-      topDocumentCount={1}
-      firstPage={{ items: [invoice], nextCursor: null }}
       limits={limits}
+      topLevel="view"
       canEdit={false}
       canDownload
       canCreateTags={false}
       canDelete={false}
-      canManageFolders={false}
-      canDeleteFolders={false}
-      accessManager={undefined}
-      canUpload={false}
-      topLevel="view"
-      linked={invoice}
       person={omar}
     />,
   );
   const shown = await details().findByRole('region', { name: 'Word count' });
   const frame = fakeFrame(within(shown).getByTitle<HTMLIFrameElement>('Word count'));
-  frame.ready();
+  // The page may still be starting the section's bridge: "ready" goes again until it is heard.
+  await vi.waitFor(() => {
+    if (!frame.ready()) throw new Error('The page has not heard "ready" yet.');
+  });
   await frame.messages(2);
   return { events, frame };
 }
 
-const details = () => within(screen.getByRole('dialog', { name: 'Details for Invoice' }));
+const details = () => within(document.body);
 
 /** Answers of our page to the frame's requests, by id. */
 const answersOf = (received: unknown[]) =>
@@ -132,7 +129,7 @@ async function expectGone() {
 
 describe('a sandboxed section whose plugin was turned off', () => {
   it('goes, with its buttons and menu items, when a request of its frame is refused, failing what it waits on at once', async () => {
-    const { events, frame } = await showPanel();
+    const { events, frame } = await showPage();
     await expectEntries(events);
     await frame.send({ type: 'call', id: 1, name: 'count', input: null });
     api.calls.set('word-count/recount', () =>
@@ -159,7 +156,7 @@ describe('a sandboxed section whose plugin was turned off', () => {
 
   it('goes when an api request of its frame is refused as the plugin not on, failing what it waits on at once', async () => {
     const browser = fakeScreenFetch();
-    const { frame } = await showPanel();
+    const { frame } = await showPage();
     await frame.send({ type: 'call', id: 1, name: 'count', input: null });
     browser.answer = () =>
       Promise.resolve(
@@ -181,7 +178,7 @@ describe('a sandboxed section whose plugin was turned off', () => {
   });
 
   it('goes when the re-read on focus no longer lists its plugin, failing what it waits on at once', async () => {
-    const { events, frame } = await showPanel();
+    const { events, frame } = await showPage();
     await expectEntries(events);
     await frame.send({ type: 'call', id: 1, name: 'count', input: null });
     api.plugins = [];

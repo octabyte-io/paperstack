@@ -2,9 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { type ComponentProps, useCallback, useEffect, useState } from 'react';
-import { type DetailsTab, DocumentDetails } from '@/components/documents/document-details';
+import { DocumentDetails } from '@/components/documents/document-details';
 import { DocumentViewer } from '@/components/documents/document-viewer';
-import { MoveToTrash } from '@/components/documents/move-to-trash';
 import { useDocumentViewer } from '@/components/documents/use-document-viewer';
 import { useDocumentPlugins } from '@/components/documents/use-document-plugins';
 import { useViewerSteps, ViewerStepButtons } from '@/components/documents/viewer-steps';
@@ -14,7 +13,6 @@ import { type Document, detailsAfterSave } from '@/document-list';
 import type { MoveToTrashOutcome } from '@/document-trash';
 import { documentAccessAt } from '@/levels';
 import type { DocumentAccess } from '@/signed-in';
-import type { Version } from '@/version-history';
 
 /** A link a list's page opened on, whose details panel (and viewer) opens at once. */
 export interface PanelLink {
@@ -82,14 +80,13 @@ export function useDocumentPanels({
   );
   const { openViewer: showInViewer, showSaved: showSavedInViewer } = viewer;
   /**
-   * Shows `document` (at its `older` version, if given) in the viewer, its details following: from
-   * a row, the details panel, previous/next, or a version picked in the Versions tab (switching the
-   * open viewer in place when picked from its Info).
+   * Shows `document` in the viewer, its details following: from a row, the details panel or
+   * previous/next.
    */
   const openViewer = useCallback(
-    (document: Document, older?: Version) => {
+    (document: Document) => {
       showDetails(document);
-      showInViewer(document, older);
+      showInViewer(document);
     },
     [showDetails, showInViewer],
   );
@@ -109,7 +106,6 @@ export function useDocumentPanels({
     },
     [showSavedInViewer],
   );
-  const [tab, setTab] = useState<DetailsTab>('details');
   useEffect(() => {
     if (linked === 'unavailable') showPanelAddress(window, undefined);
   }, [linked]);
@@ -122,8 +118,6 @@ export function useDocumentPanels({
     showSaved,
     viewer,
     steps,
-    tab,
-    setTab,
   };
 }
 
@@ -135,30 +129,14 @@ type DetailsSetup = Omit<
   | 'onClose'
   | 'onPreview'
   | 'layer'
-  | 'onPreviewVersion'
-  | 'tab'
-  | 'onTabChange'
-  | 'bottom'
   | 'onFolderMade'
   | 'pluginButtons'
   | 'pluginActions'
   | 'onTrash'
-  | 'pluginSections'
   | 'pluginFacts'
-  | 'pluginTabs'
   | keyof DocumentAccess
 >;
 
-/**
- * The floating viewer and details panel of `panels`, offering what `access` (the role) and the
- * shown document's `level` both allow; anyone who sees a document previews it. The panel
- * floats over the page, with Move to trash under its details for someone who may (`onTrash`
- * hears what came of it), or, from the
- * viewer's Info, over the viewer, where the file is already open and the document stays in view,
- * so it offers no Preview of the document and no Move to trash; its Versions tab's Preview
- * switches the viewer to that version. A folder made from the panel's move shows at once; a
- * document the person can't see any more after changing its access leaves the viewer and panel.
- */
 /** The document the panels show, in the viewer or the open details panel; none when closed. */
 export const shownIdOf = ({
   viewer,
@@ -167,6 +145,20 @@ export const shownIdOf = ({
 }: ReturnType<typeof useDocumentPanels>): string | undefined =>
   viewer.viewing?.id ?? (detailsOpen ? detailsOf?.id : undefined);
 
+/** The plugins' parts the details panel shows: their action items and fact lines. */
+const pluginParts = ({
+  pluginActions,
+  pluginFacts,
+}: ReturnType<ReturnType<typeof useDocumentPlugins>['parts']>) => ({ pluginActions, pluginFacts });
+
+/**
+ * The floating viewer and details panel of `panels`, offering what `access` (the role) and the
+ * shown document's `level` both allow; anyone who sees a document previews it. The panel floats
+ * over the page, with Move to trash in its ⋯ menu for someone who may (`onTrash` hears what came
+ * of it), or, from the viewer's Info, over the viewer, where the file is already open and the
+ * document stays in view, so it offers no Preview of the document and no Move to trash. A folder
+ * made from the panel's move shows at once.
+ */
 export function DocumentPanels({
   panels,
   access,
@@ -216,21 +208,9 @@ export function DocumentPanels({
     onFolderMade: () => {
       router.refresh();
     },
-    // A document the person can't see any more leaves its list, panel and viewer; the counts follow.
-    onLost: (document: Document) => {
-      details.onLost?.(document);
-      viewer.closeViewer();
-      panels.closeDetails();
-      router.refresh();
-    },
     document: panels.detailsOf,
-    onPreviewVersion: panels.openViewer,
-    tab: panels.tab,
-    onTabChange: panels.setTab,
     pluginButtons: pluginButtons(detailsOf),
-    ...(detailsOf
-      ? plugins.parts(detailsOf, person, detailsOf.id === trashedId)
-      : { pluginActions: [] }),
+    ...(detailsOf && pluginParts(plugins.parts(detailsOf, person, detailsOf.id === trashedId))),
   };
   return (
     <>
@@ -267,12 +247,6 @@ export function DocumentPanels({
         onPreview={panels.openViewer}
         layer="page"
         onTrash={trashed}
-        bottom={
-          trashed &&
-          detailsOf && (
-            <MoveToTrash key={detailsOf.id} documentId={detailsOf.id} onOutcome={trashed} />
-          )
-        }
       />
       {plugins.view}
     </>
