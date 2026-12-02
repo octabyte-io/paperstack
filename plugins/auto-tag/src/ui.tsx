@@ -1,4 +1,4 @@
-// Auto-tag's plugin UI file. Its "Auto-tag" section in a document's details panel, under Tags, is
+// Auto-tag's plugin UI file. Its "Auto-tag" section on the document page, under Tags, is
 // the short "now" answer: it asks the `reason` call which tag auto-tag added for the file as it is
 // now, and why. Its "Auto-tag history" tab lists every tag it added (`history-tab.tsx`), and its
 // "Auto-tag" section on its settings page previews its rules and clears its history

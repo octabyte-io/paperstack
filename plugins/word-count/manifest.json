@@ -3,7 +3,7 @@
   "name": "word-count",
   "version": "1.0.0",
   "displayName": "Word count",
-  "description": "Counts the words of the open document in its details panel.",
+  "description": "Counts the words of the open document on its document page.",
   "paperstack": "^1.0.0",
   "scopes": ["documents:read"],
   "events": [],

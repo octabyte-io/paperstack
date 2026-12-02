@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "license": "MIT-0",
-  "description": "The Word count example plugin: a community plugin, not official, whose details-panel section counts the open document's words in a sandboxed frame, to copy as a template",
+  "description": "The Word count example plugin: a community plugin, not official, whose document page section counts the open document's words in a sandboxed frame, to copy as a template",
   "type": "module",
   "main": "dist/index.js",
   "scripts": {

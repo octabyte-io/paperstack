@@ -1,4 +1,4 @@
-// AI's "AI suggestions" section in a document's details panel, under Tags, for everyone who may see
+// AI's "AI suggestions" section on the document page, under Tags, for everyone who may see
 // the document: one solid card with a row per AI suggestion (see `suggestion-row.tsx`), each
 // waiting one with Accept, Edit and Reject for people who may edit the document, then a Tags row
 // of the tag suggestions as chips, each waiting one with ✓ and ×, and the tags added and not added
@@ -24,7 +24,7 @@
 // how its run started: "on upload", or "asked by" who pressed "Suggest". Drawn only with the
 // SDK's Frost components and inline styles on the app's colour variables, so light, dark and
 // system mode follow (the app's Tailwind build never sees this file), and narrow enough for the
-// floating details panel on a phone. Each row made from a version no longer current says "Made
+// document page on a phone. Each row made from a version no longer current says "Made
 // from version N", and the card stays shown under the current version's state line (no words
 // yet, working on it, or its run failed), Accept and Reject still working. A document moved to
 // the trash, or hidden from plugins, while the section is open (PaperStack then answers it as

@@ -34,7 +34,7 @@ describe("Word count's manifest", () => {
     });
   });
 
-  it('adds one details-panel section from its UI file, and no button or menu item', () => {
+  it('adds one document page section from its UI file, and no button or menu item', () => {
     const checked = checkManifest(manifest);
 
     expect(checked).toMatchObject({

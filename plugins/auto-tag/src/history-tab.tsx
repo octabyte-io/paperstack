@@ -1,4 +1,4 @@
-// Auto-tag's "Auto-tag history" tab in a document's details panel: every tag auto-tag added to the
+// Auto-tag's "Auto-tag history" tab on the document page: every tag auto-tag added to the
 // document, across its versions, newest first (the latest 100), as its `history` call answers
 // them. It only shows; it has no buttons.
 import { Pill, type SectionProps } from '@octabyte-io/paperstack-plugin-sdk/ui';

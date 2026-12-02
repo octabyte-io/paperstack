@@ -1,4 +1,4 @@
-// OCR's plugin UI file: its "OCR" section in a document's details panel, under Tags, showing the
+// OCR's plugin UI file: its "OCR" section on the document page, under Tags, showing the
 // OCR status of the document's current version (see `use-ocr-status.tsx` for how it keeps up) and
 // the words OCR read, with "Copy text" (see `use-plugin-text.tsx` for when they are read), and "Run
 // OCR" for people who may edit it.

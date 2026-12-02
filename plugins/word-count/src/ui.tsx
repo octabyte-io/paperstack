@@ -1,4 +1,4 @@
-// Word count's plugin UI file: its "Word count" section in a document's details panel, under Tags.
+// Word count's plugin UI file: its "Word count" section on the document page, under Tags.
 // Word count isn't an official plugin, so PaperStack draws this section in a sandboxed frame: it
 // reaches nothing but PaperStack's page, and reads the open document's file text through `api` as
 // the person looking (never more than they may see, and never a limited document). The words are
