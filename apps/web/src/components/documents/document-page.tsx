@@ -7,6 +7,7 @@ import { Pill } from '@paperstack/ui/components/pill';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useMemo, useState } from 'react';
+import { DocumentActivity } from '@/components/documents/document-activity';
 import { DescriptionInPlace } from '@/components/documents/description-in-place';
 import { DocumentAccessSection } from '@/components/documents/document-access-section';
 import { DocumentActionsMenu } from '@/components/documents/document-actions-menu';
@@ -42,10 +43,16 @@ const ownTabs = [
   { value: 'versions', label: 'Versions' },
 ] as const;
 
+/** The tab with the document's audit entries, after Versions, for those who may read the log. */
+const activityTab = { value: 'activity', label: 'Activity' } as const;
+
 /** The page keeps no "Page N of M": the file side scrolls on its own. */
 const noPageCount = () => undefined;
 
-type PageTab = (typeof ownTabs)[number]['value'] | PluginTabValue;
+/** The page's own tabs' values. */
+type OwnTab = (typeof ownTabs)[number]['value'] | typeof activityTab.value;
+
+type PageTab = OwnTab | PluginTabValue;
 
 /** Where the document sits, for its trail: Documents, the folders above it, then its own folder. */
 function documentTrail(tree: FolderTree, document: Document) {
@@ -115,7 +122,8 @@ function Gone({ line, children }: { line: string; children?: ReactNode }) {
 
 /**
  * The document page of `document`: its header (see {@link DocumentPageHeader}), the current file
- * on the left (on top on phones) and the Details, Access and Versions tabs on the right, then the
+ * on the left (on top on phones) and the Details, Access and Versions tabs on the right (and
+ * Activity, the document's audit entries, for someone who may read the audit log), then the
  * plugins' tabs always under "More". Each part offers only what the role (`DocumentAccess`) and
  * the document's level both allow, and every change shows at once. Details holds the description,
  * folder, tags, the plugins' sections, every field and the facts with the plugins' fact lines;
@@ -173,8 +181,8 @@ export function DocumentPage({
   const inTrash = gone !== undefined;
   const plugins = useDocumentPlugins({ openId: document.id, onSaved: saved });
   const parts = plugins.parts(document, person, inTrash);
-  const strip = useDocumentTabs({
-    own: ownTabs,
+  const strip = useDocumentTabs<OwnTab>({
+    own: access.canViewAudit ? [...ownTabs, activityTab] : ownTabs,
     chosen: tab,
     document,
     pluginTabs: parts.pluginTabs,
@@ -297,6 +305,7 @@ export function DocumentPage({
               />
             </div>
           )}
+          {shown === 'activity' && <DocumentActivity id={document.id} />}
           {typeof shown === 'object' && parts.pluginTabs && (
             <PluginTabPanel shown={shown} pluginTabs={parts.pluginTabs} />
           )}

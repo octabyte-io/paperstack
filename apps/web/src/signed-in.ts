@@ -51,6 +51,8 @@ export interface DocumentAccess {
   canManageAccess?: boolean | undefined;
   /** Whether they see everything (the Owner and Admins), so may move a document to more people. */
   seesEverything?: boolean | undefined;
+  /** Whether they may read the audit log (`audit.view`), so see a document's Activity tab. */
+  canViewAudit?: boolean | undefined;
   /** The signed-in user, whom "Me" in a user field picks. */
   me?: ListedUser | undefined;
   /** The person looking, as plugin sections are told of them; plugin sections show only with them. */
@@ -75,6 +77,7 @@ export function documentAccess(signedIn: SignedIn | undefined): DocumentAccess {
     canDelete: can(signedIn, 'documents.delete'),
     canManageAccess: can(signedIn, 'documents.manageAccess'),
     seesEverything: seesEverything(signedIn),
+    canViewAudit: can(signedIn, 'audit.view'),
     me: signedIn && {
       id: signedIn.user.id,
       name: signedIn.user.name,

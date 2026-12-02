@@ -166,6 +166,17 @@ describe('the document page at /documents/<id>', () => {
     expect(tabs).toEqual(['Details', 'Access', 'Versions']);
   });
 
+  it('adds the Activity tab after Versions for someone who may view the audit log', async () => {
+    api.answerMe({ ...jane, can: [...jane.can, 'audit.view'] });
+
+    const { main } = await open(`/documents/${leaseId}`, api.cookie);
+    const tabs = [...main.matchAll(/<button[^>]*role="tab"[^>]*>(.*?)<\/button>/gs)].map(
+      ([, label]) => textOf(label ?? ''),
+    );
+
+    expect(tabs).toEqual(['Details', 'Access', 'Versions', 'Activity']);
+  });
+
   it('shows the not-found state for a document the api has none of for the person', async () => {
     api.answerMe(jane);
 
