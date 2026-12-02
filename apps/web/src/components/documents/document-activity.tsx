@@ -105,7 +105,7 @@ export function DocumentActivity({ id }: { id: string }) {
 
   const page = loaded?.attempt === attempt ? loaded.page : null;
   return (
-    <section aria-label="Activity" className="mt-3">
+    <div className="mt-3">
       <Link
         href={auditFilterAddress({ activities: [], subject: id })}
         className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline"
@@ -133,6 +133,6 @@ export function DocumentActivity({ id }: { id: string }) {
           </Button>
         </div>
       )}
-    </section>
+    </div>
   );
 }

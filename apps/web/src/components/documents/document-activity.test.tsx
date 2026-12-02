@@ -123,6 +123,15 @@ describe("the document page's Activity tab", () => {
     expect(tabNames()).toEqual(['Details', 'Access', 'Versions']);
   });
 
+  it('shows its content as the Activity tab panel, as the other tabs do', async () => {
+    const events = showPage({ may: auditViewer });
+
+    await events.click(screen.getByRole('tab', { name: 'Activity' }));
+
+    const panel = screen.getByRole('tabpanel', { name: 'Activity' });
+    expect(within(panel).getByRole('link', { name: 'See all in the audit log' })).toBeDefined();
+  });
+
   it('lists the audit entries about the document, newest first, with who, what and when', async () => {
     const events = showPage({ may: auditViewer });
 

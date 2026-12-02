@@ -305,7 +305,11 @@ export function DocumentPage({
               />
             </div>
           )}
-          {shown === 'activity' && <DocumentActivity id={document.id} />}
+          {shown === 'activity' && (
+            <div role="tabpanel" aria-label="Activity">
+              <DocumentActivity id={document.id} />
+            </div>
+          )}
           {typeof shown === 'object' && parts.pluginTabs && (
             <PluginTabPanel shown={shown} pluginTabs={parts.pluginTabs} />
           )}
