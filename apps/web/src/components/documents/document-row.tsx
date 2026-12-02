@@ -73,11 +73,14 @@ export function DownloadLink({ document }: { document: Document }) {
  * A document's title on its row or result block (`children`, the title as drawn): a link to its
  * document page. A click on it opens the page and never reaches the row, so it neither opens the
  * details panel nor selects the row; Ctrl/Cmd-click and middle-click open the page in a new tab.
+ * It never prefetches: the page asks the api for the document, its folders and the limits, which
+ * a list of titles in view would otherwise do for every document on show.
  */
 export function DocumentTitleLink({ id, children }: { id: string; children: ReactNode }) {
   return (
     <Link
       href={documentPageAddress(id)}
+      prefetch={false}
       onClick={(event) => {
         event.stopPropagation();
       }}
