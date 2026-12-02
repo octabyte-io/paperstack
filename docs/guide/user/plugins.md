@@ -41,9 +41,32 @@ Click a plugin, or pick **Details** in its ⋯ menu, to open its details in a pa
 its description, version, the plugins it needs, the data it keeps, its settings, the scopes it asks
 for in plain words and the events it hears. The ⋯ menu holds the steps its state allows.
 
+## A plugin's page
+
+Each plugin also has its own page, at `/settings/plugins/<name>` (such as
+`/settings/plugins/ocr`), which you can bookmark or share with another Owner or Admin. Its top shows
+the plugin's name with its **Official** badge, its state, its version and the PaperStack versions
+it fits, then two buttons:
+
+- the **next step**: **Install** when it isn't installed, **Turn on** when it is installed but off,
+  **Turn off** when it is on. It opens the same pop-up as the ⋯ menu. A plugin that can't take any
+  of these steps, such as one that doesn't fit, shows none;
+- the ⋯ menu, with every step its state allows. **Uninstall…** is only there, since it can delete
+  data.
+
+Under them, the page has four tabs:
+
+- **Overview**: its description, the **Ready to run?** list when it needs other plugins, what it
+  adds to PaperStack, its problems, and its facts with **Data it keeps**. The plugins it needs and
+  those that need it are links to their own pages.
+- **Settings**, once it is installed: its settings form and, under it, any section of its own.
+- **Commands & jobs**: its commands and its job runs.
+- **Scopes & events**: the scopes it asks for in plain words, the strong ones marked, and the
+  events it hears.
+
 ## Install a plugin
 
-1. Pick **Install…** in the plugin's ⋯ menu.
+1. Pick **Install…** in the plugin's ⋯ menu, or press **Install** at the top of its page.
 2. The pop-up lists the scopes it will ask you to approve when you turn it on. Press **Install**.
 
 The plugin is now **Installed** but still off: it does nothing until you turn it on. Fill in its
@@ -51,7 +74,7 @@ settings first if it needs any.
 
 ## Turn a plugin on and approve its scopes
 
-1. Pick **Turn on…** in the plugin's ⋯ menu.
+1. Pick **Turn on…** in the plugin's ⋯ menu, or press **Turn on** at the top of its page.
 2. The pop-up shows what you are allowing. The plugin works for the whole organization, as itself,
    not as you:
    - **It can see**, **It can change** and **It can do what can't be undone**: its scopes, in plain
@@ -65,15 +88,16 @@ It is now **Enabled**. Turning it off and on again later asks nothing new.
 
 Sometimes turning on can't happen yet:
 
-- **Required settings are empty**: the plugin's details open instead, its empty settings marked and
-  a note naming them. Fill them in, press **Save changes**, then turn it on.
+- **Required settings are empty**: the plugin's details (or, on its page, its **Settings** tab)
+  open instead, its empty settings marked and a note naming them. Fill them in, press **Save changes**, then turn it on.
 - **It needs another plugin**, such as AI, which needs OCR: a pop-up says which one isn't running,
   and its details start with a **Ready to run?** list ticking each plugin it needs. Press **Install**
   or **Turn on** there for each one that isn't running yet, then turn this one on.
 
 ## Change a plugin's settings
 
-Open the plugin's details. **Settings** shows its form once it is installed:
+Open the plugin's page and pick its **Settings** tab, or open its details: **Settings** shows its
+form once it is installed:
 
 - each setting has its help under it, a **Required** mark when it must be filled in, and a
   **Default** or **Changed** tag; **Use default** puts a changed one back;
@@ -98,7 +122,7 @@ Press **Approve**.
 
 ## Run a plugin's commands and follow its jobs
 
-Open the plugin's details.
+Open the plugin's page and pick its **Commands & jobs** tab, or open its details.
 
 - **Commands** are one-off tasks the plugin offers, each a button with what it does, such as OCR's
   **Read documents not read yet**. Some ask before they run. Under each button, the last run says
@@ -113,7 +137,8 @@ Open the plugin's details.
 
 ## Turn a plugin off
 
-Pick **Turn off…** in its ⋯ menu and press **Turn off**. It stops at once and runs its clean-up
+Pick **Turn off…** in its ⋯ menu (or press **Turn off** at the top of its page) and press
+**Turn off**. It stops at once and runs its clean-up
 step; its settings and data stay, and you can turn it on again later.
 
 If running plugins need it, the pop-up names them first. **Turn off and hold them off** turns it off

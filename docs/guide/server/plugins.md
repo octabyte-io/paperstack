@@ -89,7 +89,8 @@ the web container never needs a restart.
 > shows on in some browsers (the browser offers to stop the page). If that happens, turn the
 > plugin off from the plugins list: go to Settings → Plugins, open the plugin's ⋯ menu in its row
 > and pick "Turn off…". The list itself draws no plugin screens, so it keeps working; don't open
-> the plugin's details first, where its settings section would run. Or turn it off
+> the plugin's details or the Settings tab of its page first, where its settings section would
+> run. Its page's Turn off button works too, from any other tab. Or turn it off
 > [from a terminal](#turn-a-plugin-off-from-a-terminal).
 
 ## Turn a plugin off from a terminal
@@ -117,8 +118,8 @@ listed as "Can't be read".
 
 ## OCR languages
 
-OCR reads in the languages ticked under Languages in Settings → Plugins → OCR (English unless you
-change it). Five languages are built into the image: English, German, French, Spanish and Italian.
+OCR reads in the languages ticked under Languages on the Settings tab of OCR's page (Settings →
+Plugins → OCR; English unless you change it). Five languages are built into the image: English, German, French, Spanish and Italian.
 Tick only the languages your documents are written in, at most 3: each extra language makes reading
 slower and can make it less accurate.
 
@@ -145,8 +146,8 @@ How to read documents again after you change the languages is on the User guide'
 
 ## Connect an AI provider
 
-AI needs a provider to send each document's text to. Set it up in Settings → Plugins → AI, then press
-"Test connection" in its Connection box:
+AI needs a provider to send each document's text to. Set it up on the Settings tab of AI's page
+(Settings → Plugins → AI), then press "Test connection" in its Connection box:
 
 - **Provider "OpenAI"** (the default): paste your OpenAI API key. Each document's file name and its
   first 20,000 characters of text (its own words, then OCR's) are sent to OpenAI, so with a cloud provider that text leaves your
