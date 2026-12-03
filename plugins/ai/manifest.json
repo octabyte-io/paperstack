@@ -1,11 +1,11 @@
 {
   "$schema": "./node_modules/@octabyte-io/paperstack-plugin-sdk/manifest.schema.json",
   "name": "ai",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "displayName": "AI",
   "description": "Suggests a title, a description, tags and field values for each new document, and fills them in on its own only where you set it to. To do this it sends the document's file name and text, and the words the OCR plugin reads in scans and photos, to the AI provider you choose, with the names of your organization's tags, fields and field options, so with a cloud provider that text and those names leave this server.",
-  "paperstack": "1.0.1",
-  "requires": { "ocr": ">=1.0.1" },
+  "paperstack": "1.1.0",
+  "requires": { "ocr": ">=1.1.0" },
   "scopes": ["documents:write", "tags:write"],
   "events": ["version.text_read", "version.text_saved", "document.deleted"],
   "jobs": [

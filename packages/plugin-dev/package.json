@@ -1,6 +1,6 @@
 {
   "name": "@octabyte-io/paperstack-plugin-dev",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "license": "Apache-2.0",
   "description": "The paperstack command of a plugin project: paperstack build turns it into its ready-to-run plugin folder, paperstack dev runs it in a local PaperStack",
   "repository": {

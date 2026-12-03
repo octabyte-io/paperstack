@@ -167,6 +167,10 @@ notes list that version's steps too. A release candidate (such as 1.0.0-rc.1) ha
   Next release goes above it. The rule is also in docs/releasing.md.
 -->
 
+### 1.1.0
+
+Nothing to do by hand.
+
 ### 1.0.1
 
 Nothing to do by hand.
