@@ -2,6 +2,7 @@
 // and the documents list where they see what a plugin did.
 import { type APIRequestContext, expect, type Locator, type Page } from '@playwright/test';
 import { answer, type Named } from './api';
+import { besideTitle } from './beside-title';
 import { clickUntil } from './click-until';
 import { sidebarLink } from './stack';
 
@@ -28,12 +29,7 @@ export async function openPlugins(page: Page): Promise<void> {
 export const rowOf = (page: Page, title: string) =>
   page.locator('[data-document]').filter({ has: page.getByTitle(title, { exact: true }) });
 
-/**
- * Where a click on a document's row opens its details panel: its Type cell (shown from `md` up),
- * away from its title, a link to its document page that a long title stretches under the middle of
- * the first cell, its tile's select box and its icon buttons.
- */
-export const besideTitle = (row: Locator) => row.getByRole('cell').nth(1);
+export { besideTitle };
 
 /**
  * Opens Documents afresh and the details panel of the document titled `title`; answers it. Loaded

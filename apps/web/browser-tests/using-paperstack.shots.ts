@@ -2,11 +2,11 @@
 // taken as Sara on the sample data: the whole window, as the page's section describes it.
 import { expect, test } from '@playwright/test';
 import { letterPdf } from '@paperstack/config/test-files';
+import { besideTitle } from './beside-title';
 import { chooseFiles } from './choose-files';
 import { clickUntil } from './click-until';
 import { holdUploads, openFolder, photograph } from './guide-shots';
 import { pictured, sharedFolder } from './guide-sample-data';
-import { besideTitle } from './plugins';
 
 test('Getting started: the main window', async ({ page }) => {
   await photograph(page, { page: 'getting-started', name: 'main-window' }, async () => {
