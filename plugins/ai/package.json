@@ -1,6 +1,6 @@
 {
   "name": "@paperstack/plugin-ai",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "license": "FSL-1.1-ALv2",
   "description": "The official AI plugin: suggests a title and a description for each new document, from its file name, its text and the words OCR reads in it, with the AI provider the Owner chooses",

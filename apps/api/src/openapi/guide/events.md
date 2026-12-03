@@ -31,7 +31,7 @@ Ignore fields and list values you don't know yet. An event may gain a new field,
 
 A released event name and version never breaks. Safe in the same version: a new field in `data` or `changes`, a new event name, a new value in a list of values. Anything else gets a new version, written next to the old one: removing or renaming a field, changing its type, a field that was always there becoming optional or empty, or removing a list value.
 
-A new version is sent next to the old one, and every version that is sent stays sent for all of 1.x, until PaperStack 2.0. The older version is marked "replaced by version N", never "no longer sent". The Developer guide's [New PaperStack versions](https://github.com/octabyte-io/paperstack/blob/v1.0.1/docs/guide/developer/new-paperstack-versions.md) page says what PaperStack promises for all of 1.x.
+A new version is sent next to the old one, and every version that is sent stays sent for all of 1.x, until PaperStack 2.0. The older version is marked "replaced by version N", never "no longer sent". The Developer guide's [New PaperStack versions](https://github.com/octabyte-io/paperstack/blob/v1.1.0/docs/guide/developer/new-paperstack-versions.md) page says what PaperStack promises for all of 1.x.
 
 An entry may also carry marks. "Replaced by version N": a newer version is sent next to this one, and this one is still sent; `paperstack build` and `paperstack dev` warn a plugin listening to it. "Deprecated, use version N": this version is still sent, but move to version N. "Experimental": the event may change or go away in a minor release; nothing is experimental at 1.0.
 
